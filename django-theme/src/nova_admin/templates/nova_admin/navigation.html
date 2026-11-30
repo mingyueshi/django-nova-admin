@@ -4,10 +4,12 @@
 {% nova_navigation_extensions as navigation %}
 {# Groups only reshape AdminSite's already permission-filtered available_apps. #}
 <button class="nova-mobile-nav-toggle" id="nova-mobile-nav-toggle" type="button" aria-controls="nav-sidebar" aria-expanded="false" hidden>{% translate 'Navigation' context 'Nova Admin' %}</button>
-<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" type="button" aria-label="{% translate 'Toggle navigation' %}"></button>
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" type="button" aria-label="{% translate 'Toggle navigation' %}" aria-controls="nav-sidebar">
+  <svg class="nova-shell-toggle-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/><path class="nova-shell-toggle-arrow" d="m16 9-3 3 3 3"/></svg>
+</button>
 <nav class="sticky nova-navigation" id="nav-sidebar" data-nova-nav-scope="{{ navigation_scope }}"{% if navigation.favorites_enabled %} data-nova-favorites-enabled="true"{% endif %} aria-label="{% translate 'Sidebar' %}">
   <div class="nova-nav-heading">{% translate 'Workspace' context 'Nova Admin' %}</div>
-  <a class="nova-nav-home" href="{{ nova_site_index }}">{% translate 'Site overview' context 'Nova Admin' %} <span aria-hidden="true">↗</span></a>
+  <a class="nova-nav-home" href="{{ nova_site_index }}">{% nova_icon 'lucide:house' size=17 %}<span>{% translate 'Site overview' context 'Nova Admin' %}</span></a>
   <label class="visually-hidden" for="nav-filter">{% translate 'Filter navigation items' %}</label>
   <input type="search" id="nav-filter" maxlength="200" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
   {% if navigation.common %}

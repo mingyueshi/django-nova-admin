@@ -331,6 +331,7 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
             return export_products(request, self)
         extra_context = {
             **(extra_context or {}),
+            "nova_list_workbench": True,
             "show_product_board": can_view_board(request, self),
             "show_product_workspace": self.has_view_or_change_permission(request),
             "show_product_recycle_bin": can_view_recycle_bin(request, self),

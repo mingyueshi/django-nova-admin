@@ -1,5 +1,11 @@
 # Nova 后台工作页
 
+## 真实 Django 后台首页
+
+设置 `NOVA_ADMIN_DASHBOARD_LAYOUT = "workspace"`，即可启用安装包里的首页布局：上方保留宿主提供的指标，下面按宽度排列 Django 应用卡片，宽屏右侧保留当前用户的最近操作，窄屏按阅读顺序堆叠。排序、链接、权限和操作日志仍由原生 AdminSite 提供。未配置数据时不显示虚构图表或数字。
+
+这只改变仍继承 `admin/index.html` 且保留原生内容区的首页。已有自定义首页应保留相应区块的 `block.super`；原生模式、主题关闭、未设置或自定义页面不受影响。
+
 给不适合标准 ModelAdmin 列表的后台工具使用。工作页沿用当前 AdminSite 的侧栏、消息、配色和密度，不需要复制 Demo CSS，也不伪造 `#changelist`、`#result_list` 等 Django 专用结构。可在不同业务页面组合使用。
 
 ## 工作页登录
@@ -21,6 +27,8 @@ python demo/manage.py runserver 127.0.0.1:8127
 打开[商品查询工作页](http://127.0.0.1:8127/admin/catalog/product/workspace/)体验登录并返回，或直接打开[登录页](http://127.0.0.1:8127/admin/login/)。示例使用独立的 `workspace-demo.sqlite3`，账号由上面的创建管理员命令设置。
 
 ## 从现有只读后台页接入
+
+标准 Django 列表的新增、搜索、筛选和批量选择由 Nova 按页加载样式，不改变 Django 的提交参数。自定义工作页可复用带文本计数的批量栏和分组导航；目录树的通用展示约定见 [目录树工作页](TREE_WORKSPACE.md)。
 
 1. 保留原 URL、`admin_site.admin_view()`、`each_context(request)`、站点命名空间和业务授权。保留查询、分页、服务端状态与写入逻辑。Nova 不提供新权限，也不执行操作。
 2. 将页面父模板换为 `nova_admin/workspace.html`，保留 `breadcrumbs`；把原 `content` 的内容迁入下表的公开区块。上下文提供普通文本 `title`（必填），可选 `workspace_eyebrow`、`workspace_description`。选择性启用操作、筛选和结果区域。
@@ -120,3 +128,14 @@ python demo/manage.py runserver 127.0.0.1:8127
 库存导入示例使用独立的 `config.import_settings` 和本地演示数据库：
 
 - `/admin/catalog/product/stock-import/`：[库存 CSV 导入向导](demo/stock_import/templates/stock_import/wizard.html)。按[库存导入说明](HOST_EXAMPLES.md#商品库存-csv-导入)准备种子数据和 CSV。上传、校验后可查看逐行错误，再预览有效行的原值和新值。点击确认提交才更新演示库存。回执显示核对数、实际变更数与跳过数。
+
+### Opt in to the changelist workbench
+
+Set `extra_context["nova_list_workbench"] = True` in a model's
+`ModelAdmin.changelist_view()` before calling `super()`. Use Nova's inherited
+changelist templates. The catalog ProductAdmin demonstrates this on a real
+ModelAdmin, not a separate listing implementation. Django still owns lookups,
+permissions, the sort and filter URLs, action confirmation, the editable formset
+and the paginator. An enhanced list with search moves the original filter (not
+a copy) next to the search tools; without JavaScript the original filter stays
+in place. Popup and Django-native modes do not opt in.

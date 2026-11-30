@@ -281,11 +281,21 @@
             filter.setSelectionRange(...selection);
         }
     }
+    const desktopToggle = navigation && document.getElementById('toggle-nav-sidebar');
+    const desktopMain = desktopToggle?.closest('.main');
+    if (desktopMain) {
+        // Mirror Django's state; never provide a second toggle or write a preference.
+        const sync = () => desktopToggle.setAttribute('aria-expanded', String(desktopMain.classList.contains('shifted')));
+        sync();
+        new MutationObserver(sync).observe(desktopMain, {attributes: true, attributeFilter: ['class']});
+        desktopToggle.addEventListener('click', () => {
+            desktopMain.dataset.novaSidebarInteracted = 'true';
+        });
+    }
     const mobileToggle = navigation && document.getElementById('nova-mobile-nav-toggle');
     if (mobileToggle && window.matchMedia && !mobileToggle.dataset.novaMobileReady) {
         mobileToggle.dataset.novaMobileReady = 'true';
         const viewport = window.matchMedia('(max-width: 767px)');
-        const desktopToggle = document.getElementById('toggle-nav-sidebar');
         let mobile = false;
         let open = false;
         let desktopExpanded = navigation.getAttribute('aria-expanded');

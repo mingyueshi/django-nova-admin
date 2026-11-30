@@ -1,5 +1,14 @@
 {% extends "admin/index.html" %}
-{% load i18n %}
+{% load i18n static nova_tags %}
+
+{% block bodyclass %}{{ block.super }}{% if nova_admin_workspace_dashboard and has_permission and not is_popup %} nova-dashboard-workspace{% endif %}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  {% if nova_admin_workspace_dashboard and has_permission and not is_popup %}
+    <link rel="stylesheet" href="{% static 'nova_admin/dashboard-workspace.css' %}" {% nova_nonce %}>
+  {% endif %}
+{% endblock %}
 
 {% block nav-sidebar %}
   {% if nova_admin_active and nova_admin_navigation and has_permission %}
@@ -11,9 +20,11 @@
 
 {% block content %}
   {% if nova_admin_active and has_permission and not is_popup %}
+    {% if nova_admin_workspace_dashboard %}<div class="nova-dashboard-metrics">{% endif %}
     {% block nova_dashboard %}
       {% if nova_kpis != None %}{% include "nova_admin/kpi_cards.html" %}{% endif %}
     {% endblock %}
+    {% if nova_admin_workspace_dashboard %}</div>{% endif %}
   {% endif %}
   {{ block.super }}
 {% endblock %}

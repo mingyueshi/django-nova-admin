@@ -1,0 +1,108 @@
+/* Home-only workspace layout: native app links and action log stay intact. */
+body.nova-admin.nova-dashboard-workspace #content:has(> #content-main) {
+  --nova-dashboard-gap: calc(18px * var(--nova-spacing, 1));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nova-dashboard-gap);
+  align-items: start;
+}
+body.nova-admin.nova-dashboard-workspace #content:has(> #content-main) > * {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+body.nova-admin.nova-dashboard-workspace #content > br.clear {
+  display: none;
+}
+body.nova-admin.nova-dashboard-workspace #content > :is(#content-main, #content-related) {
+  box-sizing: border-box;
+  width: auto;
+  min-inline-size: 0;
+  float: none;
+  margin: 0;
+}
+body.nova-admin.nova-dashboard-workspace #content > #content-main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+  gap: var(--nova-dashboard-gap);
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module {
+  margin: 0;
+  min-inline-size: 0;
+  background: var(--nova-panel);
+  border-color: var(--hairline-color);
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module caption {
+  background: var(--nova-panel);
+  border-bottom: 1px solid var(--hairline-color);
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module caption a.section {
+  display: block;
+  padding: var(--nova-section-padding);
+  color: var(--body-loud-color, var(--body-fg));
+  font-size: 1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module :is(th, td) {
+  padding: var(--nova-cell-padding);
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module td {
+  white-space: normal;
+  padding-inline: .3rem;
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module th {
+  overflow-wrap: anywhere;
+}
+body.nova-admin.nova-dashboard-workspace #content-main > .module a:focus-visible {
+  outline: 2px solid var(--link-fg);
+  outline-offset: -2px;
+}
+body.nova-admin.nova-dashboard-workspace #recent-actions-module :is(h2, h3, p, .actionlist) {
+  overflow-wrap: anywhere;
+}
+body.nova-admin.nova-dashboard-workspace .nova-dashboard-metrics:not(:has(> *)) { display: none; }
+body.nova-admin.nova-dashboard-workspace .nova-dashboard-metrics > .nova-kpis { margin-block-end: 0; }
+body.nova-admin.nova-dashboard-workspace #content h1 { margin-block-end: .5rem; }
+body.nova-admin.nova-dashboard-workspace .nova-page-description { margin: 0; max-inline-size: 65ch; line-height: 1.55; }
+body.nova-admin.nova-dashboard-workspace .nova-kpis dl { gap: var(--nova-dashboard-gap); }
+body.nova-admin.nova-dashboard-workspace .nova-kpis dl > div {
+  border-block-start: 2px solid var(--link-fg);
+  box-shadow: none;
+}
+body.nova-admin.nova-dashboard-workspace .nova-kpis dd { margin-block-start: .45rem; }
+body.nova-admin.nova-dashboard-workspace #content-main > .module tr:hover {
+  background: var(--nova-hover, var(--darkened-bg));
+}
+body.nova-admin.nova-dashboard-workspace #content-related {
+  background: var(--nova-panel);
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--nova-radius);
+}
+body.nova-admin.nova-dashboard-workspace #recent-actions-module h2 {
+  background: transparent;
+  color: var(--body-loud-color, var(--body-fg));
+  border-block-end: 1px solid var(--hairline-color);
+}
+@media (min-width: 1200px) {
+  body.nova-admin.nova-dashboard-workspace #content:has(> #content-main):has(> #content-related) {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 22%);
+  }
+  body.nova-admin.nova-dashboard-workspace #content:has(> #content-related) > #content-main {
+    grid-column: 1;
+  }
+  body.nova-admin.nova-dashboard-workspace #content:has(> #content-main) > #content-related {
+    grid-column: 2;
+  }
+}
+@media (max-width: 767px) {
+  body.nova-admin.nova-dashboard-workspace #content > #content-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.nova-admin.nova-dashboard-workspace #content-main > .module :is(.addlink, .changelink, .viewlink) {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+  }
+}

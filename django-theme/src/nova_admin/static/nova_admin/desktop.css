@@ -80,7 +80,6 @@ body.nova-admin .nova-dashboard-charts .nova-chart-card { background: var(--nova
 }
 @media (min-width: 1025px) {
   body.nova-admin:has(#nav-sidebar.nova-navigation) #container:has(> .main.shifted) { --nova-shell-nav-width: 242px; }
-  body.nova-admin:has(#nav-sidebar.nova-navigation) .main > #nav-sidebar.nova-navigation { width: calc(var(--nova-shell-nav-width) - 22px); }
   body.nova-admin:has(#nav-sidebar.nova-navigation) .nova-user-tools { gap: 10px; padding: 11px 24px; }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #branding { padding-block: 15px; }
   body.nova-admin .nova-user-tools :is(.nova-command-open, .nova-appearance > summary) { min-height: 36px; }

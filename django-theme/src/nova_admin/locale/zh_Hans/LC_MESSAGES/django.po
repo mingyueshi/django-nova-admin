@@ -725,3 +725,11 @@ msgstr "显示选项"
 msgctxt "Nova Admin"
 msgid "Selected"
 msgstr "已选"
+
+msgctxt "Nova Admin"
+msgid "Applied"
+msgstr "已应用"
+
+msgctxt "Nova Admin"
+msgid "No matching records"
+msgstr "没有匹配的记录"

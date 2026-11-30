@@ -292,7 +292,7 @@ body.nova-admin #nav-sidebar.nova-navigation { background: var(--nova-panel); bo
 body.nova-admin .main:has(> #nav-sidebar.nova-navigation) > #toggle-nav-sidebar { border: 0; }
 body.nova-admin .nova-nav-heading { display: flex; align-items: center; justify-content: space-between; padding: 2px 10px 14px; color: var(--body-quiet-color); font-size: 12px; }
 body.nova-admin .nova-nav-heading span { font-size: 8px; letter-spacing: .1em; }
-body.nova-admin .nova-nav-home { display: flex; justify-content: space-between; margin-bottom: 16px; padding: 10px 12px; border-radius: var(--nova-action-radius, 8px); background: var(--darkened-bg); font-weight: 600; color: var(--body-fg); }
+body.nova-admin .nova-nav-home { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 12px; border-radius: var(--nova-action-radius, 8px); background: var(--darkened-bg); font-weight: 600; color: var(--body-fg); }
 body.nova-admin #nav-filter { width: 100%; min-width: 0; margin: 0 0 18px; padding: var(--nova-control-padding-block) var(--nova-control-padding-inline); font-size: 12px; }
 body.nova-admin .nova-nav-group { margin: 0 0 12px; }
 body.nova-admin .nova-nav-group > summary { display: flex; align-items: center; gap: 8px; padding: 9px 10px; cursor: pointer; font-size: 12px; font-weight: 650; color: var(--body-quiet-color); list-style: none; border-radius: var(--nova-control-radius, 7px); }
@@ -422,6 +422,10 @@ body.nova-admin .form-row { overflow: visible; }
    Do not clip calendars, related-object controls, or their focus rings. */
 body.nova-admin fieldset.module.aligned > .form-row:last-child,
 body.nova-admin fieldset.module.aligned > details > .form-row:last-child { border-bottom: 0; }
+body.nova-admin.change-form fieldset.module.aligned > .form-row.errors,
+body.nova-admin.change-form fieldset.module.aligned > details > .form-row.errors {
+  box-shadow: inset 0 0 0 1px var(--error-fg);
+}
 body.nova-admin .aligned label,
 body.nova-admin .aligned legend { color: var(--body-fg); font-size: 13px; }
 body.nova-admin .aligned label.required,
@@ -1079,7 +1083,7 @@ body.nova-admin .nova-nav-group th .nova-nav-badge { display: inline-block; padd
 body.nova-admin .nova-user-tools { display: contents; }
 @media (min-width: 1025px) {
   body.nova-admin:has(#nav-sidebar.nova-navigation) #container {
-    --nova-shell-nav-width: 22px;
+    --nova-shell-nav-width: 56px;
     display: grid;
     grid-template-columns: var(--nova-shell-nav-width) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto;
@@ -1137,15 +1141,30 @@ body.nova-admin .nova-user-tools { display: contents; }
     background: var(--body-bg);
   }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #footer { grid-column: 2; grid-row: 4; background: var(--body-bg); }
-  body.nova-admin:has(#nav-sidebar.nova-navigation) #toggle-nav-sidebar {
+  body.nova-admin:has(#nav-sidebar.nova-navigation) .main > #toggle-nav-sidebar {
     grid-column: 1;
     grid-row: 2 / 5;
     position: sticky;
-    top: 0;
+    top: 14px;
     inset-inline-start: auto;
-    align-self: stretch;
-    width: 22px;
-    max-height: 100vh;
+    align-self: start;
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-block-start: 14px;
+    margin-inline-end: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--nova-panel);
+    color: var(--body-quiet-color);
+  }
+  body.nova-admin #toggle-nav-sidebar:has(> .nova-shell-toggle-icon)::before { content: none; }
+  body.nova-admin #toggle-nav-sidebar > .nova-shell-toggle-icon { display: block; }
+  body.nova-admin:has(#nav-sidebar.nova-navigation) #toggle-nav-sidebar:is(:hover, :focus-visible) {
+    background: var(--selected-bg);
+    color: var(--link-selected-fg);
   }
   body.nova-admin:has(#nav-sidebar.nova-navigation) .main > #nav-sidebar.nova-navigation {
     grid-column: 1;
@@ -1154,12 +1173,21 @@ body.nova-admin .nova-user-tools { display: contents; }
     top: 0;
     inset-inline: auto;
     align-self: start;
-    width: 276px;
+    width: var(--nova-shell-nav-width);
     max-height: 100vh;
     margin: 0;
-    margin-inline-start: 22px;
+    padding-block: 14px 22px;
+    padding-inline: 20px 12px;
     overflow: auto;
     display: none;
+  }
+  body.nova-admin #nav-sidebar.nova-navigation > .nova-nav-heading {
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0;
+    padding-inline: 10px 42px;
+    margin-block-end: 12px;
+    font-weight: 650;
   }
   body.nova-admin:has(#nav-sidebar.nova-navigation) .main.shifted > #nav-sidebar.nova-navigation { display: block; visibility: visible; }
 }
@@ -1342,4 +1370,34 @@ body.nova-admin .nova-category-chart .nova-chart-plot { position: relative; }
 }
 @media print {
   .nova-column-grip, .nova-form-sections { display: none; }
+}
+
+body.nova-admin .nova-shell-toggle-icon { display: none; }
+@media (min-width: 1025px) {
+  body.nova-admin .nova-nav-group > summary > span:first-of-type { display: inline-flex; align-items: center; gap: 8px; }
+  body.nova-admin .nova-nav-group th a { gap: 9px; }
+  body.nova-admin .nova-nav-group .current-model th {
+    box-shadow: inset 2px 0 var(--accent);
+  }
+  body.nova-admin:dir(rtl) .nova-nav-group .current-model th { box-shadow: inset -2px 0 var(--accent); }
+  body.nova-admin .nova-shell-toggle-arrow { transform-box: fill-box; transform-origin: center; }
+  body.nova-admin .main:not(.shifted) .nova-shell-toggle-arrow { transform: scaleX(-1); }
+  body.nova-admin:dir(rtl) .main.shifted .nova-shell-toggle-arrow { transform: scaleX(-1); }
+  body.nova-admin:dir(rtl) .main:not(.shifted) .nova-shell-toggle-arrow { transform: none; }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  body.nova-admin #toggle-nav-sidebar,
+  body.nova-admin .nova-navigation :is(a, summary) {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  body.nova-admin .nova-navigation :is(.nova-nav-section-title, .nova-nav-group > summary)::before,
+  body.nova-admin .nova-shell-toggle-arrow { transition: transform 160ms ease; }
+  body.nova-admin .main.shifted[data-nova-sidebar-interacted] > .nova-navigation > :not(.nova-nav-heading),
+  body.nova-admin .nova-navigation details[open] > summary:focus ~ :is(.nova-nav-section-apps, table) {
+    animation: nova-nav-enter 170ms ease-out both;
+  }
+}
+@keyframes nova-nav-enter {
+  from { opacity: .45; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }

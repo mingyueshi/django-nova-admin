@@ -1,4 +1,35 @@
 /* Opt-in workspace primitives. Keep these independent of ModelAdmin DOM hooks. */
+body.nova-admin .nova-workspace__selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  padding: var(--nova-section-padding);
+  margin-block-end: .65rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--nova-radius);
+  background: var(--nova-panel);
+}
+body.nova-admin .nova-workspace__selection > [role="status"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+body.nova-admin .nova-workspace__selection > .nova-workspace__actions { margin-inline-start: auto; }
+body.nova-admin .nova-workspace__selection > button[data-clear-selection] {
+  color: var(--link-fg);
+  background: transparent;
+  border: 0;
+  padding: .55rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+@media (max-width: 767px) {
+  body.nova-admin .nova-workspace__selection > .nova-workspace__actions {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+  body.nova-admin .nova-workspace__selection > button[data-clear-selection] { min-block-size: 44px; }
+}
 body.nova-admin .nova-workspace {
   --nw-gap: calc(16px * var(--nova-spacing, 1));
   --nw-inset: calc(20px * var(--nova-spacing, 1));
@@ -228,13 +259,23 @@ body.nova-admin .nova-workspace__history time {
 
 /* Use regular links for separately addressable workspace sections. */
 body.nova-admin .nova-section-nav {
-  display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; border-block-end: 1px solid var(--nw-border);
+  display: flex; flex-wrap: wrap; gap: .3rem; padding: .3rem; min-width: 0;
+  border: 1px solid var(--nw-border, var(--hairline-color));
+  border-radius: var(--nova-control-radius, 7px); background: var(--darkened-bg);
 }
 body.nova-admin .nova-section-nav a {
-  display: inline-block; padding: .55rem .15rem; margin-bottom: -1px; border-bottom: 2px solid transparent;
-  color: var(--nw-muted); text-decoration: none; font-weight: 550;
+  display: inline-flex; align-items: center; min-block-size: 2.25rem;
+  min-inline-size: 0; box-sizing: border-box; overflow-wrap: anywhere;
+  padding: .35rem .75rem; border: 1px solid transparent;
+  border-radius: var(--nova-small-radius, 6px);
+  color: var(--nw-muted, var(--body-quiet-color)); text-decoration: none; font-weight: 550;
 }
-body.nova-admin .nova-section-nav a:is(:hover,[aria-current=page]) { color: var(--link-fg); border-bottom-color: currentColor; }
+body.nova-admin .nova-section-nav a:hover { color: var(--link-fg); background: var(--body-bg); }
+body.nova-admin .nova-section-nav a[aria-current=page] {
+  background: var(--selected-bg); border-color: var(--link-fg);
+  color: var(--link-selected-fg); font-weight: 650;
+}
+body.nova-admin .nova-section-nav a:focus-visible { outline-offset: -3px; }
 body.nova-admin .nova-form-section + .nova-form-section { margin-block-start: var(--nw-inset); border-block-start: 1px solid var(--nw-border); padding-block-start: var(--nw-inset); }
 body.nova-admin .nova-form-section > h2 { margin: 0 0 .9rem; font-size: 1.05rem; }
 body.nova-admin .nova-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem 1.2rem; align-items: start; }
@@ -252,10 +293,11 @@ body.nova-admin .nova-form-grid input:is([type=date],[type=time],[type=datetime-
   border: 1px solid var(--border-color); border-radius: var(--nova-control-radius, 7px);
   padding: var(--nova-control-padding-block) var(--nova-control-padding-inline);
 }
-body.nova-admin .nova-form-grid .errorlist { margin: 0; padding-inline-start: 1rem; }
+body.nova-admin .nova-form-grid .errorlist { margin: 0; padding-inline-start: 1rem; overflow-wrap: anywhere; }
 body.nova-admin .nova-workspace__field [aria-invalid=true] { border-color: var(--error-fg); }
 body.nova-admin .nova-field-invalid fieldset { border-inline-start: 2px solid var(--error-fg); padding-inline-start: .65rem; }
 @media (max-width: 767px) {
+  body.nova-admin .nova-section-nav a { min-block-size: 44px; }
   body.nova-admin .nova-form-grid { grid-template-columns: minmax(0,1fr); }
 }
 

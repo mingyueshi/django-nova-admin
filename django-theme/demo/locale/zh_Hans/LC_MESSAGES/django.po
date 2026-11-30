@@ -554,3 +554,27 @@ msgstr "命中标签数不在指定值或范围中（%(ranges)s）"
 msgctxt "Nova demo"
 msgid "Out of stock"
 msgstr "零库存"
+
+msgctxt "Nova demo"
+msgid "Catalog management"
+msgstr "目录管理"
+
+msgctxt "Nova demo"
+msgid "Product workspace"
+msgstr "商品工作台"
+
+msgctxt "Nova demo"
+msgid "Product list"
+msgstr "商品列表"
+
+#, python-format
+msgctxt "Nova demo"
+msgid "%(count)s match"
+msgid_plural "%(count)s matches"
+msgstr[0] "%(count)s 条匹配"
+
+#, python-format
+msgctxt "Nova demo"
+msgid "%(count)s product"
+msgid_plural "%(count)s products"
+msgstr[0] "%(count)s 条商品"

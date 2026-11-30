@@ -111,12 +111,12 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/theme.css": {
-      "bytes": 72775,
-      "gzip_bytes": 13891,
-      "sha256": "0a5af992a1b86f514b0520ff96cb028384e834919cd8854030b591975babd753",
+      "bytes": 77536,
+      "gzip_bytes": 14804,
+      "sha256": "08569b2e1f116b4a4595514e50a89c410d461f15ccc9e468d0f52387f28ada10",
       "limits": {
-        "bytes": 80053,
-        "gzip_bytes": 15281
+        "bytes": 85290,
+        "gzip_bytes": 16285
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/tokens.css": {
@@ -210,12 +210,12 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/workspace.css": {
-      "bytes": 10707,
-      "gzip_bytes": 2347,
-      "sha256": "ae51fd4b58b918818cd25b8b6d0b1452fa1d459f42506505a85a3d19af640d79",
+      "bytes": 12307,
+      "gzip_bytes": 2544,
+      "sha256": "ed48454904bc4deb71f45d26706686332db3cb64c23d839917d45f93c016f66c",
       "limits": {
-        "bytes": 11778,
-        "gzip_bytes": 2582
+        "bytes": 13538,
+        "gzip_bytes": 2799
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/workspace-login.css": {
@@ -225,6 +225,33 @@
       "limits": {
         "bytes": 3870,
         "gzip_bytes": 1260
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/dashboard-workspace.css": {
+      "bytes": 4155,
+      "gzip_bytes": 991,
+      "sha256": "0d8a4486ce1a59d7be15d97015ce1fec6da85c89b9891eb624b9e5f2792ef57b",
+      "limits": {
+        "bytes": 4571,
+        "gzip_bytes": 1091
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/tree-workspace.css": {
+      "bytes": 3096,
+      "gzip_bytes": 1041,
+      "sha256": "4561f7e5c3f6cc51935456b1425fd702efcc6b7d3f0e66221f28069a41b77442",
+      "limits": {
+        "bytes": 3406,
+        "gzip_bytes": 1146
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/list-workspace.css": {
+      "bytes": 16005,
+      "gzip_bytes": 3060,
+      "sha256": "50be014f0faa287e40eef7d3d64be9dbf7068c6e5d67406201774f887e374703",
+      "limits": {
+        "bytes": 17606,
+        "gzip_bytes": 3366
       }
     }
   }

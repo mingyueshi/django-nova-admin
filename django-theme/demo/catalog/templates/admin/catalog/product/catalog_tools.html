@@ -1,0 +1,18 @@
+{% load admin_urls %}
+{% if not is_popup %}
+  {% url opts|admin_urlname:'workspace' as workspace_url %}
+  {% if show_product_workspace and workspace_url %}<li><a class="catalog-desk-button" href="{{ workspace_url }}">商品查询</a></li>{% endif %}
+  {% if show_product_workspace or show_stock_import or show_product_board or show_product_recycle_bin %}
+    {% if nova_admin_active %}<li><details class="nova-menu nova-task-menu"><summary class="catalog-desk-button">商品工具</summary><ul class="nova-menu__panel">{% endif %}
+    {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'studio_draft' %}">表单演示</a></li>{% endif %}
+    {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'checklist' %}">列表与批量操作</a></li>{% endif %}
+    {% if show_stock_import %}<li><a href="{% url opts|admin_urlname:'import_upload' %}">导入库存 CSV</a></li>{% endif %}
+    {% if show_product_board %}
+      <li><a href="{% url opts|admin_urlname:'batch_tasks' %}">批量任务进度</a></li>
+      <li><a href="{% url opts|admin_urlname:'status_board' %}">商品状态看板</a></li>
+      <li><a href="{% url opts|admin_urlname:'publication_calendar' %}">商品上架日历</a></li>
+    {% endif %}
+    {% if show_product_recycle_bin %}<li><a href="{% url opts|admin_urlname:'recycle_bin' %}">商品回收站</a></li>{% endif %}
+    {% if nova_admin_active %}</ul></details></li>{% endif %}
+  {% endif %}
+{% endif %}

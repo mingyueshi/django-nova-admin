@@ -35,6 +35,14 @@ class FormStudioTests(TestCase):
     def test_draft_errors_save_reload_and_isolation(self):
         response = self.client.post(self.urls["draft"], {**self.draft, "end": "2026-11-30"})
         self.assertFormError(response.context["form"], "end", "结束日期须等于或晚于开始日期。")
+        soup = BeautifulSoup(response.content, "html.parser")
+        invalid = soup.select_one('input[name="end"][aria-invalid="true"]')
+        self.assertIsNotNone(invalid)
+        self.assertTrue(any(
+            (message := soup.find(id=identifier)) is not None
+            and "结束日期须等于或晚于开始日期。" in message.get_text()
+            for identifier in invalid.get("aria-describedby", "").split()
+        ))
         self.assertContains(response, self.draft["title"])
         self.assertNotContains(self.client.get(self.urls["preview"]), self.draft["title"])
         self.assertRedirects(self.client.post(self.urls["draft"], self.draft), self.urls["preview"])
@@ -69,6 +77,9 @@ class FormStudioTests(TestCase):
             soup = BeautifulSoup(self.client.get(self.urls["draft"]).content, "html.parser")
         self.assertTrue(soup.select_one('input[name="csrfmiddlewaretoken"]'))
         self.assertFalse(soup.select('script[src*="form-studio.js"]'))
-        self.assertEqual(soup.select_one('.nova-section-nav [aria-current="page"]')["href"], self.urls["draft"])
+        nav = soup.select_one("nav.nova-section-nav[aria-label]")
+        self.assertIsNotNone(nav)
+        self.assertEqual({link["href"] for link in nav.select("a[href]")}, set(self.urls.values()))
+        self.assertEqual([link["href"] for link in nav.select('a[aria-current="page"]')], [self.urls["draft"]])
         proof = self.client.post(self.urls["draft"], {**self.draft, "title": "<em>样品</em>"}, follow=True)
         self.assertContains(proof, "&lt;em&gt;样品&lt;/em&gt;")

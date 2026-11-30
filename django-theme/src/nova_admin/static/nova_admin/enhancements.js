@@ -80,14 +80,23 @@
         toggle.setAttribute('aria-controls', filter.id);
         controls.prepend(toggle);
         controls.hidden = false;
+        // On an opted-in list, place the real filters under the search band,
+        // outside both GET and POST forms. Keep a native sidebar without JS.
+        const toolbar = changelist.querySelector('#toolbar');
+        const workbench = toolbar && document.body.classList.contains('nova-list-workbench');
+        const activeLabel = changelist.querySelector('[data-nova-workbench-active]');
+        if (workbench) {
+            toolbar.after(filter);
+            changelist.classList.add('nova-filter-band');
+            toggle.classList.toggle('nova-filter-toggle--active', Boolean(activeLabel));
+        }
         // Offer a compact desktop picker only for a single native choice list.
         // Navigation uses the exact links produced by Django, including preserved filters.
         const groups = filter.querySelectorAll('details[data-filter-title]');
         const group = groups.length === 1 ? groups[0] : null;
         const choices = group?.querySelectorAll('li a[href]');
-        const toolbar = changelist.querySelector('#toolbar');
         let quickFilter;
-        if (toolbar && choices?.length && window.matchMedia('(min-width: 1025px)').matches) {
+        if (!workbench && toolbar && choices?.length && window.matchMedia('(min-width: 1025px)').matches) {
             quickFilter = document.createElement('label');
             quickFilter.className = 'nova-quick-filter';
             quickFilter.append(group.dataset.filterTitle);
@@ -111,14 +120,21 @@
             toggle.textContent = collapsed
                 ? label('novaShowFilters', 'Show filters')
                 : label('novaHideFilters', 'Hide filters');
+            if (workbench && activeLabel) toggle.append(document.createTextNode(` · ${activeLabel.textContent.trim()}`));
             refreshScrollbars.forEach(refresh => refresh());
         };
-        let collapsed = filter.hidden || Boolean(quickFilter);
+        let collapsed = filter.hidden || Boolean(quickFilter) || Boolean(workbench);
         try {
             const saved = window.sessionStorage.getItem(storageKey);
             if (saved === '1' || saved === '0') collapsed = saved === '1';
         } catch (_) { /* Storage is optional; the current page remains usable. */ }
         setCollapsed(collapsed);
+        if (workbench) filter.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !filter.hidden) {
+                event.preventDefault();
+                toggle.click();
+            }
+        });
         toggle.addEventListener('click', () => {
             setCollapsed(!filter.hidden);
             try { window.sessionStorage.setItem(storageKey, filter.hidden ? '1' : '0'); }

@@ -71,6 +71,27 @@ class CategoryTreeTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get(self.tree).status_code, 302)
 
+    def test_native_and_nova_modes_load_only_their_own_tree_styles(self):
+        nova = "nova_admin/tree-workspace.css"
+        fallback = "catalog/category-tree.css"
+        themed = self.client.get(self.tree)
+        self.assertContains(themed, nova)
+        self.assertNotContains(themed, fallback)
+        with override_settings(NOVA_ADMIN_ENABLED=False):
+            native = self.client.get(self.tree)
+        self.assertContains(native, fallback)
+        self.assertNotContains(native, nova)
+
+    def test_collapsed_branch_keeps_move_action_separate_from_disclosure(self):
+        branch = self.markup().select_one(f"#category-{self.first.pk}")
+        details = branch.find("details", recursive=False)
+        self.assertFalse(details.has_attr("open"))
+        self.assertEqual(details.find("summary").get_text(strip=True), self.first.name)
+        self.assertIsNone(details.find("summary").find("a"))
+        move_link = branch.find("a", recursive=False)
+        self.assertEqual(move_link["href"], self.edit(self.first))
+        self.assertIn(self.first.name, move_link["aria-label"])
+
     def test_hidden_parent_shows_visible_children_without_leaking_parent(self):
         with patch.object(self.owner, "get_queryset", return_value=Category.objects.exclude(pk=self.root.pk)), patch.object(
             self.owner, "has_view_or_change_permission", side_effect=lambda request, obj=None: obj != self.middle

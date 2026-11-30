@@ -7,7 +7,7 @@
 {% endblock %}
 {% block content %}
   {% if error %}<p class="errornote" role="alert">{{ error }}</p>{% endif %}
-  <section class="category-tree-controls" aria-label="调整分类位置">
+  <section class="category-tree-controls nova-tree-controls" aria-label="调整分类位置">
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="version" value="{{ version }}">

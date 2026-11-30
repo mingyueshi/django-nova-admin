@@ -1,8 +1,13 @@
 {% extends "admin/change_list.html" %}
 {% load i18n l10n static nova_tags %}
 
+{% block bodyclass %}{{ block.super }}{% if nova_list_workbench and nova_admin_active and has_permission and not is_popup %} nova-list-workbench{% endif %}{% endblock %}
+
 {% block extrastyle %}
   {{ block.super }}
+  {% if nova_admin_active and has_permission and not is_popup %}
+    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}" {% nova_nonce %}>
+  {% endif %}
   {% if nova_admin_active and has_permission and not is_popup and nova_admin_print %}
     <link rel="stylesheet" href="{% static 'nova_admin/print.css' %}" {% nova_nonce %}>
   {% endif %}
@@ -35,6 +40,9 @@
 
 {% block search %}
   {{ block.super }}
+  {% if nova_list_workbench and nova_admin_active and has_permission and not is_popup and cl.search_fields and cl.has_active_filters %}
+    <span data-nova-workbench-active hidden>{% translate 'Applied' context 'Nova Admin' %}</span>
+  {% endif %}
   {% if nova_admin_active and has_permission and not is_popup and nova_admin_print %}
     <div class="nova-changelist-controls" hidden data-nova-print-tool>
       <button type="button" class="nova-print-button" data-nova-print hidden
@@ -50,4 +58,14 @@
   {% if nova_admin_active and nova_columns %}
     {% include "nova_admin/columns.html" %}
   {% endif %}
+{% endblock %}
+
+{% block result_list %}
+  {% if nova_list_workbench and nova_admin_active and has_permission and not is_popup and not cl.result_count %}
+    <div class="nova-workbench-empty">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <p><strong>{% translate 'No matching records' context 'Nova Admin' %}</strong></p>
+      {% if cl.query or cl.has_active_filters %}<a href="?">{% translate "Show all" %}</a>{% endif %}
+    </div>
+  {% else %}{{ block.super }}{% endif %}
 {% endblock %}
