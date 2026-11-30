@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="{% static 'nova_admin/presets.css' %}" {% nova_nonce %}>
     {% if nova_admin_contrast == "high" %}<link rel="stylesheet" href="{% static 'nova_admin/contrast.css' %}" {% nova_nonce %}>{% endif %}
     {% endblock %}
+    {% if has_permission and not is_popup and request.resolver_match.url_name != 'login' %}
+      <link rel="stylesheet" href="{% static 'nova_admin/desktop.css' %}" {% nova_nonce %}>
+    {% endif %}
     {% if nova_admin_preference_url and has_permission and not is_popup %}
       <link rel="stylesheet" href="{% static 'nova_admin/appearance.css' %}" {% nova_nonce %}>
     {% endif %}
@@ -25,6 +28,9 @@
 {% block extrahead %}
   {{ block.super }}
   {% if nova_admin_active %}
+    {% if has_permission and not is_popup %}
+      <script src="{% static 'nova_admin/desktop.js' %}" data-options="{% translate 'Display options' context 'Nova Admin' %}" defer {% nova_nonce %}></script>
+    {% endif %}
     {% block nova_favicon %}{% if nova_admin_branding.favicon_url %}<link rel="icon" href="{{ nova_admin_branding.favicon_url|force_escape }}">{% endif %}{% endblock %}
     <script src="{% static 'nova_admin/enhancements.js' %}" defer {% nova_nonce %} data-nova-sort-ascending="{% translate 'Sort ascending' context 'Nova Admin' %}" data-nova-sort-descending="{% translate 'Sort descending' context 'Nova Admin' %}" data-nova-ascending="{% translate 'Ascending' context 'Nova Admin' %}" data-nova-descending="{% translate 'Descending' context 'Nova Admin' %}" data-nova-sort-primary="{% translate 'Make primary sort' context 'Nova Admin' %}" data-nova-sort-remove="{% translate 'Remove from sorting' context 'Nova Admin' %}" data-nova-search-placeholder="{% translate 'Search records…' context 'Nova Admin' %}" data-nova-show-filters="{% translate 'Show filters' context 'Nova Admin' %}" data-nova-hide-filters="{% translate 'Hide filters' context 'Nova Admin' %}" data-nova-scroll-table="{% translate 'Scroll table horizontally' context 'Nova Admin' %}" data-nova-scroll-left="{% translate 'Scroll table left' context 'Nova Admin' %}" data-nova-scroll-right="{% translate 'Scroll table right' context 'Nova Admin' %}"></script>
   {% endif %}
@@ -54,15 +60,22 @@
 {% block bodyclass %}{{ block.super }}{% if nova_admin_active %} nova-admin nova-mode-{{ nova_admin_mode }} nova-palette-{{ nova_admin_palette|default:"default" }}{% if nova_admin_contrast == "high" %} nova-contrast-high{% endif %}{% endif %}{% endblock %}
 
 {% block usertools %}
-  {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}<div class="nova-user-tools">{% endif %}
-  {{ block.super }}
   {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}
-    {% include "nova_admin/command_palette.html" %}
+    <div class="nova-user-tools">
+      {% include "nova_admin/command_palette.html" %}
+      {% block nova_header_actions %}{% endblock %}
+      {% if nova_admin_preference_url %}{% include "nova_admin/theme_switcher.html" %}{% endif %}
+      <details class="nova-menu nova-account">
+        <summary>{% nova_icon "lucide:user" size=16 %}{% firstof user.get_short_name user.get_username %}</summary>
+        <div class="nova-menu__panel">{{ block.super }}</div>
+      </details>
+    </div>
+  {% else %}
+    {{ block.super }}
+    {% if nova_admin_enabled and nova_admin_preference_url and has_permission and not is_popup %}
+      {% include "nova_admin/theme_switcher.html" %}
+    {% endif %}
   {% endif %}
-  {% if nova_admin_enabled and nova_admin_preference_url and has_permission and not is_popup %}
-    {% include "nova_admin/theme_switcher.html" %}
-  {% endif %}
-  {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}</div>{% endif %}
 {% endblock %}
 
 {% block nav-sidebar %}

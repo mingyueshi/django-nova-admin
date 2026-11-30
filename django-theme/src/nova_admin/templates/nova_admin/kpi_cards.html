@@ -1,11 +1,14 @@
-{% load i18n %}
+{% load i18n nova_tags %}
 <section class="nova-kpis" aria-labelledby="nova-kpi-title">
   <h2 id="nova-kpi-title">{% translate 'Key metrics' context 'Nova Admin' %}</h2>
   {% if unavailable %}
     <p>{% translate 'Metrics are temporarily unavailable.' context 'Nova Admin' %}</p>
   {% elif nova_kpis %}
     <dl>{% for card in nova_kpis %}<div>
-      <dt>{{ card.label|force_escape }}</dt>
+      <dt>
+        {% if card.icon %}{% nova_icon card.icon size=20 %}{% endif %}
+        {% with href=card.url|nova_workspace_url %}{% if href %}<a href="{{ href|force_escape }}">{{ card.label|force_escape }}</a>{% else %}{{ card.label|force_escape }}{% endif %}{% endwith %}
+      </dt>
       <dd>{% if card.value != None %}{{ card.value|force_escape }}{% else %}{% translate 'No data' context 'Nova Admin' %}{% endif %}</dd>
     </div>{% endfor %}</dl>
   {% else %}

@@ -1,0 +1,7 @@
+{% load i18n %}
+<section class="nova-entry" aria-labelledby="nova-login-title">
+  <div class="nova-entry__form">
+    <h1 id="nova-login-title">{% translate "Sign in to your workspace" context "Nova Admin" %}</h1>
+    {% include "nova_admin/login_form.html" %}
+  </div>
+</section>

@@ -1,0 +1,10 @@
+<div class="studio-card" data-studio-card>
+  <div class="studio-art">
+    {% for sample in samples %}<div data-sample="{{ sample.key }}"{% if sample.key != selected.key %} hidden{% endif %}>{{ sample.image }}</div>{% endfor %}
+  </div>
+  <div class="studio-card-copy">
+    <p class="studio-caption" data-card-sample>{{ selected.label }}</p>
+    <h3 data-card-title>{{ card.title }}</h3>
+    <p data-card-description>{{ card.description }}</p>
+  </div>
+</div>

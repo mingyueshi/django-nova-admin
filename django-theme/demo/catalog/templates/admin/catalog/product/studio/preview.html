@@ -1,0 +1,22 @@
+{% extends "admin/catalog/product/studio/base.html" %}
+{% block workspace_body %}
+<div class="nova-workspace__columns studio-layout">
+  <section class="nova-workspace__panel studio-preview">
+    <div class="studio-section-heading"><h2>陈列效果</h2><span class="studio-caption">{% if saved_draft %}会话草稿{% else %}示例草稿{% endif %}</span></div>
+    {% include "admin/catalog/product/studio/card.html" %}
+    <dl class="studio-facts">
+      <div><dt>陈列周期</dt><dd>{{ card.start }} — {{ card.end }}</dd></div>
+      <div><dt>投放位置</dt><dd>{{ placements|join:"、" }}</dd></div>
+    </dl>
+    <a href="{{ urls.draft }}">编辑陈列草稿</a>
+  </section>
+  <aside class="nova-workspace__panel studio-side studio-estimate">
+    <div class="studio-section-heading"><h2>费用明细</h2><span class="studio-caption">{% if saved_budget %}已保存{% else %}示例预算{% endif %}</span></div>
+    <p class="studio-caption">预计总额（元）</p><p class="studio-total">{{ total|floatformat:"2" }}</p>
+    <dl class="studio-facts">
+      {% for row in costs %}<div><dt>{{ row.item }}<small>{{ row.quantity }} × ¥{{ row.price }}</small></dt><dd>¥{{ row.subtotal|floatformat:"2" }}</dd></div>{% endfor %}
+    </dl>
+    <a href="{{ urls.budget }}">编辑费用预算</a>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+body.nova-admin.nova-checklist-page #content > .titles-and-tools:has(> .titles:only-child):not(:has(.titles > *)) { margin: 0; }
+body.nova-admin .checklist-panel { padding: 0; }
+.checklist-filters, .checklist-footer { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; padding: 1rem var(--nw-inset); }
+.checklist-filters label { display: grid; gap: .3rem; color: var(--nw-muted); }
+.checklist-filters input { min-width: min(18rem, 70vw); }
+.checklist-filters a { align-self: center; }
+.checklist-footer { justify-content: space-between; align-items: center; color: var(--nw-muted); }
+body.nova-admin .checklist-footer nav { padding: 0; border: none; }
+.checklist-table .checklist-check { width: 2rem; text-align: center; }
+.checklist-check input { width: 1rem; height: 1rem; }
+body.nova-admin .checklist-table :is(th,td) { vertical-align: middle; }
+.checklist-table tr:has(input[name=selected]:checked) { background: var(--selected-row); }
+.checklist-id { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--nw-muted); }
+body.nova-admin #content .checklist-product { display: inline-flex; align-items: center; gap: .7rem; color: var(--body-fg); text-decoration: none; }
+body.nova-admin #content .checklist-product:is(:hover,:focus-visible) { color: var(--link-fg); }
+.checklist-product small { display: block; color: var(--nw-muted); margin-top: .15rem; font-weight: 400; }
+.checklist-product .nova-media-thumb { width: 42px; height: 42px; }
+.checklist-table .nova-workspace__status[data-tone=neutral] { color: var(--nw-muted); background: var(--darkened-bg); border-color: var(--nw-border); }
+.checklist-batch .nova-workspace__scroll { margin-block: 1rem; }
+.checklist-panel .errornote, .checklist-panel .nova-workspace__empty { margin: var(--nw-inset); }

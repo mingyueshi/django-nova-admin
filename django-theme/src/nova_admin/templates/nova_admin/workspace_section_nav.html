@@ -1,0 +1,6 @@
+{% load nova_tags %}
+{% if sections %}<nav class="nova-section-nav" aria-label="{{ label|force_escape }}">
+  {% for section in sections %}{% with url=section.url|nova_workspace_url %}
+    {% if url %}<a href="{{ url|force_escape }}"{% if section.current %} aria-current="page"{% endif %}>{{ section.label|force_escape }}</a>{% endif %}
+  {% endwith %}{% endfor %}
+</nav>{% endif %}

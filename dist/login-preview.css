@@ -7,7 +7,7 @@ button,a { -webkit-tap-highlight-color:transparent; }
 a { color:var(--link-fg); text-decoration:none; }
 button { cursor:pointer; }
 [hidden] { display:none!important; }
-.login-preview-toolbar { width:min(1120px,calc(100% - 96px)); margin:24px auto 0; display:flex; gap:20px; align-items:center; justify-content:space-between; color:var(--body-quiet-color); font-size:13px; }
+.login-preview-toolbar { width:87.5%; margin:24px auto 0; display:flex; gap:20px; align-items:center; justify-content:space-between; color:var(--body-quiet-color); font-size:13px; }
 .login-preview-toolbar>a { color:var(--body-quiet-color); }
 .login-preview-toolbar label { display:flex; gap:8px; align-items:center; }
 .login-preview-toolbar select { border:1px solid var(--border-color); background:transparent; color:var(--body-fg); border-radius:7px; padding:6px 9px; min-height:36px; border-color:transparent; }
@@ -130,13 +130,12 @@ body.nova-admin.login nova-slider-demo .nsc-range { width:100%; height:100%; min
 body.nova-admin.login nova-slider-demo .nsc-keyboard { margin:0; }
 nova-slider-demo .nsc-refresh { min-height:44px; }
 @media(max-width:900px) {
-  .login-preview-toolbar { width:min(480px,calc(100% - 48px)); margin-top:20px; }
+  .login-preview-toolbar { width:min(42rem,calc(100% - clamp(32px,8vw,72px))); margin-top:20px; }
   .login-preview-toolbar select { min-height:40px; }
   body.nova-admin.login.nova-login-demo #container { margin-top:32px; }
   .captcha-actions button { min-height:44px; }
 }
 
-@media(max-width:360px) { .login-preview-toolbar { width:calc(100% - 40px); } }
 
 /* Verification opens after submitting valid credentials. */
 .login-captcha-dialog { box-sizing:border-box; margin:auto; width:calc(100% - 32px); max-width:400px; max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid var(--hairline-color,#ddd); border-radius:16px; background:var(--body-bg,#fff); color:var(--body-fg,#333); box-shadow:0 24px 80px #0004; }

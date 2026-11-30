@@ -101,3 +101,68 @@ class LoginPresentationTests(TestCase):
         soup = BeautifulSoup(response.content, 'html.parser')
         self.assertEqual(len(soup.select('#login-form')), 1)
         self.assertEqual(soup.select_one('#id_username')['value'], self.staff.username)
+
+
+@override_settings(NOVA_ADMIN_LOGIN_LAYOUT="workspace")
+class WorkspaceLoginTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = get_user_model().objects.create_user(
+            "workspace-login", password="sample-workspace-password", is_staff=True,
+        )
+
+    def test_shared_form_keeps_extra_fields_rejects_bad_password_and_returns_to_workspace(self):
+        login = reverse("admin:login")
+        workspace = reverse("admin:catalog_product_workspace") + "?status=active&p=2"
+        client = Client(enforce_csrf_checks=True)
+        with patch.object(admin.site, "login_form", ExtraLoginForm):
+            requested = client.get(workspace)
+            page = client.get(requested.url)
+            soup = BeautifulSoup(page.content, "html.parser")
+            self.assertEqual(len(soup.select('form#login-form')), 1)
+            self.assertTrue(soup.select_one('.nova-entry [name="organization"]'))
+            self.assertTrue(soup.select_one('.nova-entry input[type="hidden"][name="challenge_context"]'))
+            self.assertEqual(soup.select_one('[name="next"]')["value"], workspace)
+            data = {"username": self.staff.username, "password": "sample-workspace-password",
+                    "next": workspace, "challenge_context": "synthetic-context"}
+            self.assertEqual(client.post(login, data).status_code, 403)
+            data["csrfmiddlewaretoken"] = soup.select_one('[name="csrfmiddlewaretoken"]')["value"]
+            wrong = client.post(login, {**data, "password": "incorrect-workspace-password"})
+            self.assertNotContains(wrong, "incorrect-workspace-password")
+            self.assertTrue(BeautifulSoup(wrong.content, "html.parser").select_one('.nova-entry [role="alert"]'))
+            self.assertNotIn("_auth_user_id", client.session)
+            self.assertEqual(client.post(login, data).url, workspace)
+
+    def test_styles_are_local_and_native_or_disabled_mode_uses_original_login(self):
+        url = reverse("admin:login")
+        for mode in ("light", "dark", "auto", "native"):
+            with self.subTest(mode=mode):
+                session = self.client.session
+                session[SESSION_KEY] = mode
+                session.save()
+                soup = BeautifulSoup(self.client.get(url).content, "html.parser")
+                enabled = mode != "native"
+                self.assertEqual(enabled, "nova-workspace-login" in soup.body["class"])
+                self.assertEqual(enabled, bool(soup.select_one('.nova-entry')))
+                self.assertEqual(len(soup.select('link[href$="workspace-login.css"]')), int(enabled))
+                self.assertIsNotNone(soup.select_one('#login-form'))
+        self.client.cookies.clear()
+        with override_settings(NOVA_ADMIN_ENABLED=False):
+            self.assertNotContains(self.client.get(url), "workspace-login.css")
+        with override_settings(NOVA_ADMIN_LOGIN_LAYOUT="default"):
+            self.assertNotContains(self.client.get(url), "workspace-login.css")
+        self.client.force_login(self.staff)
+        self.assertNotContains(self.client.get(reverse("admin:index")), "workspace-login.css")
+
+    def test_workspace_brand_uses_site_initial_or_configured_static_image(self):
+        url = reverse("admin:login")
+        with override_settings(NOVA_ADMIN_BRANDING={"name": "Atlas"}):
+            soup = BeautifulSoup(self.client.get(url).content, "html.parser")
+            self.assertEqual(soup.select_one(".nova-entry__cover .nova-entry__monogram").text, "A")
+        with override_settings(NOVA_ADMIN_BRANDING={"login_background": "catalog/brand/workspace-stair.webp"}):
+            soup = BeautifulSoup(self.client.get(url).content, "html.parser")
+            cover = soup.select_one(".nova-entry__cover--photo")
+            self.assertEqual(cover.select("#header"), soup.select("#header"))
+            self.assertIsNotNone(cover.select_one("#header #site-name a"))
+            image = cover.select_one('.nova-entry__art[aria-hidden="true"] img')
+            self.assertEqual((image["src"], image["alt"]), ("/static/catalog/brand/workspace-stair.webp", ""))

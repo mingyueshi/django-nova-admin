@@ -5,6 +5,15 @@ from django.contrib.admin.exceptions import NotRegistered
 from .models import Product
 
 
+def positive_id(value):
+    """Parse a positive BigAutoField ID from a query or submitted selection."""
+    if value.isascii() and value.isdecimal() and len(value) <= 19:
+        number = int(value)
+        if 0 < number <= 2**63 - 1:
+            return number
+    return None
+
+
 def visible_product_admin(request, available_apps):
     """Resolve the currently authorized registration shared by product aggregates."""
     visible = any(

@@ -1,0 +1,13 @@
+{% extends "admin/catalog/product/checklist/base.html" %}
+{% block workspace_body %}
+<section class="nova-workspace__panel checklist-batch">
+  <h2>{{ action_label }} · 执行完成</h2>
+  <p>本批可见商品 {{ rows|length }} 条 · 批次 <code>{{ batch }}</code></p>
+  <div class="nova-workspace__scroll" role="region" aria-label="逐项操作结果" tabindex="0">
+    <table class="nova-workspace__table"><thead><tr><th scope="col">ID</th>{% if show_name %}<th scope="col">商品</th>{% endif %}<th scope="col">本次结果</th></tr></thead>
+      <tbody>{% for row in rows %}<tr><th scope="row" class="checklist-id">#{{ row.product_id|stringformat:"d" }}</th>{% if show_name %}<td>{{ row.product.name }}</td>{% endif %}<td>{% if row.reviewed %}已核对{% else %}待核对{% endif %}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <a href="{{ return_url }}" class="button nova-workspace__button nova-workspace__button--primary">返回核对清单</a>
+</section>
+{% endblock %}

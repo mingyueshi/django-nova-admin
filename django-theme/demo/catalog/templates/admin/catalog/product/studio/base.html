@@ -1,0 +1,16 @@
+{% extends "nova_admin/workspace.html" %}
+{% load static project_admin %}
+{% block bodyclass %}{{ block.super }} nova-form-studio{% endblock %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'catalog/demo-media.css' %}" {% project_nonce %}>
+  {% if nova_admin_active %}<link rel="stylesheet" href="{% static 'catalog/form-studio.css' %}" {% project_nonce %}>{% endif %}
+{% endblock %}
+{% block extrahead %}
+  {{ block.super }}
+  {% if nova_admin_active %}<script src="{% static 'catalog/form-studio.js' %}" defer {% project_nonce %}></script>{% endif %}
+{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">工作台</a> › <a href="{{ urls.draft }}">表单演示</a> › <span aria-current="page">{{ title }}</span></div>
+{% endblock %}
+{% block workspace_summary %}{% include "nova_admin/workspace_section_nav.html" with sections=studio_nav label="陈列方案工作页" only %}{% endblock %}

@@ -550,3 +550,7 @@ msgstr "命中指定值或范围（%(ranges)s）"
 msgctxt "Nova demo"
 msgid "Match none of these counts or ranges (%(ranges)s)"
 msgstr "命中标签数不在指定值或范围中（%(ranges)s）"
+
+msgctxt "Nova demo"
+msgid "Out of stock"
+msgstr "零库存"

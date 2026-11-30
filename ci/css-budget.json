@@ -47,13 +47,22 @@
         "gzip_bytes": 934
       }
     },
-    "django-theme/src/nova_admin/static/nova_admin/login.css": {
-      "bytes": 7382,
-      "gzip_bytes": 2160,
-      "sha256": "957cbcd6af3b036d9f5ec1aa968affedd9fe21a22f081d216a85368dea9d2189",
+    "django-theme/src/nova_admin/static/nova_admin/desktop.css": {
+      "bytes": 7905,
+      "gzip_bytes": 2066,
+      "sha256": "8bf8ac26524559638c18e74e703de19e8898737774c40f335c83421230ddab1d",
       "limits": {
-        "bytes": 8121,
-        "gzip_bytes": 2376
+        "bytes": 8696,
+        "gzip_bytes": 2273
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/login.css": {
+      "bytes": 7422,
+      "gzip_bytes": 2186,
+      "sha256": "03b76b08ab0ac6a3bf906918f0db01d7896835703f234c20d5bfdfe9fd898ec2",
+      "limits": {
+        "bytes": 8165,
+        "gzip_bytes": 2405
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/markdown.css": {
@@ -165,12 +174,12 @@
       }
     },
     "dist/login.css": {
-      "bytes": 7382,
-      "gzip_bytes": 2160,
-      "sha256": "957cbcd6af3b036d9f5ec1aa968affedd9fe21a22f081d216a85368dea9d2189",
+      "bytes": 7422,
+      "gzip_bytes": 2186,
+      "sha256": "03b76b08ab0ac6a3bf906918f0db01d7896835703f234c20d5bfdfe9fd898ec2",
       "limits": {
-        "bytes": 8121,
-        "gzip_bytes": 2376
+        "bytes": 8165,
+        "gzip_bytes": 2405
       }
     },
     "dist/palette-editor.css": {
@@ -201,12 +210,21 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/workspace.css": {
-      "bytes": 7418,
-      "gzip_bytes": 1704,
-      "sha256": "177f92cc28cde0230501d06253ee14899356cc6f958a0e5af039b988e6f2107f",
+      "bytes": 10707,
+      "gzip_bytes": 2347,
+      "sha256": "ae51fd4b58b918818cd25b8b6d0b1452fa1d459f42506505a85a3d19af640d79",
       "limits": {
-        "bytes": 8160,
-        "gzip_bytes": 1875
+        "bytes": 11778,
+        "gzip_bytes": 2582
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/workspace-login.css": {
+      "bytes": 3518,
+      "gzip_bytes": 1145,
+      "sha256": "adb345fb9cf53ef4aead7fc1d15df9c100b4ea2e1e2609f5f682022e02f9cc37",
+      "limits": {
+        "bytes": 3870,
+        "gzip_bytes": 1260
       }
     }
   }

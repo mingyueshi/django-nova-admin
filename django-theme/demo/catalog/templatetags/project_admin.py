@@ -4,13 +4,16 @@ from hashlib import sha256
 from importlib.resources import files
 
 from django import template
+from django.contrib.admin.utils import flatten_fieldsets
 from django.db import DatabaseError
+from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import pgettext
 
 from catalog.charts import product_activity_chart, product_chart_filters, product_status_chart
 from catalog.forms import chinese_admin, chinese_label
+from catalog.models import Product
 
 register = template.Library()
 register.simple_tag(product_chart_filters)
@@ -20,16 +23,51 @@ register.filter("project_label", chinese_label)
 
 
 @register.simple_tag
-def product_kpis(request, app_list):
-    from catalog.navigation import demo_product_badges
+def product_studio_url(request, app_list):
+    from catalog.navigation import visible_product_admin
 
+    owner = visible_product_admin(request, app_list)
+    if hasattr(owner, "form_studio_view"):
+        return reverse(f"{owner.admin_site.name}:catalog_product_studio_draft")
+    return ""
+
+
+@register.simple_tag
+def product_kpis(request, app_list):
+    from catalog.charts import can_chart_status
+    from catalog.navigation import visible_product_admin, visible_products
+
+    owner = visible_product_admin(request, app_list)
+    if owner is None:
+        return {"cards": []}
+    definitions = [("total", pgettext("Nova demo", "Visible products"), "lucide:package", {}, Count("pk"))]
+    if can_chart_status(request, owner):
+        for status, icon in ((Product.Status.ACTIVE, "lucide:check"), (Product.Status.DRAFT, "lucide:pencil")):
+            definitions.append((status.value, status.label, icon, {"status__exact": status.value}, Count("pk", filter=Q(status=status))))
+    if "stock" in owner.get_list_display(request):
+        definitions.append(("empty_stock", pgettext("Nova demo", "Out of stock"), "lucide:circle-alert",
+                            {"stock__exact": 0}, Count("pk", filter=Q(stock=0))))
     try:
-        counts = demo_product_badges(request, app_list)
+        scope = visible_products(request, owner, owner.get_queryset(request))
+        counts = scope.aggregate(**{key: count for key, _, _, _, count in definitions})
     except DatabaseError:
         return {"unavailable": True}
-    if "catalog.product" not in counts:
-        return {"cards": []}
-    return {"cards": [{"label": pgettext("Nova demo", "Visible products"), "value": counts["catalog.product"]}]}
+    list_name = f"{owner.admin_site.name}:catalog_product_changelist"
+    return {"cards": [{"label": label, "icon": icon, "value": counts[key], "url": reverse(list_name, query=query)}
+                      for key, label, icon, query, _ in definitions]}
+
+
+@register.simple_tag
+def product_summary(adminform, obj):
+    from catalog.media import media_thumbnail
+
+    fields = set(flatten_fieldsets(adminform.fieldsets))
+    summary = {key: getattr(obj, key) for key in ("name", "sku", "price", "stock") if key in fields}
+    if "status" in fields:
+        summary["status"] = obj.get_status_display()
+    if "image_key" in fields or "image_thumbnail" in fields:
+        summary["image"] = media_thumbnail("product", obj.image_key, summary.get("name", "商品"))
+    return summary
 
 
 @register.simple_tag(takes_context=True)

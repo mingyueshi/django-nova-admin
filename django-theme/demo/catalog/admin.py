@@ -16,8 +16,9 @@ from .category_tree import can_view_tree, category_tree, edit_category_tree
 from .analysis import product_analysis
 from .batch_tasks import publication_task_action, product_batch_tasks
 from .charts import ProductActivityDayFilter, can_chart_status
+from .checklist import product_checklist
 from .media import DemoMediaAdminMixin
-from .navigation import visible_products
+from .navigation import positive_id, visible_products
 from .notifications import product_notifications
 from .pagination import BoundedPaginationAdminMixin
 from .product_board import can_view_board, product_publication, product_status_board
@@ -26,6 +27,7 @@ from .publication import PublicationConflict, lock_status
 from .publication_calendar import publication_calendar
 from .recycle_bin import can_view_recycle_bin, product_recycle_bin, restore_product
 from .workspace import workspace_demo
+from .form_studio import form_studio
 from .product_csv import CSV_ACTIONS, MAX_EXPORT_ROWS, can_export_products, export_products, product_csv_action
 
 
@@ -83,10 +85,10 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
     form = ProductNameForm
     nova_preference_columns = ("image_thumbnail", "sku", "price", "stock", "status_badge", "updated_at")
     change_list_template = "admin/catalog/product/change_list.html"
-    list_display = ["name", "image_thumbnail", "sku", "price", "stock", "status_badge", "featured", "updated_at"]
+    list_display = ["name", "image_thumbnail", "sku", "price", "stock", "status_badge", "featured", "updated_at", "id"]
     list_editable = ["stock", "featured"]
     search_fields = ["name", "sku"]
-    search_help_text = "搜索商品名称或 SKU"
+    search_help_text = "搜索商品名称或 SKU，输入 #ID 精确定位"
     list_filter = [ProductActivityDayFilter, "status"]
     readonly_fields = ["updated_at"]
     autocomplete_fields = ["category"]
@@ -114,6 +116,11 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
             *stock_urls,
             path("analysis/", admin_view(self.analysis_view), name="catalog_product_analysis"),
             path("workspace/", admin_view(self.workspace_view), name="catalog_product_workspace"),
+            path("workspace/checklist/", admin_view(self.checklist_view), name="catalog_product_checklist"),
+            path("workspace/checklist/receipts/<uuid:batch>/", admin_view(self.checklist_view), name="catalog_product_review_receipt"),
+            path("workspace/forms/", admin_view(self.form_studio_view), {"page": "draft"}, name="catalog_product_studio_draft"),
+            path("workspace/forms/budget/", admin_view(self.form_studio_view), {"page": "budget"}, name="catalog_product_studio_budget"),
+            path("workspace/forms/preview/", admin_view(self.form_studio_view), {"page": "preview"}, name="catalog_product_studio_preview"),
             path("workspace/receipt/", admin_view(self.workspace_receipt_view), name="catalog_product_workspace_receipt"),
             path("notifications/", admin_view(self.notifications_view), name="catalog_product_notifications"),
             path("batch-tasks/", admin_view(self.batch_tasks_view), name="catalog_product_batch_tasks"),
@@ -139,6 +146,18 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
 
     def workspace_view(self, request):
         return workspace_demo(request, self)
+
+    def checklist_view(self, request, batch=None):
+        return product_checklist(request, self, batch)
+
+    def get_search_results(self, request, queryset, search_term):
+        term = search_term.strip()
+        if term.startswith("#") and (pk := positive_id(term[1:])) is not None:
+            return queryset.filter(pk=pk), False
+        return super().get_search_results(request, queryset, search_term)
+
+    def form_studio_view(self, request, page):
+        return form_studio(request, self, page)
 
     def workspace_receipt_view(self, request):
         return workspace_demo(request, self, receipt=True)
@@ -192,6 +211,14 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
     def has_approve_permission(self, request, obj=None):
         return request.user.has_perm("catalog.approve_product")
 
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj is None or self.has_change_permission(request, obj):
+            return fieldsets
+        return [(label, {**opts, "fields": [
+            "image_thumbnail" if field == "image_key" else field for field in opts["fields"]
+        ]}) for label, opts in fieldsets]
+
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
         status = form.base_fields.get("status")
@@ -237,12 +264,17 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
 
     def get_changelist(self, request, **kwargs):
         base = super().get_changelist(request, **kwargs)
-        if "status__exact" not in request.GET and ProductActivityDayFilter.parameter_name not in request.GET:
-            return base
         if "status__exact" in request.GET and not can_chart_status(request, self):
             raise PermissionDenied
+        if "stock__exact" in request.GET and "stock" not in self.get_list_display(request):
+            raise PermissionDenied
+        # Plain list actions must validate the entire submitted selection, including
+        # objects whose permissions changed since the page was rendered.
+        if (request.method == "POST" and "status__exact" not in request.GET
+                and ProductActivityDayFilter.parameter_name not in request.GET):
+            return base
 
-        class ChartChangeList(base):
+        class VisibleProductChangeList(base):
             @cached_property
             def visible_scope(self):
                 return visible_products(request, self.model_admin, self.root_queryset).distinct()
@@ -252,7 +284,7 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
                 self.root_queryset = self.visible_scope
                 return super().get_queryset(request, *args, **kwargs)
 
-        return ChartChangeList
+        return VisibleProductChangeList
 
     def get_changelist_instance(self, request):
         zone = timezone.get_current_timezone()
@@ -300,6 +332,7 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
         extra_context = {
             **(extra_context or {}),
             "show_product_board": can_view_board(request, self),
+            "show_product_workspace": self.has_view_or_change_permission(request),
             "show_product_recycle_bin": can_view_recycle_bin(request, self),
         }
         if apps.is_installed("stock_import"):

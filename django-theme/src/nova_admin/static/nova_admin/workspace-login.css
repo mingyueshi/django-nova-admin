@@ -1,0 +1,122 @@
+/* Opt-in AdminSite login. The image and form share the available page width. */
+body.nova-admin.login.nova-workspace-login {
+  background: var(--nova-panel, var(--body-bg));
+}
+body.nova-admin.login.nova-workspace-login #container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 0;
+  align-items: stretch;
+  inline-size: 100%;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  margin: 0;
+}
+body.nova-admin.login.nova-workspace-login #header {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 1;
+  padding: clamp(1.25rem, 3vw, 3rem);
+  margin: 0;
+}
+body.nova-admin.login .nova-entry__cover--photo #site-name a {
+  color: white;
+}
+/* Keep the brand readable over any photo, including a wrapped site name. */
+.nova-entry__cover--photo #header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -4rem;
+  background: linear-gradient(to bottom, rgb(9 19 38 / 80%), rgb(9 19 38 / 66%) calc(100% - 4rem), transparent);
+}
+.nova-entry__cover {
+  display: grid;
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  overflow: clip;
+  isolation: isolate;
+}
+body.nova-admin.login.nova-workspace-login #container > #main {
+  display: flex;
+  grid-area: 1 / 2;
+  margin: 0;
+}
+body.nova-admin.login.nova-workspace-login #main > .content,
+body.nova-admin.login.nova-workspace-login #content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-inline-size: 0;
+  margin: 0;
+}
+.nova-entry__art {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: var(--darkened-bg);
+}
+.nova-entry__art img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.nova-entry__monogram {
+  display: grid;
+  place-items: center;
+  inline-size: 51%;
+  aspect-ratio: 1;
+  border: 1px solid var(--hairline-color);
+  background: var(--body-bg);
+  color: var(--link-fg);
+  box-shadow: -1rem 1rem 0 var(--darkened-bg), -1.05rem 1.05rem 0 var(--border-color);
+  font-size: clamp(5rem, 12vw, 12rem);
+  font-weight: 650;
+}
+.nova-entry {
+  display: grid;
+  flex: 1 0 auto;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: clamp(2.5rem, 6vw, 8rem);
+  padding-block: clamp(1rem, 6svh, 8rem);
+}
+.nova-entry__form {
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+body.nova-admin.login .nova-entry__form h1 {
+  margin: 0 0 clamp(1.75rem, 3vw, 3rem);
+  color: var(--body-loud-color, var(--body-fg));
+  font-size: clamp(1.75rem, 2.8vw, 3rem);
+  font-weight: 650;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+body.nova-admin.login .nova-entry__form .submit-row { margin-block-start: 1.75rem; }
+@media (max-width: 640px), (max-width: 900px) and (orientation: portrait), (forced-colors: active) {
+  body.nova-admin.login.nova-workspace-login #container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+  body.nova-admin.login.nova-workspace-login #container > #main { grid-area: 2 / 1; }
+  .nova-entry__monogram { display: none; }
+  .nova-entry__cover--photo { min-block-size: clamp(6rem, 22svh, 12rem); }
+  .nova-entry { align-items: start; padding: clamp(1.5rem, 5svh, 3rem) clamp(1.25rem, 5vw, 3rem); }
+  .nova-entry__form { max-inline-size: 36rem; }
+}
+@media (forced-colors: active) {
+  .nova-entry__cover--photo { min-block-size: 0; }
+  .nova-entry__art { display: none; }
+}

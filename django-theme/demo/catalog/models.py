@@ -300,3 +300,17 @@ class NewsItem(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ProductReviewEntry(models.Model):
+    """One product in a confirmed, session-local checklist batch."""
+    session = models.ForeignKey("sessions.Session", on_delete=models.CASCADE)
+    site = models.CharField(max_length=100)
+    batch = models.UUIDField()
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    reviewed = models.BooleanField()
+
+    class Meta:
+        default_permissions = ()
+        constraints = [models.UniqueConstraint(fields=["batch", "product"], name="catalog_review_batch_product")]
+        indexes = [models.Index(fields=["session", "site", "product", "-id"], name="catalog_review_latest")]

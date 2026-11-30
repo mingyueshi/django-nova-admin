@@ -1,9 +1,30 @@
 {% extends "admin/login.html" %}
 {% load static nova_tags %}
 
+{% block bodyclass %}{{ block.super }}{% if nova_admin_workspace_login %} nova-workspace-login{% endif %}{% endblock %}
+
 {% block extrastyle %}
   {{ block.super }}
   {% if nova_admin_active %}<link rel="stylesheet" href="{% static 'nova_admin/login.css' %}" {% nova_nonce %}>{% endif %}
+  {% if nova_admin_workspace_login %}<link rel="stylesheet" href="{% static 'nova_admin/workspace-login.css' %}" {% nova_nonce %}>{% endif %}
+{% endblock %}
+
+{% block header %}
+  {% if nova_admin_workspace_login %}
+    <div class="nova-entry__cover{% if nova_admin_branding.login_background_url %} nova-entry__cover--photo{% endif %}">
+      <div class="nova-entry__art" aria-hidden="true">
+        {% if nova_admin_branding.login_background_url %}
+          <img src="{{ nova_admin_branding.login_background_url|force_escape }}" alt="" decoding="async">
+        {% else %}
+          {% nova_brand as brand %}
+          <span class="nova-entry__monogram">{{ brand.initial|force_escape }}</span>
+        {% endif %}
+      </div>
+      {{ block.super }}
+    </div>
+  {% else %}
+    {{ block.super }}
+  {% endif %}
 {% endblock %}
 
 {% block content %}

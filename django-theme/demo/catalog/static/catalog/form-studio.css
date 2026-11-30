@@ -1,0 +1,49 @@
+/* The sample sheet is shared with the catalog list. Show a larger crop for the display proof. */
+body.nova-admin.nova-form-studio #content > .titles-and-tools:has(> .titles:only-child):not(:has(.titles > *)) { margin: 0; }
+body.nova-admin .studio-layout { grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); }
+body.nova-admin .studio-layout [hidden] { display: none; }
+body.nova-admin .studio-layout h2 { margin: 0 0 1rem; font-size: 1.05rem; }
+.studio-caption { margin: 0; font-size: .84rem; color: var(--nw-muted); }
+body.nova-admin .studio-actions { display: flex; justify-content: flex-end; border-top: 1px solid var(--nw-border); padding-top: 1rem; margin-top: 1rem; }
+.studio-art { overflow: hidden; border-radius: var(--nova-control-radius, 8px); }
+.studio-art .nova-media-thumb { display: flex; width: 100%; height: auto; aspect-ratio: 1.85; border: none; border-radius: 0; }
+body.nova-admin .studio-card-copy { padding-block: 1rem .5rem; }
+body.nova-admin .studio-card-copy h3 { margin: .3rem 0 .45rem; font-size: 1.25rem; font-weight: 650; }
+body.nova-admin .studio-card-copy p { margin: 0; overflow-wrap: anywhere; }
+.studio-card-copy [data-card-description] { white-space: pre-line; color: var(--body-quiet-color); }
+.studio-facts { margin: .7rem 0 1rem; }
+.studio-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding-block: .7rem; border-top: 1px solid var(--nw-border); }
+.studio-facts dt, .studio-facts dd { margin: 0; }
+.studio-facts dt { color: var(--nw-muted); }
+.studio-facts dd { font-weight: 550; text-align: end; font-variant-numeric: tabular-nums; }
+.studio-facts dt small { display: block; margin-top: .2rem; }
+.studio-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+body.nova-admin .studio-estimate .studio-total { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 650; line-height: 1.2; margin: .35rem 0 1rem; font-variant-numeric: tabular-nums; }
+.studio-estimate > button { width: 100%; }
+.studio-actions { align-items: center; gap: .75rem; }
+[data-edit-status] { font-size: .85rem; color: var(--nw-muted); }
+.studio-estimate [data-edit-status]:not(:empty) { display: block; margin-top: .5rem; text-align: center; }
+.studio-error-summary { padding: .75rem; border-inline-start: 3px solid var(--error-fg); background: var(--darkened-bg); margin-bottom: 1rem; }
+.studio-error-summary a { margin-inline-start: .5rem; }
+.studio-line { display: grid; grid-template-columns: minmax(6rem,2fr) minmax(3.6rem,.8fr) minmax(4.6rem,1fr) minmax(4rem,auto) auto; gap: .55rem; align-items: start; padding-block: .7rem; border-top: 1px solid var(--nw-border); }
+.studio-line-head { color: var(--nw-muted); font-size: .8rem; border: 0; }
+.studio-line-head > :nth-child(4), .studio-subtotal { text-align: end; }
+.studio-subtotal { padding-block: .65rem; font-variant-numeric: tabular-nums; }
+.studio-remove button { cursor: pointer; color: var(--link-fg); background: transparent; border: none; padding: .65rem .2rem; }
+.studio-lines { margin-bottom: .65rem; }
+@media (min-width: 1100px) {
+  .studio-lines { display: grid; grid-template-columns: minmax(6rem,2fr) minmax(3.6rem,.8fr) minmax(4.6rem,1fr) minmax(4rem,max-content) auto; column-gap: .55rem; }
+  .studio-line { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  body.nova-admin .studio-actions { position: sticky; bottom: 0; background: var(--nova-panel); padding-block: .6rem; }
+  .studio-side { position: sticky; top: 1rem; }
+  .studio-line .nova-workspace__field > label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .studio-preview .studio-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 1.25rem; background: var(--darkened-bg); border-radius: var(--nova-control-radius, 8px); overflow: hidden; }
+  .studio-preview .studio-card-copy { padding: 1rem; padding-inline-start: 0; }
+  .studio-preview .studio-art .nova-media-thumb { aspect-ratio: 1; }
+}
+@media (max-width: 1099px) {
+  body.nova-admin .studio-layout { grid-template-columns: minmax(0,1fr); }
+  .studio-line-head { display: none; }
+  .studio-line { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .studio-subtotal { text-align: start; }
+}

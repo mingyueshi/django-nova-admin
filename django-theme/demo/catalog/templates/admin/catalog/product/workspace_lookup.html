@@ -3,6 +3,8 @@
 <div class="breadcrumbs"><a href="{% url 'admin:index' %}">首页</a> › <a href="{{ product_list_url }}">商品</a> › <span aria-current="page">{{ title }}</span></div>
 {% endblock %}
 {% block workspace_actions %}
+<a class="button nova-workspace__button" href="{% url request.resolver_match.namespace|add:':catalog_product_checklist' %}">列表与批量操作</a>
+<a class="button nova-workspace__button" href="{% url request.resolver_match.namespace|add:':catalog_product_studio_draft' %}">表单演示</a>
 <a class="button nova-workspace__button" href="{{ receipt_url }}">查看回执示例</a>
 {% endblock %}
 {% block workspace_filters %}
@@ -11,11 +13,12 @@
 {% block workspace_results %}
 <table class="nova-workspace__table">
   <caption>查询结果 · {{ page.paginator.count }} 条</caption>
-  <thead><tr><th scope="col">商品名称</th><th scope="col">商品 SKU</th><th scope="col" class="nova-workspace__number">参考价格</th><th scope="col" class="nova-workspace__number">库存数量</th><th scope="col">商品状态</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">商品名称</th><th scope="col">商品 SKU</th><th scope="col" class="nova-workspace__number">参考价格</th><th scope="col" class="nova-workspace__number">库存数量</th><th scope="col">商品状态</th></tr></thead>
   <tbody>
     {% for product in page %}
       <tr>
-        <th scope="row">{{ product.name }}</th><td>{{ product.sku }}</td>
+        <td>#{{ product.pk|stringformat:"d" }}</td>
+        <th scope="row"><a href="{% url request.resolver_match.namespace|add:':catalog_product_change' product.pk %}">{{ product.name }}</a></th><td>{{ product.sku }}</td>
         <td class="nova-workspace__number">{{ product.price }}</td><td class="nova-workspace__number">{{ product.stock }}</td>
         <td>{% if product.status == 'active' %}{% include "nova_admin/workspace_status.html" with label=product.get_status_display tone="success" only %}{% else %}{% include "nova_admin/workspace_status.html" with label=product.get_status_display tone="neutral" only %}{% endif %}</td>
       </tr>

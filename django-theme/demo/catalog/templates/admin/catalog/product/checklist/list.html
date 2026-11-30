@@ -1,0 +1,51 @@
+{% extends "admin/catalog/product/checklist/base.html" %}
+{% load static project_admin %}
+{% block extrahead %}
+  {{ block.super }}
+  {% if nova_admin_active %}<script src="{% static 'nova_admin/workspace-selection.js' %}" defer {% project_nonce %}></script>{% endif %}
+{% endblock %}
+{% block workspace_actions %}<a class="button nova-workspace__button" href="{{ recent_url }}">最近批次回执</a>{% endblock %}
+{% block workspace_body %}
+<section class="nova-workspace__panel checklist-panel">
+  <form method="get" action="{{ checklist_url }}" class="checklist-filters">
+    <label><span>查找商品</span><input type="search" name="q" value="{{ filters.q }}" maxlength="120" placeholder="输入 ID、商品名称或 SKU"></label>
+    <label><span>核对状态</span><select name="state">
+      <option value="">全部状态</option><option value="todo"{% if filters.state == "todo" %} selected{% endif %}>待核对</option>
+      <option value="done"{% if filters.state == "done" %} selected{% endif %}>已核对</option>
+    </select></label>
+    {% if filters.order %}<input type="hidden" name="order" value="{{ filters.order }}">{% endif %}
+    <button type="submit" class="button nova-workspace__button">查询</button>
+    {% if filters.q or filters.state %}<a href="{{ checklist_url }}">清除筛选</a>{% endif %}
+  </form>
+  {% if error %}<p class="errornote" role="alert">{{ error }}</p>{% endif %}
+  {% if items %}
+  <form method="post" action="{{ return_url }}" data-nova-selection>
+    {% csrf_token %}
+    {% for pk in off_page %}<input type="hidden" name="selected" value="{{ pk|stringformat:'d' }}">{% endfor %}
+    {% include "nova_admin/workspace_selection.html" with selected_count=selected_count actions=actions only %}
+    <div class="nova-workspace__scroll" tabindex="0" role="region" aria-label="商品核对结果">
+      <table class="nova-workspace__table checklist-table">
+        <thead><tr>
+          <th scope="col" class="checklist-check"><input hidden type="checkbox" data-select-page aria-label="选择本页全部商品"><span class="visually-hidden">选择</span></th>
+          <th scope="col" aria-sort="{% if filters.order == 'desc' %}descending{% else %}ascending{% endif %}"><a href="{{ sort_url }}" data-selection-link aria-label="按 ID {% if filters.order == 'desc' %}升{% else %}降{% endif %}序排列">ID {% if filters.order == 'desc' %}↓{% else %}↑{% endif %}</a></th>
+          <th scope="col">商品</th>{% if show_status %}<th scope="col">商品状态</th>{% endif %}<th scope="col">核对状态</th>
+        </tr></thead>
+        <tbody>{% for item in items %}
+          <tr>
+            <td class="checklist-check"><input type="checkbox" name="selected" value="{{ item.id|stringformat:'d' }}" aria-label="选择商品 #{{ item.id|stringformat:'d' }} {{ item.name }}"{% if item.selected %} checked{% endif %}></td>
+            <td class="checklist-id">#{{ item.id|stringformat:"d" }}</td>
+            <th scope="row"><a href="{{ item.url }}" class="checklist-product">{{ item.image }}<span>{{ item.name }}{% if item.sku %}<small>{{ item.sku }}</small>{% endif %}</span></a></th>
+            {% if show_status %}<td>{{ item.status }}</td>{% endif %}
+            <td>{% if item.reviewed %}{% include "nova_admin/workspace_status.html" with label="已核对" tone="success" only %}{% else %}{% include "nova_admin/workspace_status.html" with label="待核对" tone="neutral" only %}{% endif %}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="checklist-footer">
+      <span>共 {{ page.paginator.count }} 条 · 第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+      {% include "nova_admin/workspace_pagination.html" with previous_url=previous_url next_url=next_url label="商品核对清单分页" only %}
+    </div>
+  </form>
+  {% else %}{% include "nova_admin/workspace_empty.html" with heading="没有匹配的商品" hint="可更换关键词或调整核对状态。" only %}{% endif %}
+</section>
+{% endblock %}

@@ -8,13 +8,13 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 
 from .models import Product
-from .navigation import visible_products
+from .navigation import positive_id, visible_products
 
 
 class ProductFilters(forms.Form):
     q = forms.CharField(
         label="商品名或 SKU", required=False, max_length=120,
-        widget=forms.TextInput(attrs={"type": "search"}),
+        widget=forms.TextInput(attrs={"type": "search", "placeholder": "商品名、SKU 或 #ID"}),
     )
     status = forms.ChoiceField(
         label="商品状态", required=False, choices=[("", "全部状态"), *Product.Status.choices],
@@ -88,7 +88,10 @@ def workspace_demo(request, owner, *, receipt=False):
 
     rows = owner.get_queryset(request)
     if query := filters.get("q"):
-        rows = rows.filter(Q(name__icontains=query) | Q(sku__icontains=query))
+        if query.startswith("#") and (pk := positive_id(query[1:])) is not None:
+            rows = rows.filter(pk=pk)
+        else:
+            rows = rows.filter(Q(name__icontains=query) | Q(sku__icontains=query))
     if status := filters.get("status"):
         rows = rows.filter(status=status)
     rows = visible_products(request, owner, rows) if valid else rows.none()

@@ -76,6 +76,9 @@ def theme(request):
     return {
         "nova_admin_enabled": enabled,
         "nova_admin_active": enabled and mode != "native",
+        "nova_admin_workspace_login": (
+            enabled and mode != "native" and getattr(settings, "NOVA_ADMIN_LOGIN_LAYOUT", "") == "workspace"
+        ),
         "nova_admin_mode": mode,
         "nova_admin_contrast": selected_contrast(request),
         "nova_admin_palette": selected_palette(request),

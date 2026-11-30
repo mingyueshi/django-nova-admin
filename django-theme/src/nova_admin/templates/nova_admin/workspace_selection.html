@@ -1,0 +1,10 @@
+{% load i18n %}
+<div class="nova-workspace__selection">
+  <span role="status" hidden>{% translate "Selected" context "Nova Admin" %} <strong data-selection-count>{{ selected_count|default:"0" }}</strong></span>
+  <button type="button" data-clear-selection hidden>{% translate "Clear selection" context "Nova Admin" %}</button>
+  <div class="nova-workspace__actions">
+    {% for action in actions %}
+      <button type="submit" name="action" value="{{ action.key|force_escape }}" data-selection-action class="button nova-workspace__button{% if action.primary %} nova-workspace__button--primary{% endif %}">{{ action.label|force_escape }}</button>
+    {% endfor %}
+  </div>
+</div>

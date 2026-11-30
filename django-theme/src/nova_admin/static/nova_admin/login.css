@@ -5,9 +5,9 @@ body.nova-admin.login {
 }
 body.nova-admin.login #container {
   position: relative; isolation: isolate; box-sizing: border-box;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, min(31.25vw, 36rem));
   column-gap: clamp(60px, 8vw, 128px); align-items: center;
-  width: min(1120px, calc(100% - 96px)); min-width: 0; max-width: none;
+  width: 87.5%; min-width: 0; max-width: none;
   min-height: max(580px, calc(100vh - 124px)); margin: 16px auto 32px;
   border: 0; border-radius: 0; overflow: visible; background: transparent; box-shadow: none;
 }
@@ -27,7 +27,7 @@ body.nova-admin.login #content > .titles-and-tools { margin: 0; }
 body.nova-admin.login #content > br.clear, body.nova-admin.login #footer:empty { display: none; }
 .nova-login-layout { display: block; }
 .nova-login-panel { display: flow-root; min-width: 0; padding: 0; }
-.nova-login-art { position: absolute; z-index: -1; pointer-events: none; inset-inline-start: 3%; top: 50%; width: clamp(320px, 36vw, 480px); aspect-ratio: 1; display: grid; place-items: center; transform: translateY(-44%); }
+.nova-login-art { position: absolute; z-index: -1; pointer-events: none; inset-inline-start: 3%; top: 50%; width: clamp(320px, 36vw, 44rem); aspect-ratio: 1; display: grid; place-items: center; transform: translateY(-44%); }
 .nova-login-art::before { content: ''; position: absolute; inset: 16%; border-radius: 28%; transform: rotate(-15deg); border: 1px solid color-mix(in srgb, var(--button-bg) 18%, var(--body-bg)); background: linear-gradient(140deg, color-mix(in srgb, var(--button-bg) 13%, var(--nova-panel)), color-mix(in srgb, var(--nova-panel) 75%, transparent)); box-shadow: inset 1px 1px 1px #ffffff66, 0 28px 70px color-mix(in srgb, var(--button-bg) 12%, transparent); }
 .nova-login-art::after { content: ''; position: absolute; width: 12px; height: 12px; inset-inline-start: 7%; top: 66%; border-radius: 50%; background: var(--button-bg); box-shadow: 0 0 0 8px color-mix(in srgb, var(--button-bg) 7%, transparent); }
 .nova-login-art i { position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--button-bg) 22%, transparent); border-radius: 50%; transform: rotate(-25deg) scaleY(.66); }
@@ -44,20 +44,18 @@ body.nova-admin.login .submit-row :is(input, button) { width: 100%; min-height: 
 body.nova-admin.login .submit-row :is(input, button):hover { background: var(--button-hover-bg); }
 body.nova-admin.login .submit-row :is(input, button):disabled { opacity: .65; cursor: wait; }
 body.nova-admin.login .errornote { margin: 0 0 18px; padding: 12px 14px; border-radius: var(--nova-login-radius, 9px); line-height: 1.65; font-size: 14px; }
+body.nova-admin.login :is(.help, .errornote, .errorlist) { overflow-wrap: anywhere; }
 body.nova-admin.login .errorlist { margin: 0 0 6px; padding: 0; list-style: none; color: var(--error-fg); }
 body.nova-admin.login .help { color: var(--body-quiet-color); font-size: 13px; line-height: 1.7; }
 body.nova-admin.login .password-reset-link { margin: -3px 0 12px; font-size: 14px; }
 body.nova-admin.login:lang(zh-hans) h1 { letter-spacing: normal; }
 @media (max-width: 900px) {
   body.nova-admin.login { background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--button-bg) 8%, transparent), transparent 58%), var(--body-bg); }
-  body.nova-admin.login #container { display: block; width: min(480px, calc(100% - 48px)); min-height: 0; margin: 40px auto 48px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  body.nova-admin.login #container { display: block; width: min(42rem, calc(100% - clamp(32px, 8vw, 72px))); min-height: 0; margin: 40px auto 48px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   body.nova-admin.login #header { position: static; padding: 0; margin: 0 0 36px; }
   body.nova-admin.login #container > :is(#content, #main) { width: 100%; margin: 0; }
   .nova-login-panel { padding: 0; }
   .nova-login-art { display: none; }
-}
-@media (max-width: 360px) {
-  body.nova-admin.login #container { width: calc(100% - 40px); }
 }
 @media (forced-colors: active) {
   .nova-login-art { display: none; }

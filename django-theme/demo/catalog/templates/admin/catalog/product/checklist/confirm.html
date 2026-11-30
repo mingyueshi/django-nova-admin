@@ -1,0 +1,17 @@
+{% extends "admin/catalog/product/checklist/base.html" %}
+{% block workspace_body %}
+<section class="nova-workspace__panel checklist-batch">
+  <h2>{{ action_label }} · {{ rows|length }} 条商品</h2>
+  <p>本批选中 {{ rows|length }} 条，预计变更 {{ changing }} 条。确认后可查看逐项回执。</p>
+  <div class="nova-workspace__scroll" role="region" aria-label="核对变更明细" tabindex="0">
+    <table class="nova-workspace__table"><thead><tr><th scope="col">ID</th>{% if show_name %}<th scope="col">商品</th>{% endif %}<th scope="col">当前状态</th><th scope="col">操作后</th></tr></thead>
+      <tbody>{% for row in rows %}<tr><th scope="row" class="checklist-id">#{{ row.pk|stringformat:"d" }}</th>{% if show_name %}<td>{{ row.name }}</td>{% endif %}<td>{% if row.is_reviewed %}已核对{% else %}待核对{% endif %}</td><td>{% if target == 'done' %}已核对{% else %}待核对{% endif %}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <form method="post" action="{{ checklist_url }}" class="nova-workspace__actions">
+    {% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+    <button type="submit" class="button nova-workspace__button nova-workspace__button--primary" name="stage" value="apply">确认执行</button>
+    <a href="{{ adjust_url }}" class="button nova-workspace__button">返回调整选择</a>
+  </form>
+</section>
+{% endblock %}

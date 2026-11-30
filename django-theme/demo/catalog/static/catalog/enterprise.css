@@ -71,5 +71,40 @@ body.nova-admin.nova-mode-dark {
   }
 }
 
+.studio-dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; width: 100%; }
+.studio-dashboard-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+body.nova-admin .studio-dashboard-actions > .button {
+  display: inline-flex; align-items: center; min-block-size: 36px; padding: .4rem .85rem; box-sizing: border-box;
+  color: var(--link-fg); background: var(--nova-panel); border: 1px solid var(--border-color); border-radius: var(--nova-control-radius, 8px);
+}
 /* Keep mixed-script product identifiers readable within a bidirectional row. */
 body.nova-admin :is(.field-sku, #id_sku) { unicode-bidi: plaintext; }
+
+/* Provide one product identity in the default view. Ordered or individually hidden
+   columns still use the native table layout and Django's original sort links. */
+#result_list .field-name > a > .nova-media-thumb,
+#result_list .field-name > a > .nova-record-identity small,
+#result_list .nova-identity-sort { display: none; }
+#result_list.nova-product-identity :is(.column-image_thumbnail,.field-image_thumbnail,.column-sku,.field-sku) { display: none; }
+#result_list.nova-product-identity .field-name > a {
+  display: inline-flex; align-items: center; gap: .8rem; min-height: 48px; text-decoration: none;
+}
+#result_list.nova-product-identity .field-name > a > .nova-media-thumb { display: inline-flex; width: 44px; height: 44px; }
+#result_list.nova-product-identity .field-name > a > .nova-record-identity small { display: block; }
+#result_list.nova-product-identity .nova-identity-sort { display: inline; padding-inline: .4rem; color: var(--body-quiet-color); }
+#result_list.nova-product-identity .field-name a:is(:hover,:focus-visible) { color: var(--link-fg); }
+#result_list .nova-featured-state { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; color: var(--body-quiet-color); }
+#result_list .nova-featured-state::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
+#result_list .nova-featured-state.is-enabled { color: var(--link-fg); }
+#result_list.nova-product-identity tbody tr:is(:hover,:focus-within) > :is(td,th) { background-color: var(--selected-row); }
+#result_list.nova-product-identity .field-name a:is(:hover,:focus-visible) strong { text-decoration: underline; }
+.nova-product-readonly .field-featured .help { display: none; }
+@media (min-width: 1025px) {
+  body.nova-product-readonly .aligned .form-row:not(.form-multiline) .flex-container:has(> .readonly) {
+    display: grid; grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+    gap: .25rem 1rem; align-items: baseline;
+  }
+  body.nova-product-readonly .aligned .flex-container:has(> .readonly) > label { width: auto; padding: 0; }
+  body.nova-product-readonly .aligned .flex-container > .readonly { grid-area: 1 / 2; margin: 0; padding: 0; min-width: 0; }
+  body.nova-product-readonly .aligned .flex-container:has(> .readonly) > .help { grid-column: 2; margin: 0; padding: 0; }
+}

@@ -713,3 +713,15 @@ msgstr "操作历史"
 msgctxt "Nova Admin"
 msgid "Page %(current)s of %(total)s"
 msgstr "第 %(current)s / %(total)s 页"
+
+msgctxt "Nova Admin"
+msgid "Sign in to your workspace"
+msgstr "登录工作台"
+
+msgctxt "Nova Admin"
+msgid "Display options"
+msgstr "显示选项"
+
+msgctxt "Nova Admin"
+msgid "Selected"
+msgstr "已选"

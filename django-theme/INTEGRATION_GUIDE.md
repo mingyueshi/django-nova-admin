@@ -96,7 +96,9 @@ Demo 的合成 static 图集只用于 list_display 样式，不是私有媒体�
 
 主题首页提供 `nova_dashboard` 模板块。宿主可以在自己的 `AdminSite.index()` 里通过 `extra_context["nova_kpis"]` 传入一组 `{"label": ..., "value": ...}` 卡片，也可以用 `AdminSite.index_template` 指定继承 `admin/index.html` 的模板，在这个块里调用宿主的数据钩子。默认首页保留应用入口与最近操作。未传入指标时省略区块，传入空列表显示空态；指标值 `0` 显示为零，`None` 显示“暂无数据”。宿主读取失败可向 `nova_admin/kpi_cards.html` 传入 `unavailable=True` 显示加载失败。
 
-[Demo 首页模板](demo/templates/project_admin/dashboard.html)显示“可见商品数”。[数据钩子](demo/catalog/navigation.py)核对当前 AdminSite 的应用列表、模型列表权限和注册实例，从该实例的 `get_queryset(request)` 计数。宿主有租户、对象或字段限制时，先用与业务列表相同的授权查询限定统计范围，再提供指标；未获授权的指标应直接省略。
+卡片可通过 `url` 指向站内列表或查询，通过 `icon` 选用随包图标，例如 `lucide:package`。商品示例首页展示可见商品、已上架、草稿和零库存，每张卡片均可打开对应列表。统计使用当前 AdminSite 注册实例的查询集并检查对象及字段权限。[Demo 首页模板](demo/templates/project_admin/dashboard.html) · [指标实现](demo/catalog/templatetags/project_admin.py)
+
+启用 Nova 导航的站点可以在 `admin/base_site.html` 中覆写 `nova_header_actions`，把需要常驻的入口放在搜索与外观选择器之间。Demo 在这里展示通知中心及未读数，账户菜单沿用 Django 的 `usertools` 和退出表单。
 
 ### 首页图表
 

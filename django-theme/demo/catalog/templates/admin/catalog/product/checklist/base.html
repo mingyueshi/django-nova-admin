@@ -1,0 +1,11 @@
+{% extends "nova_admin/workspace.html" %}
+{% load static project_admin %}
+{% block bodyclass %}{{ block.super }} nova-checklist-page{% endblock %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'catalog/demo-media.css' %}" {% project_nonce %}>
+  {% if nova_admin_active %}<link rel="stylesheet" href="{% static 'catalog/checklist.css' %}" {% project_nonce %}>{% endif %}
+{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">工作台</a> › {% if title != "商品核对清单" %}<a href="{{ return_url }}">商品核对清单</a> › {% endif %}<span aria-current="page">{{ title }}</span></div>
+{% endblock %}

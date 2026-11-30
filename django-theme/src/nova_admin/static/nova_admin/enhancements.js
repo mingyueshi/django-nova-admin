@@ -9,6 +9,8 @@
         const help = document.getElementById('searchbar_helptext');
         const text = (help?.textContent || script?.dataset.novaSearchPlaceholder || '').trim().replace(/\s+/g, ' ');
         if (text) input.placeholder = text.length > 120 ? `${text.slice(0, 119)}…` : text;
+        if (help && !help.children.length && input.placeholder === text
+            && document.querySelector('label[for="searchbar"]')) help.classList.add('visually-hidden');
     }
 
     const changelist = document.getElementById('changelist');
@@ -78,10 +80,32 @@
         toggle.setAttribute('aria-controls', filter.id);
         controls.prepend(toggle);
         controls.hidden = false;
+        // Offer a compact desktop picker only for a single native choice list.
+        // Navigation uses the exact links produced by Django, including preserved filters.
+        const groups = filter.querySelectorAll('details[data-filter-title]');
+        const group = groups.length === 1 ? groups[0] : null;
+        const choices = group?.querySelectorAll('li a[href]');
+        const toolbar = changelist.querySelector('#toolbar');
+        let quickFilter;
+        if (toolbar && choices?.length && window.matchMedia('(min-width: 1025px)').matches) {
+            quickFilter = document.createElement('label');
+            quickFilter.className = 'nova-quick-filter';
+            quickFilter.append(group.dataset.filterTitle);
+            const select = document.createElement('select');
+            for (const link of choices) {
+                const option = new Option(link.textContent.trim(), link.href);
+                option.selected = link.parentElement.classList.contains('selected');
+                select.add(option);
+            }
+            select.addEventListener('change', () => window.location.assign(select.value));
+            quickFilter.append(select);
+            controls.before(quickFilter);
+        }
         const storageKey = `nova.changelist.filters:${window.location.pathname}`;
         const setCollapsed = (collapsed) => {
             if (collapsed && filter.contains(document.activeElement)) toggle.focus();
             filter.hidden = collapsed;
+            if (quickFilter) quickFilter.hidden = !collapsed;
             changelist.classList.toggle('nova-filters-collapsed', collapsed);
             toggle.setAttribute('aria-expanded', String(!collapsed));
             toggle.textContent = collapsed
@@ -89,7 +113,7 @@
                 : label('novaHideFilters', 'Hide filters');
             refreshScrollbars.forEach(refresh => refresh());
         };
-        let collapsed = filter.hidden;
+        let collapsed = filter.hidden || Boolean(quickFilter);
         try {
             const saved = window.sessionStorage.getItem(storageKey);
             if (saved === '1' || saved === '0') collapsed = saved === '1';

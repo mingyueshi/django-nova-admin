@@ -1,0 +1,25 @@
+{% extends "admin/change_form.html" %}
+{% load admin_urls project_admin %}
+{% block bodyclass %}{{ block.super }}{% if not has_change_permission %} nova-product-readonly{% endif %}{% endblock %}
+{% block content_title %}{% if nova_admin_active and original and not is_popup and not has_change_permission %}<h1>商品详情</h1>{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content_subtitle %}{% if not nova_admin_active or not original or is_popup %}{{ block.super }}{% endif %}{% endblock %}
+{% block form_top %}
+  {{ block.super }}
+  {% if nova_admin_active and original and not is_popup %}
+    {% product_summary adminform original as record %}
+    <section class="nova-record-summary" aria-label="商品摘要">
+      {{ record.image }}
+      <div class="nova-record-identity">
+        <strong>{{ record.name }}</strong>
+        <span>{{ record.sku }}</span>
+      </div>
+      <dl>
+        {% if record.status %}<div><dt>状态</dt><dd>{{ record.status }}</dd></div>{% endif %}
+        {% if record.price != None %}<div><dt>价格</dt><dd>¥{{ record.price }}</dd></div>{% endif %}
+        {% if record.stock != None %}<div><dt>库存</dt><dd>{{ record.stock }}</dd></div>{% endif %}
+      </dl>
+      {% url opts|admin_urlname:'changelist' as list_url %}
+      <a href="{% add_preserved_filters list_url %}">返回商品列表</a>
+    </section>
+  {% endif %}
+{% endblock %}

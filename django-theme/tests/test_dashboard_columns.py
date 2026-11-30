@@ -74,6 +74,37 @@ class DashboardColumnTests(TestCase):
         with override_settings(NOVA_ADMIN_ENABLED=False):
             self.assertIsNone(self.metric())
 
+    def test_metric_drilldowns_match_visible_objects_and_fields(self):
+        owner = admin.site.get_model_admin(Product)
+        def viewable(request, obj=None):
+            return obj is None or obj.pk == self.product.pk
+
+        with patch.object(owner, "has_view_or_change_permission", side_effect=viewable):
+            cards = self.metric().select("dl > div")
+            self.assertEqual(len(cards), 4)
+            for card in cards:
+                listing = self.client.get(card.a["href"])
+                self.assertEqual(listing.status_code, 200)
+                cl = listing.context["cl"]
+                self.assertEqual(cl.result_count, int(card.dd.get_text(strip=True)))
+                self.assertTrue(all(row.pk == self.product.pk for row in cl.result_list))
+        with patch.object(owner, "get_list_display", return_value=["name", "sku"]):
+            self.assertEqual(len(self.metric().select("dl > div")), 1)
+            self.assertEqual(self.client.get(self.url, {"stock__exact": "0"}).status_code, 403)
+
+    def test_readonly_detail_summary_respects_fieldsets_and_returns_to_search(self):
+        response = self.client.get(self.url, {"q": "VISIBLE", "status__exact": Product.Status.DRAFT})
+        detail_url = BeautifulSoup(response.content, "html.parser").select_one(".field-name a")["href"]
+        owner = admin.site.get_model_admin(Product)
+        with patch.object(owner, "get_fieldsets", return_value=[("公开字段", {"fields": ["name", "sku"]})]):
+            response = self.client.get(detail_url)
+        self.assertEqual(response.status_code, 200)
+        summary = BeautifulSoup(response.content, "html.parser").select_one(".nova-record-summary")
+        self.assertIn(self.product.sku, summary.get_text())
+        self.assertFalse(summary.select("dt, img"))
+        listing = self.client.get(summary.a["href"])
+        self.assertEqual(listing.wsgi_request.GET.dict(), {"q": "VISIBLE", "status__exact": "draft"})
+
     def test_column_save_reset_and_authorized_schema_changes(self):
         defaults = dict(self.panel())
         order = list(reversed(defaults))

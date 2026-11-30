@@ -10,10 +10,17 @@
   {% endif %}
 {% endblock %}
 
+{% block nova_header_actions %}
+  {% notification_link as inbox %}
+  {% if inbox %}<a class="nova-header-inbox" href="{{ inbox.url }}">通知中心{% if inbox.unread != None %}（{{ inbox.unread }} 未读）{% endif %}</a>{% endif %}
+{% endblock %}
+
 {% block userlinks %}
   {% if has_permission and not is_popup %}
-    {% notification_link as inbox %}
-    {% if inbox %}<a href="{{ inbox.url }}">通知中心{% if inbox.unread != None %}（{{ inbox.unread }} 未读）{% endif %}</a> / {% endif %}
+    {% if not nova_admin_active or not nova_admin_navigation %}
+      {% notification_link as inbox %}
+      {% if inbox %}<a href="{{ inbox.url }}">通知中心{% if inbox.unread != None %}（{{ inbox.unread }} 未读）{% endif %}</a> / {% endif %}
+    {% endif %}
   {% endif %}
   {{ block.super }}
 {% endblock %}

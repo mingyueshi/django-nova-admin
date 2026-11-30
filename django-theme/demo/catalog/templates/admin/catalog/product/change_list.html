@@ -1,17 +1,33 @@
 {% extends "project_admin/pagination_change_list.html" %}
-{% load admin_urls i18n tz %}
+{% load admin_urls i18n tz static project_admin %}
+{% block extrahead %}
+  {{ block.super }}
+  {% if nova_admin_active and not is_popup %}
+    <script defer src="{% static 'catalog/product-list.js' %}" {% project_nonce %}></script>
+  {% endif %}
+{% endblock %}
 {% block object-tools-items %}
   {{ block.super }}
-  {% if show_stock_import and not is_popup %}
-    <li><a href="{% url opts|admin_urlname:'import_upload' %}">导入库存 CSV</a></li>
-  {% endif %}
-  {% if show_product_board and not is_popup %}
-    <li><a href="{% url opts|admin_urlname:'batch_tasks' %}">批量任务进度</a></li>
-    <li><a href="{% url opts|admin_urlname:'status_board' %}">商品状态看板</a></li>
-    <li><a href="{% url opts|admin_urlname:'publication_calendar' %}">商品上架日历</a></li>
-  {% endif %}
-  {% if show_product_recycle_bin and not is_popup %}
-    <li><a href="{% url opts|admin_urlname:'recycle_bin' %}">商品回收站</a></li>
+  {% if not is_popup %}
+    {% url opts|admin_urlname:'workspace' as workspace_url %}
+    {% if show_product_workspace and workspace_url %}<li><a href="{{ workspace_url }}">商品查询</a></li>{% endif %}
+    {% if show_product_workspace or show_stock_import or show_product_board or show_product_recycle_bin %}
+      {% if nova_admin_active %}<li><details class="nova-menu nova-task-menu"><summary>商品工具</summary><ul class="nova-menu__panel">{% endif %}
+      {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'studio_draft' %}">表单演示</a></li>{% endif %}
+      {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'checklist' %}">列表与批量操作</a></li>{% endif %}
+      {% if show_stock_import %}
+        <li><a href="{% url opts|admin_urlname:'import_upload' %}">导入库存 CSV</a></li>
+      {% endif %}
+      {% if show_product_board %}
+        <li><a href="{% url opts|admin_urlname:'batch_tasks' %}">批量任务进度</a></li>
+        <li><a href="{% url opts|admin_urlname:'status_board' %}">商品状态看板</a></li>
+        <li><a href="{% url opts|admin_urlname:'publication_calendar' %}">商品上架日历</a></li>
+      {% endif %}
+      {% if show_product_recycle_bin %}
+        <li><a href="{% url opts|admin_urlname:'recycle_bin' %}">商品回收站</a></li>
+      {% endif %}
+      {% if nova_admin_active %}</ul></details></li>{% endif %}
+    {% endif %}
   {% endif %}
 {% endblock %}
 {% block content %}
@@ -46,7 +62,7 @@
   {% endif %}
 {% endblock %}
 {% block result_list %}
-  <details class="nova-sort-demo-help"><summary>排序演示：方向与多列优先级</summary><p>点击「商品名称」「价格」或「状态」表头可排序，再点可切换方向；依次点击不同列可组合排序，数字表示优先级。箭头仅切换该列方向，× 移除该列排序。图片列不可排序；「状态」是按原始状态字段排序的自定义展示列。</p></details>
+  <details class="nova-sort-demo-help" data-nova-list-help><summary>排序演示：方向与多列优先级</summary><p>点击「商品名称」「价格」或「状态」表头可排序，再点可切换方向；依次点击不同列可组合排序，数字表示优先级。箭头仅切换该列方向，× 移除该列排序。图片列不可排序；「状态」是按原始状态字段排序的自定义展示列。</p></details>
   {% if cl.formset %}
     <p class="nova-list-edit-help">库存须为非负整数。修改库存或精选推荐后，点击「保存」提交当前页。</p>
   {% endif %}
