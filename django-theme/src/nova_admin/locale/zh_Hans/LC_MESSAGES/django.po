@@ -733,3 +733,7 @@ msgstr "已应用"
 msgctxt "Nova Admin"
 msgid "No matching records"
 msgstr "没有匹配的记录"
+
+msgctxt "Nova Admin"
+msgid "Filters"
+msgstr "筛选条件"

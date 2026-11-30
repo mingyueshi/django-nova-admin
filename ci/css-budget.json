@@ -253,6 +253,15 @@
         "bytes": 17606,
         "gzip_bytes": 3366
       }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/list-workbench-frame.css": {
+      "bytes": 8081,
+      "gzip_bytes": 1772,
+      "sha256": "fff3c6a4091a40033fcfcaa7521aa52ef723bb7a6ff73346a6550f9eb527e81e",
+      "limits": {
+        "bytes": 8890,
+        "gzip_bytes": 1950
+      }
     }
   }
 }

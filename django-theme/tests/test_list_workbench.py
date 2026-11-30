@@ -60,21 +60,21 @@ class ProductListWorkbenchTests(TestCase):
         from django.contrib.auth.models import Permission
 
         soup = self.page({"status__exact": "draft"})
-        desk = soup.select_one(".catalog-desk-head")
-        self.assertEqual(desk.select_one("h1").get_text(strip=True), "商品工作台")
+        desk = soup.select_one(".nova-list-heading")
+        self.assertEqual(desk.select_one("h1").get_text(strip=True), "商品列表")
         self.assertEqual(len(soup.select(".object-tools .addlink")), 1)
-        self.assertTrue(desk.select_one(".addlink")["href"].startswith(reverse("admin:catalog_product_add")))
-        self.assertIn("1 条匹配", soup.select_one(".catalog-desk-count").get_text(strip=True))
-        self.assertEqual(len(desk.select(".nova-task-menu")), 1)
+        self.assertTrue(soup.select_one(".object-tools .addlink")["href"].startswith(reverse("admin:catalog_product_add")))
+        self.assertIn("1 条匹配", soup.select_one(".nova-list-count").get_text(strip=True))
+        self.assertEqual(len(soup.select(".object-tools .nova-task-menu")), 1)
 
         reader = get_user_model().objects.create_user("workbench-viewer", is_staff=True)
         reader.user_permissions.add(Permission.objects.get(
             content_type__app_label="catalog", codename="view_product"
         ))
         self.client.force_login(reader)
-        desk = self.page().select_one(".catalog-desk-head")
-        self.assertIsNotNone(desk)
-        self.assertIsNone(desk.select_one(".addlink"))
+        reader_page = self.page()
+        self.assertIsNotNone(reader_page.select_one(".nova-list-heading"))
+        self.assertIsNone(reader_page.select_one(".object-tools .addlink"))
 
 
     def test_demo_sidebar_icons_do_not_change_link_names(self):
@@ -85,3 +85,23 @@ class ProductListWorkbenchTests(TestCase):
         current = sidebar.select_one('[data-nova-nav-model="product"] a[aria-current="page"]')
         self.assertEqual(current.get_text(strip=True), "商品")
         self.assertEqual(current.select_one("svg")["aria-hidden"], "true")
+
+    @override_settings(NOVA_ADMIN_LIST_LAYOUT="workspace")
+    def test_plain_model_admin_can_opt_in_without_demo_markup(self):
+        from unittest.mock import patch
+
+        from django.contrib import admin
+
+        from catalog.models import Category
+
+        Category.objects.create(name="分类样例", slug="example-category")
+        model_admin = admin.site.get_model_admin(Category)
+        url = reverse("admin:catalog_category_changelist")
+        with patch.object(model_admin, "search_fields", ()), patch.object(model_admin, "list_filter", ("name",)):
+            soup = self.page({"name": "分类样例"}, url=url)
+        self.assertIsNotNone(soup.select_one(".nova-list-heading"))
+        self.assertIsNotNone(soup.select_one('link[href$="nova_admin/list-workbench-frame.css"]'))
+        self.assertIsNone(soup.select_one("#changelist-search"))
+        self.assertIsNotNone(soup.select_one("#changelist-filter"))
+        self.assertIsNotNone(soup.select_one("[data-nova-workbench-active]"))
+        self.assertIsNotNone(soup.select_one("#result_list"))

@@ -284,6 +284,27 @@
     const desktopToggle = navigation && document.getElementById('toggle-nav-sidebar');
     const desktopMain = desktopToggle?.closest('.main');
     if (desktopMain) {
+        // A host may override the markup while retaining Django's original
+        // empty toggle. Upgrade only empty Nova controls; preserve supplied icons.
+        desktopToggle.setAttribute('aria-controls', navigation.id);
+        if (!desktopToggle.childElementCount && !desktopToggle.textContent.trim()) {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            const attrs = (node, attributes) => {
+                for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+                return node;
+            };
+            attrs(svg, {class: 'nova-shell-toggle-icon', width: '18', height: '18',
+                viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+                'stroke-width': '1.65', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                'aria-hidden': 'true', focusable: 'false'});
+            svg.append(
+                attrs(document.createElementNS(ns, 'rect'), {x: '3', y: '5', width: '18', height: '14', rx: '2'}),
+                attrs(document.createElementNS(ns, 'path'), {d: 'M9 5v14'}),
+                attrs(document.createElementNS(ns, 'path'), {class: 'nova-shell-toggle-arrow', d: 'm16 9-3 3 3 3'}),
+            );
+            desktopToggle.append(svg);
+        }
         // Mirror Django's state; never provide a second toggle or write a preference.
         const sync = () => desktopToggle.setAttribute('aria-expanded', String(desktopMain.classList.contains('shifted')));
         sync();

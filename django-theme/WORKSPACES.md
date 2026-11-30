@@ -129,13 +129,29 @@ python demo/manage.py runserver 127.0.0.1:8127
 
 - `/admin/catalog/product/stock-import/`：[库存 CSV 导入向导](demo/stock_import/templates/stock_import/wizard.html)。按[库存导入说明](HOST_EXAMPLES.md#商品库存-csv-导入)准备种子数据和 CSV。上传、校验后可查看逐行错误，再预览有效行的原值和新值。点击确认提交才更新演示库存。回执显示核对数、实际变更数与跳过数。
 
-### Opt in to the changelist workbench
+## 简洁列表工作台（安装包）
 
-Set `extra_context["nova_list_workbench"] = True` in a model's
-`ModelAdmin.changelist_view()` before calling `super()`. Use Nova's inherited
-changelist templates. The catalog ProductAdmin demonstrates this on a real
-ModelAdmin, not a separate listing implementation. Django still owns lookups,
-permissions, the sort and filter URLs, action confirmation, the editable formset
-and the paginator. An enhanced list with search moves the original filter (not
-a copy) next to the search tools; without JavaScript the original filter stays
-in place. Popup and Django-native modes do not opt in.
+宿主可设置 `NOVA_ADMIN_LIST_LAYOUT = "workspace"`，或在单个
+`ModelAdmin.changelist_view()` 中通过 `extra_context["nova_list_workbench"] = True`
+开启。全局开启时可在单个视图明确传 `False`。需要保留继承的
+`admin/change_list.html`。原生模式、关闭主题、弹窗不加载工作台。
+
+标题、计数、按钮尺寸和表格框架来自安装包，不再依赖商品 Demo 的 CSS。
+保留原来的 `object-tools-items` 来追加业务按钮；若宿主覆写了
+`content_title`，请改用内部的 `nova_list_title`，或保留 `block.super`。
+可用 `nova_list_count` 定制计数，尤其是有上限或不计算全量的日志/流水视图。
+不要把当前可见结果数写成全站记录总数。
+
+启用 JavaScript 后，筛选在工具栏下展开，即使模型没有搜索框也能用。
+Django 本身的搜索、筛选 URL、行选择、POST、分页及权限不变。滤镜若原本
+就在某个表单内，保留其表单归属，不挪动。禁用 JavaScript 时 Django 原始
+筛选仍可用。裸 `ModelAdmin` 不需要引入商品 Demo；自有标题和自定模板
+若不继承上述区块，需逐页接入，不会自动被工作台覆盖。
+
+## 自定义工作页的顶部筛选
+
+设置 `workspace_has_filters=True` 与 `workspace_filters_collapsible=True`，
+在原 `workspace_filters` 区块提供 GET 表单。已有条件或校验错误时，传入
+`workspace_filters_open=True`，保证条件与错误可见。此区域使用
+原生 HTML disclosure，不依赖 JavaScript；关闭 Nova 时直接展示原表单。
+自定义页面的业务流、状态机、权限与写入仍由宿主负责。

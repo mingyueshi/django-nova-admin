@@ -76,6 +76,7 @@ def theme(request):
     return {
         "nova_admin_enabled": enabled,
         "nova_admin_active": enabled and mode != "native",
+        "nova_list_workbench": getattr(settings, "NOVA_ADMIN_LIST_LAYOUT", "") == "workspace",
         "nova_admin_workspace_dashboard": (
             enabled and mode != "native" and getattr(settings, "NOVA_ADMIN_DASHBOARD_LAYOUT", "") == "workspace"
         ),

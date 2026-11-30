@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load static nova_tags %}
+{% load i18n static nova_tags %}
 {% block extrastyle %}
   {{ block.super }}
   {% if nova_admin_active %}<link rel="stylesheet" href="{% static 'nova_admin/workspace.css' %}" {% nova_nonce %}>{% endif %}
@@ -20,7 +20,16 @@
   </header>
   {% block workspace_summary %}{% endblock %}
   {% if workspace_has_filters %}
-    <div class="nova-workspace__panel">{% block workspace_filters %}{% endblock %}</div>
+    {% if workspace_filters_collapsible and nova_admin_active %}
+      <details class="nova-workspace__panel nova-workspace__filter-tray"{% if workspace_filters_open %} open{% endif %}>
+        <summary>{% translate "Filters" context "Nova Admin" %}</summary>
+        <div class="nova-workspace__filter-content">
+    {% else %}
+      <div class="nova-workspace__panel">
+    {% endif %}
+        {% block workspace_filters %}{% endblock %}
+      </div>
+    {% if workspace_filters_collapsible and nova_admin_active %}</details>{% endif %}
   {% endif %}
   {% if workspace_has_results %}
     <div class="nova-workspace__panel nova-workspace__results">

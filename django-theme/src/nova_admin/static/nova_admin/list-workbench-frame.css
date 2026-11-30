@@ -1,0 +1,218 @@
+/* Shared quiet workbench for opted-in native changelists. */
+body.nova-list-workbench #content {
+  --desk-height: 40px;
+  --desk-radius: 8px;
+  --desk-inset: clamp(14px, 2vw, 24px);
+}
+body.nova-list-workbench #content > .titles-and-tools:has(.nova-list-heading) {
+  gap: 12px 24px;
+  align-items: center;
+  margin-block-end: 16px;
+}
+body.nova-list-workbench #content .nova-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 12px 24px;
+}
+body.nova-list-workbench #content > .nova-list-heading { margin-block-end: 16px; }
+.nova-list-heading-title { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; gap: 6px 12px; }
+body.nova-list-workbench #content .nova-list-heading-title h1 {
+  margin: 0;
+  color: var(--body-loud-color);
+  font-size: clamp(1.35rem, 2.25vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.22;
+}
+body.nova-admin.nova-list-workbench #content .object-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.nova-admin.nova-list-workbench #content .object-tools > li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  float: none;
+}
+body.nova-admin.nova-list-workbench #content .object-tools > li > a,
+body.nova-admin.nova-list-workbench #content .object-tools > li > .nova-menu > summary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-inline-size: 6.7rem;
+  min-block-size: var(--desk-height);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 .8rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--desk-radius);
+  color: var(--body-fg);
+  background: var(--nova-panel);
+  background-image: none;
+  box-shadow: none;
+  font: 600 .8125rem/1.2 var(--nova-font);
+  white-space: nowrap;
+  text-decoration: none;
+}
+body.nova-admin.nova-list-workbench #content .object-tools > li > a.addlink {
+  color: var(--button-fg);
+  background: var(--default-button-bg);
+  border-color: var(--default-button-bg);
+  gap: 8px;
+}
+body.nova-admin.nova-list-workbench #content .object-tools > li > a.addlink::before {
+  content: "";
+  display: inline-block;
+  inline-size: .8em; block-size: .8em;
+  background: currentColor;
+  clip-path: polygon(42% 0,58% 0,58% 42%,100% 42%,100% 58%,58% 58%,58% 100%,42% 100%,42% 58%,0 58%,0 42%,42% 42%);
+}
+body.nova-admin.nova-list-workbench #content .object-tools > li > a:not(.addlink):hover,
+body.nova-admin.nova-list-workbench #content .object-tools > li > .nova-menu > summary:hover {
+  background: var(--nova-hover);
+  border-color: var(--link-fg);
+  color: var(--link-fg);
+}
+body.nova-admin.nova-list-workbench #content .object-tools > li > a.addlink:hover { background: var(--default-button-hover-bg); }
+body.nova-admin.nova-list-workbench #content .object-tools :is(a, summary):focus-visible {
+  outline-color: var(--link-fg);
+}
+
+body.nova-list-workbench #changelist.nova-filter-band {
+  box-sizing: border-box;
+  background: var(--nova-panel);
+  border: 1px solid var(--hairline-color);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--body-fg) 6%, transparent);
+}
+.nova-list-count {
+  padding: .18rem .48rem;
+  border-radius: 5px;
+  background: var(--darkened-bg);
+  color: var(--body-quiet-color);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: .75rem;
+}
+body.nova-admin.nova-list-workbench #changelist.nova-filter-band #toolbar {
+  margin: 0;
+  padding: 12px var(--desk-inset);
+  border: 0;
+  border-block-end: 1px solid var(--hairline-color);
+  border-radius: 0;
+  background: transparent;
+}
+body.nova-list-workbench #changelist #toolbar .nova-changelist-controls:not([hidden]) { gap: 8px; }
+body.nova-admin.nova-list-workbench #changelist #toolbar :is(input[type=text], input[type=submit], .nova-filter-toggle, .nova-list-options > summary) {
+  box-sizing: border-box;
+  min-block-size: var(--desk-height);
+  border-radius: var(--desk-radius);
+  font-size: .8125rem;
+}
+body.nova-admin.nova-list-workbench #changelist #toolbar :is(input[type=submit], .nova-filter-toggle, .nova-list-options > summary) {
+  padding-block: 0;
+  padding-inline: 12px;
+  line-height: 1.2;
+  box-shadow: none;
+}
+body.nova-list-workbench #changelist #toolbar #searchbar::placeholder { color: var(--body-quiet-color); opacity: 1; }
+body.nova-list-workbench #changelist #toolbar #changelist-search > div { gap: 6px; }
+body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:not([hidden]) {
+  margin: 0;
+  border: 0;
+  border-block-end: 1px solid var(--hairline-color);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--nova-panel) 70%, var(--darkened-bg));
+  padding: 0 var(--desk-inset) 10px;
+}
+body.nova-list-workbench #changelist.nova-filter-band #changelist-filter :is(h2, #changelist-filter-extra-actions h3) { background: transparent; }
+body.nova-list-workbench #changelist.nova-filter-band #changelist-filter > details:only-of-type > summary {
+  padding-block: .45rem;
+}
+body.nova-list-workbench #changelist.nova-filter-band #changelist-form {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  box-shadow: none;
+}
+body.nova-list-workbench #changelist.nova-filter-band #changelist-form .actions { border-radius: 0; }
+body.nova-list-workbench #changelist-form .actions button { box-shadow: none; }
+@media (max-width: 767px) {
+  body.nova-list-workbench #content { --desk-height: 44px; }
+  body.nova-admin.nova-list-workbench #content .object-tools { gap: 5px; }
+  body.nova-admin.nova-list-workbench #content .object-tools > li > a,
+  body.nova-admin.nova-list-workbench #content .object-tools > li > .nova-menu > summary { min-inline-size: 0; }
+}
+
+@media (min-width: 1025px) {
+  body.nova-admin.nova-list-workbench #changelist.nova-filter-band #toolbar { align-items: flex-start; }
+  body.nova-list-workbench #changelist #toolbar #changelist-search > div {
+    gap: .375rem 0;
+  }
+  body.nova-admin.nova-list-workbench #changelist #toolbar #searchbar {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  body.nova-admin.nova-list-workbench #changelist #toolbar #changelist-search input[type=submit] {
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    padding-inline: 15px;
+  }
+  body.nova-list-workbench #changelist #toolbar :is(.nova-filter-toggle, .nova-list-options > summary) {
+    inline-size: 10.5rem;
+    justify-content: center;
+  }
+  body.nova-list-workbench #changelist #toolbar .nova-list-options > summary::before {
+    content: "";
+    inline-size: .95rem;
+    block-size: .75rem;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    background: linear-gradient(to right, transparent 28%, currentColor 28% 40%, transparent 40% 64%, currentColor 64% 76%, transparent 76%);
+    box-sizing: border-box;
+  }
+  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:has(> details:only-of-type) {
+    gap: 8px 16px;
+    align-items: center;
+    padding: 9px var(--desk-inset);
+  }
+  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:has(> details:only-of-type) h2 {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    margin: -1px;
+    padding: 0;
+    white-space: nowrap;
+  }
+  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter > details:only-of-type {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter > details[open]:only-of-type > summary {
+    float: inline-start;
+    margin-inline-end: 12px;
+    padding-block: 10px;
+  }
+  body.nova-list-workbench #changelist #changelist-filter > details:only-of-type ul {
+    padding: 0;
+  }
+  body.nova-list-workbench #changelist #changelist-filter > details:only-of-type li > a {
+    padding: .38rem .7rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  body.nova-list-workbench #changelist #changelist-filter > details:only-of-type li > a:hover {
+    text-decoration: underline;
+  }
+}

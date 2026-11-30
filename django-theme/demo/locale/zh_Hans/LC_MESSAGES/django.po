@@ -556,14 +556,6 @@ msgid "Out of stock"
 msgstr "零库存"
 
 msgctxt "Nova demo"
-msgid "Catalog management"
-msgstr "目录管理"
-
-msgctxt "Nova demo"
-msgid "Product workspace"
-msgstr "商品工作台"
-
-msgctxt "Nova demo"
 msgid "Product list"
 msgstr "商品列表"
 

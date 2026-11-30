@@ -12,26 +12,11 @@
     <link rel="stylesheet" href="{% static 'catalog/product-desk.css' %}" {% project_nonce %}>
   {% endif %}
 {% endblock %}
-{% block content_title %}
-  {% if nova_admin_active and has_permission and not is_popup %}
-    {% include "admin/catalog/product/catalog_heading.html" %}
-  {% else %}{{ block.super }}{% endif %}
-{% endblock %}
-{% block object-tools %}
-  {% if not nova_admin_active or not has_permission or is_popup %}{{ block.super }}{% endif %}
-{% endblock %}
+{% block nova_list_title %}{% translate "Product list" context "Nova demo" %}{% endblock %}
+{% block nova_list_count %}{% if cl.query or cl.has_active_filters %}{% blocktranslate count count=cl.result_count context "Nova demo" %}{{ count }} match{% plural %}{{ count }} matches{% endblocktranslate %}{% else %}{% blocktranslate count count=cl.result_count context "Nova demo" %}{{ count }} product{% plural %}{{ count }} products{% endblocktranslate %}{% endif %}{% endblock %}
 {% block object-tools-items %}
   {{ block.super }}
   {% include "admin/catalog/product/catalog_tools.html" %}
-{% endblock %}
-{% block search %}
-  {{ block.super }}
-  {% if nova_admin_active and has_permission and not is_popup %}
-    <div class="catalog-desk-results" data-catalog-desk-results>
-      <h2>{% translate "Product list" context "Nova demo" %}</h2>
-      <span class="catalog-desk-count">{% if cl.query or cl.has_active_filters %}{% blocktranslate count count=cl.result_count context "Nova demo" %}{{ count }} match{% plural %}{{ count }} matches{% endblocktranslate %}{% else %}{% blocktranslate count count=cl.result_count context "Nova demo" %}{{ count }} product{% plural %}{{ count }} products{% endblocktranslate %}{% endif %}</span>
-    </div>
-  {% endif %}
 {% endblock %}
 {% block content %}
   {% with drill=cl.filter_specs.0 %}

@@ -309,3 +309,25 @@ body.nova-admin .nova-workspace__selection {
 .nova-workspace__selection > .nova-workspace__actions { margin-inline-start: auto; }
 .nova-workspace__selection [data-clear-selection] { border: 0; background: transparent; color: var(--link-fg); cursor: pointer; }
 .nova-workspace__selection [hidden] { display: none; }
+
+/* A native details tray is usable without scripts and never narrows results. */
+body.nova-admin .nova-workspace__filter-tray { padding: 0; }
+body.nova-admin .nova-workspace__filter-tray > summary {
+  box-sizing: border-box;
+  display: list-item;
+  cursor: pointer;
+  min-block-size: 40px;
+  padding: .6rem var(--nw-inset);
+  color: var(--body-loud-color);
+  font-weight: 650;
+  line-height: 1.5;
+}
+body.nova-admin .nova-workspace__filter-tray > summary:focus-visible {
+  outline: 2px solid var(--link-fg);
+  outline-offset: -3px;
+}
+body.nova-admin .nova-workspace__filter-tray[open] > summary { border-block-end: 1px solid var(--nw-border); }
+body.nova-admin .nova-workspace__filter-content { padding: var(--nw-inset); }
+@media (max-width: 767px) {
+  body.nova-admin .nova-workspace__filter-tray > summary { min-block-size: 44px; }
+}

@@ -6,10 +6,6 @@
     if (search && !search.disabled && !search.readOnly && search.placeholder === '搜索商品名称或 SKU，输入 #ID 精确定位') {
         search.placeholder = '商品名称 / SKU / #ID';
     }
-    const shell = document.querySelector('body.nova-list-workbench #changelist.nova-filter-band');
-    const resultsLabel = shell?.querySelector('[data-catalog-desk-results]');
-    const toolbar = shell?.querySelector('#toolbar');
-    if (resultsLabel && toolbar && !toolbar.contains(resultsLabel)) toolbar.before(resultsLabel);
     const table = document.querySelector('body.nova-admin #result_list');
     if (!table) return;
     for (const cell of table.querySelectorAll('td.field-price')) {
