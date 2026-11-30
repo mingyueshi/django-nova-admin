@@ -1,0 +1,34 @@
+{% load i18n nova_tags %}
+{% translate "Item results" context "Nova Admin" as default_caption %}
+{% translate "Object" context "Nova Admin" as object_default %}
+{% translate "Result" context "Nova Admin" as result_default %}
+{% if items %}
+  <div class="nova-workspace__scroll" role="region" tabindex="0" aria-label="{{ caption|default:default_caption|force_escape }}">
+    <table class="nova-workspace__table">
+      <caption>{{ caption|default:default_caption|force_escape }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ object_label|default:object_default|force_escape }}</th>
+          <th scope="col">{{ result_label|default:result_default|force_escape }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <th scope="row">
+              {% with url=item.url|nova_workspace_url %}
+                {% if url %}<a href="{{ url|force_escape }}">{{ item.label|force_escape }}</a>{% else %}{{ item.label|force_escape }}{% endif %}
+              {% endwith %}
+            </th>
+            <td>
+              {% include "nova_admin/workspace_status.html" with label=item.status tone=item.tone only %}
+              {% if item.detail %}<div>{{ item.detail|force_escape }}</div>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% elif empty_label %}
+  {% include "nova_admin/workspace_empty.html" with heading=empty_label only %}
+{% endif %}

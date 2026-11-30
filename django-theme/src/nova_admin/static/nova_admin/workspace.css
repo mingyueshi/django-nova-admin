@@ -192,6 +192,32 @@ body.nova-admin .nova-workspace__empty {
   text-align: center;
 }
 body.nova-admin .nova-workspace__empty p { margin-block: .25rem; }
+body.nova-admin .nova-workspace__stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nw-gap);
+}
+body.nova-admin .nova-workspace__progress progress {
+  inline-size: 100%;
+  accent-color: var(--link-fg);
+}
+body.nova-admin .nova-workspace__progress [role="status"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+body.nova-admin .nova-workspace__history {
+  padding-inline-start: 1.5rem;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace__history li + li {
+  margin-block-start: .65rem;
+}
+body.nova-admin .nova-workspace__history time {
+  color: var(--body-quiet-color);
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 767px) {
   body.nova-admin .nova-workspace { --nw-inset: 14px; }
   body.nova-admin .nova-workspace__columns,

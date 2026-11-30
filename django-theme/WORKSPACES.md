@@ -47,13 +47,31 @@
 
 差异行传入已授权的显示值，例如 `{"object": "SKU-7", "field": "库存", "before": 5, "after": 0}`。宿主统计核对、实际变更与跳过的数量，并将文字传给 `summary`。确认表单放在差异表之后，继续使用宿主的 POST 地址与 CSRF 令牌。
 
-## 三个可运行示例
+## 任务进度、逐项结果和操作历史
+
+| 模板 | 宿主传入的数据 | 显示方式 |
+| --- | --- | --- |
+| `nova_admin/workspace_progress.html` | 可选标题 `label`，非负整数 `total`、`processed`、`succeeded`、`failed` 均可单独提供 | 总数和已处理数已知时显示有刻度的进度条。省略总数表示待定，传 0 表示已知为空。成功、失败由宿主按业务结果计数，0 会照常显示。 |
+| `nova_admin/workspace_item_results.html` | `items` 每项传 `label`、`status` 和可选 `tone`、`detail`、站内 `url` | 使用当前页的数据。可传 `caption`、`object_label`、`result_label` 改写标题。失败原因放在对应对象的状态下方。 |
+| `nova_admin/workspace_history.html` | `events` 每项传 `title` 和可选 `actor`、Django 日期时间 `at`、`detail`；`label` 为列表的可访问名称 | 依传入顺序展示事件。时间按当前时区显示，带机器可读的 `datetime`。多个事件可在 `detail` 中使用同一个申请编号。 |
+
+逐项结果与历史都支持 `empty_label`。传入空列表时，设置此参数会显示空态，省略则隐藏整段。进度摘要使用当前账号可见范围内的整批计数，逐项结果可以单独分页。续跑、重试与审批沿用宿主现有表单。
+
+```django
+{% include "nova_admin/workspace_progress.html" with total=counts.total processed=counts.processed succeeded=counts.succeeded failed=counts.failed only %}
+{% include "nova_admin/workspace_item_results.html" with items=page_results caption="处理结果" only %}
+{% include "nova_admin/workspace_history.html" with events=events label="审批历史" empty_label="暂无审批记录" only %}
+```
+
+## 可运行示例
 
 按照 [运行 Demo](README.md#运行-demo) 启动本地 Django，登录后打开：
 
 - `/admin/catalog/product/workspace/`：[商品查询工作页](demo/catalog/templates/admin/catalog/product/workspace_lookup.html)。按关键词与状态组合筛选当前账号可见的商品，可单独移除条件、清空条件和翻页。对应 Hen 比价页。
 - `/admin/catalog/product/workspace/receipt/`：[回执示例](demo/catalog/templates/admin/catalog/product/workspace_receipt.html)。切换成功、部分通过、失败、待确认四种合成结果，返回时保留筛选和页码。对应 CSGO114 数据接口回执。
+- 商品列表 → **批量任务进度**。先勾选商品，执行「提交所选草稿上架审批」，打开[任务详情](demo/catalog/templates/admin/catalog/product/batch_task.html)查看总进度与逐项结果。选择超过 10 件可观察自动续跑，禁用 JavaScript 后可手动继续。成功表示该商品已提交审批。
+- 商品列表 → **商品状态看板**。在[商品卡片](demo/catalog/templates/admin/catalog/product/status_board.html)提交上架申请，有审批权限的账号可以通过或驳回。展开卡片上的「上架审批」可查看按时间倒序排列的提交和决定，以及各自的操作人。
 
-第三个示例使用独立的 `config.import_settings` 和本地演示数据库：
+库存导入示例使用独立的 `config.import_settings` 和本地演示数据库：
 
 - `/admin/catalog/product/stock-import/`：[库存 CSV 导入向导](demo/stock_import/templates/stock_import/wizard.html)。按[库存导入说明](HOST_EXAMPLES.md#商品库存-csv-导入)准备种子数据和 CSV。上传、校验后可查看逐行错误，再预览有效行的原值和新值。点击确认提交才更新演示库存。回执显示核对数、实际变更数与跳过数。

@@ -90,6 +90,11 @@ class ProductBatchTaskTests(TestCase):
         self.assertContains(details, "商品不是草稿")
         self.assertContains(details, "已有待审批申请")
         self.assertNotContains(details, 'id="batch-continue"')
+        soup = BeautifulSoup(details.content, "html.parser")
+        rows = soup.select("#batch-progress .nova-workspace__table tbody tr")
+        self.assertEqual([r.th.get_text(strip=True) for r in rows], [good.name, waiting.name, archived.name])
+        self.assertEqual([r.select_one("[data-tone]")["data-tone"] for r in rows], ["success", "danger", "danger"])
+        self.assertIn("商品不是草稿", rows[-1].td.get_text())
         self.assertEqual(good.publication_requests.get().submitted_by, self.editor)
         self.assertEqual(ProductPublicationRequest.objects.count(), 2)
         self.assertFalse(archived.publication_requests.exists())
@@ -130,6 +135,19 @@ class ProductBatchTaskTests(TestCase):
         self.assertEqual(cursor, "12345")
         self.assertEqual(self.client.post(url, {"cursor": cursor}).status_code, 302)
         self.counts(url, (2, 2, 2, 0))
+
+    def test_detail_paginates_results_but_keeps_whole_visible_task_counts(self):
+        products = [self.product(f"item-{i:02d}") for i in range(51)]
+        url = self.submit(*products).url
+        response = self.counts(url + "?page=2", (51, 10, 10, 0))
+        panel = BeautifulSoup(response.content, "html.parser").select_one("#batch-progress")
+        rows = panel.select("tbody tr")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].th.get_text(strip=True), products[-1].name)
+        self.assertEqual(rows[0].select_one("[data-tone]").text, "待处理")
+        self.assertEqual(panel.select_one("a[rel=prev]")["href"], "?page=1")
+        self.assertIn("第 2 / 2 页", panel.nav.get_text())
+        self.assertEqual(panel.select_one("#batch-continue")["action"], "?page=2")
 
     def test_account_isolation_on_list_detail_and_step(self):
         product = self.product("owner-only")

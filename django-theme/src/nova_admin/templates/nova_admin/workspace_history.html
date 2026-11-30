@@ -1,0 +1,16 @@
+{% load i18n %}
+{% translate "Activity history" context "Nova Admin" as default_label %}
+{% if events %}
+  <ol class="nova-workspace__history" aria-label="{{ label|default:default_label|force_escape }}">
+    {% for event in events %}
+      <li>
+        <strong>{{ event.title|force_escape }}</strong>
+        {% if event.actor %}<span>{{ event.actor|force_escape }}</span>{% endif %}
+        {% if event.at %}<time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"Y-m-d H:i" }}</time>{% endif %}
+        {% if event.detail %}<div>{{ event.detail|force_escape }}</div>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% elif empty_label %}
+  {% include "nova_admin/workspace_empty.html" with heading=empty_label only %}
+{% endif %}

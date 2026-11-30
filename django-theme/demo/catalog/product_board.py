@@ -40,6 +40,19 @@ def can_edit_status(request, model_admin, product):
     return model_admin.has_change_permission(request, product) and status_field_editable(request, model_admin, product)
 
 
+def publication_events(reviews):
+    events = []
+    for review in reviews:
+        reference = f"申请 #{review.pk}"
+        if review.reviewed_at:
+            events.append({"title": review.get_result_display(), "actor": review.reviewed_by,
+                           "at": review.reviewed_at, "detail": reference})
+        events.append({"title": "提交上架审批", "actor": review.submitted_by,
+                       "at": review.submitted_at, "detail": reference})
+    # Stable for equal timestamps: newest request first, decision before submission.
+    return sorted(events, key=lambda event: event["at"], reverse=True)
+
+
 def render_board(request, model_admin, *, conflict=False):
     lanes = {key: {"status": key, "label": label, "cards": []} for key, label in Product.Status.choices}
     editor = model_admin.has_change_permission(request)
@@ -54,6 +67,7 @@ def render_board(request, model_admin, *, conflict=False):
             lanes[product.status]["cards"].append({
                 "product": product,
                 "latest": latest,
+                "events": publication_events(product.reviews),
                 "editable": not pending and editor and can_edit_status(request, model_admin, product),
                 "can_review": pending and reviewer and model_admin.has_approve_permission(request, product)
                               and status_field_editable(request, model_admin, product),

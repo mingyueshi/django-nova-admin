@@ -201,12 +201,12 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/workspace.css": {
-      "bytes": 6510,
-      "gzip_bytes": 1556,
-      "sha256": "cd2170194b8d61eeaaa0e489c80fd2f55aa7e7fa7d40da562e1a414834f1f8c3",
+      "bytes": 7418,
+      "gzip_bytes": 1704,
+      "sha256": "177f92cc28cde0230501d06253ee14899356cc6f958a0e5af039b988e6f2107f",
       "limits": {
-        "bytes": 7161,
-        "gzip_bytes": 1712
+        "bytes": 8160,
+        "gzip_bytes": 1875
       }
     }
   }

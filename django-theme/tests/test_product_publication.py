@@ -94,7 +94,17 @@ class ProductPublicationTests(TestCase):
         self.assertEqual(list(self.product.publication_requests.values_list("pk", "result", "reviewed_by_id")),
                          [(second.pk, "approved", self.reviewer.pk), (first.pk, "rejected", self.reviewer.pk)])
         self.assertEqual(LogEntry.objects.count(), 2)
-        self.assertIn("已驳回", self.card().details.get_text())
+        self.client.force_login(self.reader)
+        card = self.card()
+        history = card.select_one("details ol")
+        self.assertEqual(history["aria-label"], f"{self.product.name} 的上架审批记录")
+        events = history.select("li")
+        self.assertEqual([event.strong.text for event in events], ["已通过", "提交上架审批", "已驳回", "提交上架审批"])
+        self.assertEqual([event.span.text for event in events], [self.reviewer.username, self.editor.username] * 2)
+        self.assertEqual([event.div.text for event in events], [f"申请 #{second.pk}"] * 2 + [f"申请 #{first.pk}"] * 2)
+        times = [event.time["datetime"] for event in events]
+        self.assertEqual(times, sorted(times, reverse=True))
+        self.assertIsNone(card.form)
 
     def test_readonly_revocation_and_independent_permissions(self):
         app = self.submit()

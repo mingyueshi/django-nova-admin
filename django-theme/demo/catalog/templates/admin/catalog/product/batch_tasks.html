@@ -1,4 +1,4 @@
-{% extends "admin/base_site.html" %}
+{% extends "nova_admin/workspace.html" %}
 {% load admin_urls l10n i18n %}
 
 {% block breadcrumbs %}
@@ -10,32 +10,36 @@
   </div>
 {% endblock %}
 
-{% block content %}
-  <section id="batch-progress" aria-label="{{ title }}">
+{% block workspace_body %}
+  <section class="nova-workspace__stack" id="batch-progress" aria-label="{{ title }}">
     {% block task_content %}
       {% if page.object_list %}
-        <table aria-label="本站我的批量任务">
-          <thead><tr><th scope="col">任务</th><th scope="col">创建时间</th><th scope="col">总数</th><th scope="col">已处理</th><th scope="col">成功</th><th scope="col">失败</th></tr></thead>
-          <tbody>
-            {% for task in page %}
-              <tr>
-                <th scope="row"><a href="{% url opts|admin_urlname:'batch_task' task.task_id %}">批量提交上架审批</a></th>
-                <td>{{ task.task__created_at|date:"Y-m-d H:i:s" }}</td>
-                <td>{{ task.total }}</td><td>{{ task.processed }}</td><td>{{ task.succeeded }}</td><td>{{ task.failed }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+        <div class="nova-workspace__panel nova-workspace__results">
+          <div class="nova-workspace__scroll" role="region" tabindex="0" aria-label="本站我的批量任务">
+            <table class="nova-workspace__table">
+              <caption>本站我的批量任务</caption>
+              <thead><tr><th scope="col">任务</th><th scope="col">创建时间</th><th scope="col">总数</th><th scope="col">已处理</th><th scope="col">成功</th><th scope="col">失败</th></tr></thead>
+              <tbody>
+                {% for task in page %}
+                  <tr>
+                    <th scope="row"><a href="{% url opts|admin_urlname:'batch_task' task.task_id %}">批量提交上架审批</a></th>
+                    <td>{{ task.task__created_at|date:"Y-m-d H:i:s" }}</td>
+                    <td>{{ task.total }}</td><td>{{ task.processed }}</td><td>{{ task.succeeded }}</td><td>{{ task.failed }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
       {% else %}
-        <p>暂无可查看的批量任务。</p>
+        {% include "nova_admin/workspace_empty.html" with heading="暂无可查看的批量任务。" only %}
       {% endif %}
     {% endblock %}
     {% if page.has_other_pages %}
-      <nav aria-label="分页">
-        {% if page.has_previous %}<a href="?page={{ page.previous_page_number|unlocalize }}">上一页</a>{% endif %}
-        第 {{ page.number }} / {{ page.paginator.num_pages }} 页
-        {% if page.has_next %}<a href="?page={{ page.next_page_number|unlocalize }}">下一页</a>{% endif %}
-      </nav>
+      {% if page.has_previous %}{% querystring page=page.previous_page_number as previous_url %}{% endif %}
+      {% if page.has_next %}{% querystring page=page.next_page_number as next_url %}{% endif %}
+      {% blocktranslate with current=page.number total=page.paginator.num_pages context "Nova Admin" asvar page_label %}Page {{ current }} of {{ total }}{% endblocktranslate %}
+      {% include "nova_admin/workspace_pagination.html" with previous_url=previous_url next_url=next_url page_label=page_label only %}
     {% endif %}
   </section>
 {% endblock %}

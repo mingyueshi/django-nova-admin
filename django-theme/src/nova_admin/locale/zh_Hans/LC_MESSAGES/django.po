@@ -673,3 +673,43 @@ msgstr "新值"
 msgctxt "Nova Admin"
 msgid "Reason"
 msgstr "原因"
+
+msgctxt "Nova Admin"
+msgid "Task progress"
+msgstr "任务进度"
+
+msgctxt "Nova Admin"
+msgid "Total"
+msgstr "总数"
+
+msgctxt "Nova Admin"
+msgid "Total unknown"
+msgstr "总数待定"
+
+msgctxt "Nova Admin"
+msgid "Processed"
+msgstr "已处理"
+
+msgctxt "Nova Admin"
+msgid "Succeeded"
+msgstr "成功"
+
+msgctxt "Nova Admin"
+msgid "Failed"
+msgstr "失败"
+
+msgctxt "Nova Admin"
+msgid "Item results"
+msgstr "逐项结果"
+
+msgctxt "Nova Admin"
+msgid "Result"
+msgstr "结果"
+
+msgctxt "Nova Admin"
+msgid "Activity history"
+msgstr "操作历史"
+
+msgctxt "Nova Admin"
+msgid "Page %(current)s of %(total)s"
+msgstr "第 %(current)s / %(total)s 页"

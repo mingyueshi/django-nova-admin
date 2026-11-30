@@ -1,0 +1,15 @@
+{% load i18n l10n %}
+{% translate "Task progress" context "Nova Admin" as default_label %}
+<section class="nova-workspace__panel nova-workspace__progress">
+  <h2>{{ label|default:default_label|force_escape }}</h2>
+  {% if total == None or total > 0 %}
+    <progress aria-label="{{ label|default:default_label|force_escape }}"
+      {% if total > 0 %}max="{{ total|unlocalize|force_escape }}"{% if processed != None %} value="{{ processed|unlocalize|force_escape }}"{% endif %}{% endif %}></progress>
+  {% endif %}
+  <p role="status">
+    {% if total != None %}<span>{% translate "Total" context "Nova Admin" %} {{ total|localize|force_escape }}</span>{% else %}<span>{% translate "Total unknown" context "Nova Admin" %}</span>{% endif %}
+    {% if processed != None %}<span>{% translate "Processed" context "Nova Admin" %} {{ processed|localize|force_escape }}</span>{% endif %}
+    {% if succeeded != None %}<span>{% translate "Succeeded" context "Nova Admin" %} {{ succeeded|localize|force_escape }}</span>{% endif %}
+    {% if failed != None %}<span>{% translate "Failed" context "Nova Admin" %} {{ failed|localize|force_escape }}</span>{% endif %}
+  </p>
+</section>

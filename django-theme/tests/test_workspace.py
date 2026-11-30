@@ -62,6 +62,44 @@ class WorkspaceComponentTests(SimpleTestCase):
         self.assertFalse(feedback.select("a, b"))
         self.assertEqual(feedback.select_one('[role="alert"]').get_text(), value)
 
+    @override_settings(USE_THOUSAND_SEPARATOR=True, LANGUAGE_CODE="en")
+    def test_progress_distinguishes_unknown_zero_and_determinate_counts(self):
+        def render(**counts):
+            html = render_to_string("nova_admin/workspace_progress.html", counts)
+            return BeautifulSoup(html, "html.parser")
+
+        unknown = render(processed=0)
+        self.assertNotIn("value", unknown.progress.attrs)
+        self.assertIn("Total unknown", unknown.get_text())
+        self.assertNotIn("Failed", unknown.get_text())
+        empty = render(total=0, processed=0, failed=0)
+        self.assertIsNone(empty.progress)
+        self.assertIn("Failed 0", empty.get_text())
+        partial = render(total=12345, processed=1100, succeeded=1100)
+        self.assertEqual((partial.progress["value"], partial.progress["max"]), ("1100", "12345"))
+        self.assertIn("1,100", partial.select_one('[role="status"]').get_text())
+        self.assertEqual(render(total=12345, processed=0).progress["value"], "0")
+
+    def test_task_lists_escape_host_text_and_render_optional_empty_states(self):
+        text = mark_safe("<b>opaque</b>")
+        rows = [{"label": text, "status": text, "tone": "other", "detail": text,
+                 "url": "//example.com"}, {"label": "本地", "url": "/admin/", "status": "完成"}]
+        html = render_to_string("nova_admin/workspace_item_results.html", {"items": rows})
+        result = BeautifulSoup(html, "html.parser")
+        self.assertFalse(result.select("b"))
+        self.assertEqual([a["href"] for a in result.select("a")], ["/admin/"])
+        self.assertEqual(result.select_one("[data-tone]")["data-tone"], "neutral")
+        self.assertEqual(result.select_one("td div").text, text)
+        history = BeautifulSoup(render_to_string("nova_admin/workspace_history.html", {
+            "events": [{"title": text, "actor": text, "detail": text}],
+        }), "html.parser")
+        self.assertFalse(history.select("b,time"))
+        self.assertEqual(history.strong.text, text)
+        for template in ("workspace_item_results", "workspace_history"):
+            name = f"nova_admin/{template}.html"
+            self.assertEqual(render_to_string(name).strip(), "")
+            self.assertIn("暂无记录", render_to_string(name, {"empty_label": "暂无记录"}))
+
 
 class WorkspaceDemoTests(TestCase):
     @classmethod

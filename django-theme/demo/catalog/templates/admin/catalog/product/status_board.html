@@ -1,4 +1,4 @@
-{% extends "admin/base_site.html" %}
+{% extends "nova_admin/workspace.html" %}
 {% load admin_urls i18n static project_admin %}
 
 {% block extrastyle %}
@@ -15,7 +15,7 @@
 </div>
 {% endblock %}
 
-{% block content %}
+{% block workspace_body %}
   {% if conflict %}<p class="errornote" role="alert">商品状态或上架申请已变化。请核对最新状态后重新提交。</p>{% endif %}
   {% if empty %}<p>暂无可查看的商品。</p>{% endif %}
   <div class="product-board">
@@ -32,14 +32,9 @@
                   {% if card.latest %}
                     <details class="product-publication-history">
                       <summary>上架审批 · {{ card.latest.get_result_display }}</summary>
-                      <ol aria-label="{{ product.name }} 的上架审批记录">
-                        {% for record in product.reviews %}
-                          <li>
-                            {{ record.submitted_by }} 于 {{ record.submitted_at|date:"Y-m-d H:i" }} 提交 · {{ record.get_result_display }}
-                            {% if record.reviewed_at %}（{{ record.reviewed_by }}，{{ record.reviewed_at|date:"Y-m-d H:i" }}）{% endif %}
-                          </li>
-                        {% endfor %}
-                      </ol>
+                      {% with label=product.name|add:" 的上架审批记录" %}
+                        {% include "nova_admin/workspace_history.html" with events=card.events label=label only %}
+                      {% endwith %}
                     </details>
                   {% endif %}
                   {% if card.can_review %}

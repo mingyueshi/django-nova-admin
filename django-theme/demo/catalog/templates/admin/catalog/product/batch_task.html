@@ -8,20 +8,18 @@
 {% block task_crumb %}&rsaquo; <a href="{% url opts|admin_urlname:'batch_tasks' %}">批量任务进度</a> {% endblock %}
 
 {% block task_content %}
-  <progress aria-label="上架审批提交进度" value="{{ counts.processed|unlocalize }}" max="{{ counts.total|unlocalize }}"></progress>
-  <p role="status">总数 {{ counts.total }}，已处理 {{ counts.processed }}，成功 {{ counts.succeeded }}，失败 {{ counts.failed }}。</p>
+  {% include "nova_admin/workspace_progress.html" with label="上架审批提交进度" total=counts.total processed=counts.processed succeeded=counts.succeeded failed=counts.failed only %}
   {% if cursor %}
-    <form method="post" action="?page={{ page.number|unlocalize }}" id="batch-continue">
-      {% csrf_token %}<input type="hidden" name="cursor" value="{{ cursor|unlocalize }}">
-      <button type="submit">继续处理</button>
-    </form>
-    <p>保持此页打开可自动继续，离开后可在批量任务进度中接续。</p>
-    <p id="batch-interrupted" role="alert" hidden>自动处理已暂停，可点击「继续处理」重试。</p>
+    <div class="nova-workspace__panel">
+      <form method="post" action="?page={{ page.number|unlocalize }}" id="batch-continue">
+        {% csrf_token %}<input type="hidden" name="cursor" value="{{ cursor|unlocalize }}">
+        <button class="button nova-workspace__button nova-workspace__button--primary" type="submit">继续处理</button>
+      </form>
+      <p>保持此页打开可自动继续，离开后可在批量任务进度中接续。</p>
+      <p id="batch-interrupted" role="alert" hidden>自动处理已暂停，可点击「继续处理」重试。</p>
+    </div>
   {% endif %}
-  <table aria-label="商品处理结果">
-    <thead><tr><th scope="col">商品</th><th scope="col">提交结果</th></tr></thead>
-    <tbody>{% for item in page %}
-      <tr><th scope="row">{{ item.product.name }}</th><td>{{ item.get_outcome_display }}</td></tr>
-    {% endfor %}</tbody>
-  </table>
+  <div class="nova-workspace__panel nova-workspace__results">
+    {% include "nova_admin/workspace_item_results.html" with items=item_results caption="商品处理结果" object_label="商品" result_label="提交结果" only %}
+  </div>
 {% endblock %}

@@ -119,7 +119,20 @@ def product_batch_tasks(request, owner, task_id=None):
             process_batch(request, owner, pending, db)
         return HttpResponseRedirect(request.get_full_path())
 
-    context.update(title="批量提交上架审批", counts=counts,
-                   cursor=counts["first_pending"] if owner.has_change_permission(request) else None,
-                   page=Paginator(items.select_related("product").order_by("pk"), 50).get_page(request.GET.get("page")))
+    page = Paginator(items.select_related("product").order_by("pk"), 50).get_page(request.GET.get("page"))
+    results = []
+    for item in page:
+        outcome_label = item.get_outcome_display()
+        if item.outcome == Outcome.PENDING:
+            status, tone, detail = outcome_label, "neutral", ""
+        elif item.outcome == Outcome.SUBMITTED:
+            status, tone, detail = outcome_label, "success", ""
+        else:
+            status, tone, detail = "失败", "danger", outcome_label
+        results.append({"label": item.product.name, "status": status, "tone": tone, "detail": detail})
+
+    context.update(
+        title="批量提交上架审批", counts=counts, page=page, item_results=results,
+        cursor=counts["first_pending"] if owner.has_change_permission(request) else None,
+    )
     return TemplateResponse(request, "admin/catalog/product/batch_task.html", context)
