@@ -15,6 +15,8 @@ Demo 的 `project_admin_template` 直接读取当前安装的 Django 原生 fiel
 
 升级时先查看原生差异、确认 markup、a11y、escaping、CSRF 与 Inline 行为，再更新匹配片段及 `demo/catalog/templatetags/project_admin.py` 中的签名，并运行 `tests.test_project_localization` 和核心回归。修改版本元数据而保持已审查模板不变可以继续渲染；这只消除了版本字符串造成的误拒绝，不等于新 Django 版本已获支持，包的 `Django<6.2` 边界保持不变。
 
+2026-11-30：针对 [11 月 23 日实验预警](https://github.com/mingyueshi/django-nova-admin/actions/runs/45213781182) 中的官方 Django main `29d2c0ba4ec475d355f7a18a1a6ab47ddea4a7ca`，Demo 增加精确匹配的 tabular 片段，保留旧版签名。新片段沿用上游的删除列规则：允许删除且存在已保存的行才显示删除表头，且不为未保存的行生成删除复选框。这里修复的是已审查开发版模板的运行错误；与稳定版基线的文本差异仍由漂移报告提示。
+
 在已安装目标 Django 的环境，从仓库根目录运行：
 
 ```bash

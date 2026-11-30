@@ -68,6 +68,8 @@ _REVIEWED_ADMIN_TEMPLATES = {
         # Django 5.2.17; the reviewed 6.0.8 and 6.1.1 templates are identical.
         "ef1b0d9b50be1e24e18f44c96571af7070202de3816eeb9746318c8aa5d6f1f7": "project_admin/tabular_52.html",
         "c86c726f3adcd10d5fdd82c6612977cf5f06338aecd08b4f7ee132b43b5dbbdc": "project_admin/tabular_60.html",
+        # Django main 29d2c0ba: #36067 hides deletion controls without saved rows.
+        "e8b6a57d0e5e1b455b45cfed3e8a302d24671564012966bd7a3cdfd81c4df8ae": "project_admin/tabular_62.html",
     }),
 }
 

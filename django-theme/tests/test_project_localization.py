@@ -126,6 +126,7 @@ class ProjectAdminTemplateSelectionTests(SimpleTestCase):
         ("fieldset", "project_admin/fieldset_61.html"),
         ("tabular", "project_admin/tabular_52.html"),
         ("tabular", "project_admin/tabular_60.html"),
+        ("tabular", "project_admin/tabular_62.html"),
     )
 
     def native_fragment(self, kind, adapter):
@@ -280,6 +281,33 @@ class ProjectChineseRenderedTests(TestCase):
         self.assertEqual(soup.select_one('label[for="id_variants-0-name"]').get_text(), "规格：")
         self.assertEqual(soup.select_one("#variants-0 .field-value label").get_text(), "规格值：")
         self.assertIsNotNone(soup.select_one('input[name="variants-0-DELETE"]'))
+
+    def test_tabular_inline_delete_column_respects_permissions_and_saved_rows(self):
+        editor = get_user_model().objects.create_user(username="project-inline-editor", is_staff=True)
+        editor.user_permissions.add(
+            *Permission.objects.filter(
+                content_type__app_label="catalog",
+                codename__in=("change_product", "change_productvariant", "add_productvariant"),
+            )
+        )
+        empty_product = Product.objects.create(name="Product without variants", sku="PROJECT-EMPTY", price="3.00")
+        upstream_hides_empty_heading = project_admin_template("tabular") == "project_admin/tabular_62.html"
+        for user, product, has_heading, has_saved_checkbox in (
+            (self.user, self.product, True, True),
+            (editor, self.product, False, False),
+            (self.user, empty_product, not upstream_hides_empty_heading, False),
+        ):
+            with self.subTest(user=user.username, product=product.sku), override("en"):
+                self.client.force_login(user)
+                response = self.client.get(reverse("admin:catalog_product_change", args=[product.pk]))
+                self.assertEqual(response.status_code, 200)
+                soup = BeautifulSoup(response.content, "html.parser")
+                table = soup.select_one("#variants-group table")
+                heading = table.select_one("thead tr > :last-child")
+                delete_boxes = table.select('input[type="checkbox"][name$="-DELETE"]')
+                self.assertEqual(heading.get_text(strip=True), "Delete?" if has_heading else "")
+                self.assertEqual([box["name"] for box in delete_boxes], ["variants-0-DELETE"] if has_saved_checkbox else [])
+                self.assertIsNotNone(table.select_one("tbody tr.empty-form"))
 
     def test_login_labels_have_fullwidth_colons_and_csrf(self):
         with override("zh-hans"):
