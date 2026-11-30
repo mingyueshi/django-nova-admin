@@ -1,0 +1,44 @@
+{% extends "nova_admin/workspace.html" %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="面包屑"><a href="{% url 'admin:index' %}">首页</a> › <a href="{{ product_list_url }}">商品</a> › {{ title }}</nav>
+{% endblock %}
+{% block workspace_actions %}
+<a class="button nova-workspace__button" href="{{ receipt_url }}">查看回执示例</a>
+{% endblock %}
+{% block workspace_filters %}
+<form class="nova-workspace__filters" method="get" action="{{ lookup_url }}">
+  <div class="nova-workspace__field">
+    <label for="workspace-query">商品名或 SKU</label>
+    <input id="workspace-query" type="search" name="q" maxlength="120" value="{{ query }}" placeholder="按商品名或 SKU 搜索">
+  </div>
+  <button class="button nova-workspace__button nova-workspace__button--primary" type="submit">查询</button>
+  {% if query %}<a class="button nova-workspace__button" href="{{ lookup_url }}">清除筛选</a>{% endif %}
+</form>
+{% endblock %}
+{% block workspace_results %}
+<table class="nova-workspace__table">
+  <caption>查询结果 · {{ page.paginator.count }} 条</caption>
+  <thead><tr><th scope="col">商品名称</th><th scope="col">商品 SKU</th><th scope="col" class="nova-workspace__number">参考价格</th><th scope="col" class="nova-workspace__number">库存数量</th><th scope="col">商品状态</th></tr></thead>
+  <tbody>
+    {% for product in page %}
+      <tr>
+        <th scope="row">{{ product.name }}</th><td>{{ product.sku }}</td>
+        <td class="nova-workspace__number">{{ product.price }}</td><td class="nova-workspace__number">{{ product.stock }}</td>
+        <td>{% if product.status == 'active' %}{% include "nova_admin/workspace_status.html" with label=product.get_status_display tone="success" only %}{% else %}{% include "nova_admin/workspace_status.html" with label=product.get_status_display tone="neutral" only %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block workspace_pagination %}
+  {% if page.has_other_pages %}
+  <nav class="nova-workspace__pagination nova-workspace__actions" aria-label="商品结果分页">
+    {% if page.has_previous %}<a class="button nova-workspace__button" href="{% querystring query_params p=page.previous_page_number %}">上一页</a>{% endif %}
+    <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+    {% if page.has_next %}<a class="button nova-workspace__button" href="{% querystring query_params p=page.next_page_number %}">下一页</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endblock %}
+{% block workspace_body %}
+  {% if not workspace_has_results %}<section class="nova-workspace__panel">{% include "nova_admin/workspace_empty.html" with heading="没有匹配的商品" hint="试试其他关键词，或清除筛选。" only %}</section>{% endif %}
+{% endblock %}

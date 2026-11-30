@@ -199,6 +199,15 @@
         "bytes": 101043,
         "gzip_bytes": 20145
       }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/workspace.css": {
+      "bytes": 6510,
+      "gzip_bytes": 1556,
+      "sha256": "cd2170194b8d61eeaaa0e489c80fd2f55aa7e7fa7d40da562e1a414834f1f8c3",
+      "limits": {
+        "bytes": 7161,
+        "gzip_bytes": 1712
+      }
     }
   }
 }

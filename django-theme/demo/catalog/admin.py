@@ -25,6 +25,7 @@ from .product_names import ProductNameConflict, ProductNameForm
 from .publication import PublicationConflict, lock_status
 from .publication_calendar import publication_calendar
 from .recycle_bin import can_view_recycle_bin, product_recycle_bin, restore_product
+from .workspace import workspace_demo
 from .product_csv import CSV_ACTIONS, MAX_EXPORT_ROWS, can_export_products, export_products, product_csv_action
 
 
@@ -112,6 +113,8 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
         return [
             *stock_urls,
             path("analysis/", admin_view(self.analysis_view), name="catalog_product_analysis"),
+            path("workspace/", admin_view(self.workspace_view), name="catalog_product_workspace"),
+            path("workspace/receipt/", admin_view(self.workspace_receipt_view), name="catalog_product_workspace_receipt"),
             path("notifications/", admin_view(self.notifications_view), name="catalog_product_notifications"),
             path("batch-tasks/", admin_view(self.batch_tasks_view), name="catalog_product_batch_tasks"),
             path("batch-tasks/<uuid:task_id>/", admin_view(self.batch_tasks_view), name="catalog_product_batch_task"),
@@ -133,6 +136,12 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
 
     def analysis_view(self, request):
         return product_analysis(request, self)
+
+    def workspace_view(self, request):
+        return workspace_demo(request, self)
+
+    def workspace_receipt_view(self, request):
+        return workspace_demo(request, self, receipt=True)
 
     def batch_tasks_view(self, request, task_id=None):
         return product_batch_tasks(request, self, task_id)

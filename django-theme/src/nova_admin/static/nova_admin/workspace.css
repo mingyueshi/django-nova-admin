@@ -1,0 +1,194 @@
+/* Opt-in workspace primitives. Keep these independent of ModelAdmin DOM hooks. */
+body.nova-admin .nova-workspace {
+  --nw-gap: calc(16px * var(--nova-spacing, 1));
+  --nw-inset: calc(20px * var(--nova-spacing, 1));
+  --nw-muted: var(--body-quiet-color, var(--body-fg));
+  --nw-border: var(--hairline-color, var(--border-color));
+  display: grid;
+  gap: var(--nw-gap);
+  min-inline-size: 0;
+}
+body.nova-admin .nova-workspace > *,
+body.nova-admin .nova-workspace__columns > * {
+  min-inline-size: 0;
+}
+body.nova-admin .nova-workspace__header {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--nw-gap);
+  padding-block: 4px 8px;
+}
+body.nova-admin .nova-workspace__heading {
+  flex: 1 1 21rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace__heading h1 {
+  margin: 0;
+  color: var(--body-loud-color, var(--body-fg));
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+body.nova-admin .nova-workspace__eyebrow {
+  color: var(--link-fg);
+  font-weight: 650;
+  margin-block: 0 .45rem;
+}
+body.nova-admin .nova-workspace__description {
+  margin-block: .5rem 0;
+  color: var(--nw-muted);
+  line-height: 1.55;
+}
+body.nova-admin .nova-workspace__panel {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  background: var(--nova-panel, var(--body-bg));
+  border: 1px solid var(--nw-border);
+  border-radius: var(--nova-radius, 10px);
+  padding: var(--nw-inset);
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace__panel > :first-child { margin-block-start: 0; }
+body.nova-admin .nova-workspace__panel > :last-child { margin-block-end: 0; }
+body.nova-admin .nova-workspace__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--nw-gap);
+  align-items: start;
+}
+body.nova-admin .nova-workspace__actions,
+body.nova-admin .nova-workspace__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: calc(.65rem * var(--nova-spacing, 1));
+}
+body.nova-admin .nova-workspace__field {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  display: grid;
+  gap: .35rem;
+}
+body.nova-admin .nova-workspace__field :is(input, select, textarea) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--nova-control-min-height, 2.5rem);
+}
+body.nova-admin .nova-workspace .nova-workspace__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: max(var(--nova-control-min-height, 2.5rem), var(--nova-touch-min, 0px));
+  max-inline-size: 100%;
+  line-height: 1.4;
+  padding: var(--nova-action-padding, .55rem .85rem);
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-action-radius, 8px);
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  font-weight: 600;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace .nova-workspace__button--primary {
+  background: var(--default-button-bg);
+  border-color: var(--default-button-bg);
+  color: var(--button-fg);
+}
+body.nova-admin .nova-workspace .nova-workspace__button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+body.nova-admin .nova-workspace .nova-workspace__button:disabled { cursor: not-allowed; opacity: .65; }
+body.nova-admin .nova-workspace :focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}
+body.nova-admin .nova-workspace__results { padding: 0; }
+body.nova-admin .nova-workspace__scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border-radius: inherit;
+  scrollbar-width: auto;
+}
+body.nova-admin .nova-workspace__scroll:focus-visible { outline-offset: -3px; }
+body.nova-admin .nova-workspace__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+body.nova-admin .nova-workspace__table :is(th, td) {
+  padding: var(--nova-cell-padding, .65rem .85rem);
+  border-block-end: 1px solid var(--nw-border);
+  vertical-align: top;
+  text-align: start;
+  color: var(--body-fg);
+}
+body.nova-admin .nova-workspace__table thead th {
+  background: var(--darkened-bg);
+  color: var(--body-loud-color, var(--body-fg));
+}
+body.nova-admin .nova-workspace__table caption {
+  padding: .75rem 1rem;
+  text-align: start;
+  font-weight: 650;
+}
+body.nova-admin .nova-workspace__table :is(th, td).nova-workspace__number {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.nova-admin .nova-workspace__pagination {
+  padding: .75rem var(--nw-inset);
+  border-block-start: 1px solid var(--nw-border);
+}
+body.nova-admin .nova-workspace__status {
+  --nw-status: var(--body-fg);
+  display: inline-block;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: var(--nw-status);
+  background: var(--nova-panel, var(--body-bg));
+  padding: .17em .62em;
+  font-size: .88em;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace__status[data-tone="info"] { --nw-status: var(--link-fg); }
+body.nova-admin .nova-workspace__status[data-tone="success"] {
+  --nw-status: var(--nova-success-fg, var(--body-fg));
+  background: var(--nova-success-bg, var(--body-bg));
+}
+body.nova-admin .nova-workspace__status[data-tone="warning"] {
+  background: var(--message-warning-bg, var(--body-bg));
+}
+body.nova-admin .nova-workspace__status[data-tone="danger"] { --nw-status: var(--error-fg, var(--body-fg)); }
+body.nova-admin .nova-workspace__details { margin: 0; }
+body.nova-admin .nova-workspace__details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: .45rem 1rem;
+  padding-block: .6rem;
+  border-block-end: 1px solid var(--nw-border);
+}
+body.nova-admin .nova-workspace__details > div:last-child { border-block-end: 0; }
+body.nova-admin .nova-workspace__details dt { color: var(--nw-muted); }
+body.nova-admin .nova-workspace__details dd { margin: 0; overflow-wrap: anywhere; }
+body.nova-admin .nova-workspace__empty {
+  padding: var(--nw-inset);
+  color: var(--nw-muted);
+  text-align: center;
+}
+body.nova-admin .nova-workspace__empty p { margin-block: .25rem; }
+@media (max-width: 767px) {
+  body.nova-admin .nova-workspace { --nw-inset: 14px; }
+  body.nova-admin .nova-workspace__columns,
+  body.nova-admin .nova-workspace__details > div { grid-template-columns: minmax(0, 1fr); }
+  body.nova-admin .nova-workspace .nova-workspace__button,
+  body.nova-admin .nova-workspace__field :is(input, select, textarea) { min-block-size: 44px; }
+}

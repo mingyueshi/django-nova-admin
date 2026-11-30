@@ -1,0 +1,35 @@
+{% extends "admin/base_site.html" %}
+{% load static nova_tags %}
+{% block extrastyle %}
+  {{ block.super }}
+  {% if nova_admin_active %}<link rel="stylesheet" href="{% static 'nova_admin/workspace.css' %}" {% nova_nonce %}>{% endif %}
+{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+{% block content %}
+<div class="nova-workspace">
+  <header class="nova-workspace__header">
+    <div class="nova-workspace__heading">
+      {% if workspace_eyebrow %}<p class="nova-workspace__eyebrow">{{ workspace_eyebrow|force_escape }}</p>{% endif %}
+      <h1>{% block workspace_title %}{{ title|force_escape }}{% endblock %}</h1>
+      {% if workspace_description or subtitle %}<p class="nova-workspace__description">{% if workspace_description %}{{ workspace_description|force_escape }}{% else %}{{ subtitle|force_escape }}{% endif %}</p>{% endif %}
+    </div>
+    {% if workspace_has_actions %}
+      <div class="nova-workspace__actions">{% block workspace_actions %}{% endblock %}</div>
+    {% endif %}
+  </header>
+  {% block workspace_summary %}{% endblock %}
+  {% if workspace_has_filters %}
+    <div class="nova-workspace__panel">{% block workspace_filters %}{% endblock %}</div>
+  {% endif %}
+  {% if workspace_has_results %}
+    <div class="nova-workspace__panel nova-workspace__results">
+      <div class="nova-workspace__scroll" tabindex="0" role="region" aria-label="{{ workspace_results_label|default:title|force_escape }}">
+        {% block workspace_results %}{% endblock %}
+      </div>
+      {% block workspace_pagination %}{% endblock %}
+    </div>
+  {% endif %}
+  {% block workspace_body %}{% endblock %}
+</div>
+{% endblock %}

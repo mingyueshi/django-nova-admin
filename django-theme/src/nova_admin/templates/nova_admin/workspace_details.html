@@ -1,0 +1,7 @@
+{% if details %}
+<dl class="nova-workspace__details">
+  {% for item in details %}
+    <div><dt>{{ item.label|force_escape }}</dt><dd>{{ item.value|force_escape }}</dd></div>
+  {% endfor %}
+</dl>
+{% endif %}
