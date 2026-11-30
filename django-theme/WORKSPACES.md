@@ -26,11 +26,34 @@
 
 组件接收文本，不接受 HTML；不要将凭据、原始请求或服务内部状态放进回执上下文。带写入的视图仍需宿主现有 CSRF、权限、确认、重放保护和回执逻辑。常规 ModelAdmin 编辑优先保留 `admin/change_form.html`，只扩展必要区块，不为使用工作页而改写原生表单。
 
-## 两个可运行示例
+## 筛选、分页、反馈与差异
+
+四个模板都可以通过 `include ... only` 使用。宿主用当前 AdminSite 的 `reverse()` 构造链接；支持站内根路径和以 `?` 开头的查询链接。链接只用于 GET 导航。
+
+| 模板 | 传入内容 | 使用方式 |
+| --- | --- | --- |
+| `nova_admin/workspace_filters.html` | `form` 为 Django Form；`action_url` 为查询入口。可选 `submit_label`、`clear_url`、`applied` | 字段使用 Django 的 widget、标签、帮助和校验。每个已选条件传 `{label, remove_url}`，移除链接保留其他条件并重置页码。清空地址由宿主指定。 |
+| `nova_admin/workspace_pagination.html` | 可选 `previous_url`、`next_url`、`page_label`、导航名称 `label` | 宿主可传 Django 页码链接或游标链接。没有总数时省略 `page_label`；前后均无链接时隐藏导航。放在 `workspace_pagination` 区块。 |
+| `nova_admin/workspace_feedback.html` | `heading`、`tone`、可选 `message` 和一对 `action_url`、`action_label` | 标题写出实际结果，说明写明原因或下一步。成功、部分完成、失败、待确认可分别用 `success/warning/danger/info`。入口仅在同时提供可用地址和文字时出现。 |
+| `nova_admin/workspace_diff.html` | `rows`、`errors` 和 `summary` 均可独立提供。可选 `caption`、`errors_caption`、`object_label`、`reference_label` | 变更行传 `{object, field, before, after}`，错误行传 `{object, reason}`。如需行号或来源，传 `reference_label` 和每行的 `reference`。两张表各自横滚并支持键盘聚焦，适合放在 `workspace_body` 的面板内。 |
+
+例如，游标分页只需下一页地址：
+
+```django
+{% block workspace_pagination %}
+  {% include "nova_admin/workspace_pagination.html" with next_url=next_batch_url label="运行记录分页" only %}
+{% endblock %}
+```
+
+差异行传入已授权的显示值，例如 `{"object": "SKU-7", "field": "库存", "before": 5, "after": 0}`。宿主统计核对、实际变更与跳过的数量，并将文字传给 `summary`。确认表单放在差异表之后，继续使用宿主的 POST 地址与 CSRF 令牌。
+
+## 三个可运行示例
 
 按照 [运行 Demo](README.md#运行-demo) 启动本地 Django，登录后打开：
 
-- `/admin/catalog/product/workspace/`：[商品查询工作页](demo/catalog/templates/admin/catalog/product/workspace_lookup.html)。读当前账号可见数据，支持筛选、分页、空结果及宽表。对应 Hen 比价页。
-- `/admin/catalog/product/workspace/receipt/`：[回执示例](demo/catalog/templates/admin/catalog/product/workspace_receipt.html)。展示状态、详情与返回路径，使用明确标记的合成回执，不执行操作。对应 CSGO114 数据接口回执。
+- `/admin/catalog/product/workspace/`：[商品查询工作页](demo/catalog/templates/admin/catalog/product/workspace_lookup.html)。按关键词与状态组合筛选当前账号可见的商品，可单独移除条件、清空条件和翻页。对应 Hen 比价页。
+- `/admin/catalog/product/workspace/receipt/`：[回执示例](demo/catalog/templates/admin/catalog/product/workspace_receipt.html)。切换成功、部分通过、失败、待确认四种合成结果，返回时保留筛选和页码。对应 CSGO114 数据接口回执。
 
-宿主试装时，先只迁这两类页面，分别验证桌面/窄屏、浅色/深色/原生模式、长中文与空态、键盘可用，以及无权限时不可访问。无需改站点定时任务、业务写入或数据库结构。
+第三个示例使用独立的 `config.import_settings` 和本地演示数据库：
+
+- `/admin/catalog/product/stock-import/`：[库存 CSV 导入向导](demo/stock_import/templates/stock_import/wizard.html)。按[库存导入说明](HOST_EXAMPLES.md#商品库存-csv-导入)准备种子数据和 CSV。上传、校验后可查看逐行错误，再预览有效行的原值和新值。点击确认提交才更新演示库存。回执显示核对数、实际变更数与跳过数。

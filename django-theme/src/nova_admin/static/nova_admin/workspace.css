@@ -66,13 +66,20 @@ body.nova-admin .nova-workspace__filters {
   align-items: end;
   gap: calc(.65rem * var(--nova-spacing, 1));
 }
+body.nova-admin .nova-workspace__applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
 body.nova-admin .nova-workspace__field {
   flex: 1 1 12rem;
   min-inline-size: 0;
   display: grid;
   gap: .35rem;
 }
-body.nova-admin .nova-workspace__field :is(input, select, textarea) {
+body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
@@ -190,5 +197,5 @@ body.nova-admin .nova-workspace__empty p { margin-block: .25rem; }
   body.nova-admin .nova-workspace__columns,
   body.nova-admin .nova-workspace__details > div { grid-template-columns: minmax(0, 1fr); }
   body.nova-admin .nova-workspace .nova-workspace__button,
-  body.nova-admin .nova-workspace__field :is(input, select, textarea) { min-block-size: 44px; }
+  body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-block-size: 44px; }
 }

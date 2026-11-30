@@ -621,3 +621,55 @@ msgstr "高对比度"
 msgctxt "Nova Admin"
 msgid "Unknown contrast setting"
 msgstr "未知的对比度设置"
+
+msgctxt "Nova Admin"
+msgid "Clear filters"
+msgstr "清除筛选"
+
+msgctxt "Nova Admin"
+msgid "Active filters"
+msgstr "已选条件"
+
+msgctxt "Nova Admin"
+msgid "Remove"
+msgstr "移除"
+
+msgctxt "Nova Admin"
+msgid "Pagination"
+msgstr "分页"
+
+msgctxt "Nova Admin"
+msgid "Previous page"
+msgstr "上一页"
+
+msgctxt "Nova Admin"
+msgid "Next page"
+msgstr "下一页"
+
+msgctxt "Nova Admin"
+msgid "Changes"
+msgstr "变更明细"
+
+msgctxt "Nova Admin"
+msgid "Row errors"
+msgstr "逐行错误"
+
+msgctxt "Nova Admin"
+msgid "Object"
+msgstr "对象"
+
+msgctxt "Nova Admin"
+msgid "Field"
+msgstr "字段"
+
+msgctxt "Nova Admin"
+msgid "Before"
+msgstr "原值"
+
+msgctxt "Nova Admin"
+msgid "After"
+msgstr "新值"
+
+msgctxt "Nova Admin"
+msgid "Reason"
+msgstr "原因"

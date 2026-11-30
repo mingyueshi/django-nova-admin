@@ -5,7 +5,7 @@ from django.contrib.admin.utils import flatten_fieldsets
 from django.core.exceptions import PermissionDenied
 from django.core.signing import Signer
 from django.db import transaction
-from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
@@ -104,9 +104,32 @@ def batch_for(request, batch_id):
 
 
 def page(request, admin, step, *, batch=None, error=None, status=200, **context):
+    if batch is not None:
+        checked = len(batch.rows)
+        skipped = len(batch.errors)
+        changed = sum(row["old"] != row["new"] for row in batch.rows)
+        if step == "validate":
+            context.update(
+                validation_summary=f"通过 {checked} 条，错误 {skipped} 条。",
+                row_errors=[{"reference": line, "object": sku or "—", "reason": reason}
+                            for line, sku, reason in batch.errors],
+            )
+            if checked:
+                context["preview_url"] = reverse(
+                    f"{request.current_app}:catalog_product_import_preview", args=[batch.pk],
+                    query={"skip": "1"} if skipped else None,
+                )
+        elif step == "preview":
+            context.update(
+                impact=f"本次核对 {checked} 条，将变更 {changed} 条库存，跳过 {skipped} 条错误行。",
+                changes=[{"reference": row["line"], "object": row["sku"], "field": "库存",
+                          "before": row["old"], "after": row["new"]} for row in batch.rows],
+            )
+        elif step == "result":
+            context["result_summary"] = f"共核对 {checked} 条，实际变更 {changed} 条库存，跳过 {skipped} 条错误行。"
     return TemplateResponse(request, "stock_import/wizard.html", {
         **admin.admin_site.each_context(request), "opts": admin.opts, "title": "导入商品库存",
-        "step": step, "batch": batch, "error": error, **context,
+        "workspace_has_actions": True, "step": step, "batch": batch, "error": error, **context,
     }, status=status)
 
 
@@ -159,7 +182,7 @@ def review(request, admin, batch_id, step):
 def confirm(request, admin, batch_id):
     batch = batch_for(request, batch_id)
     if not batch.rows or not constant_time_compare(request.POST.get("review", ""), review_signature(batch)):
-        return HttpResponseBadRequest("请先预览并确认本批差异。")
+        return page(request, admin, "confirm", error="请先预览并确认本批差异。", status=400)
     try:
         submit(request, admin, batch, cutoff())
     except StockConflict:

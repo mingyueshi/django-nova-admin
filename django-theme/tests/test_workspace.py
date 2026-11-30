@@ -1,9 +1,12 @@
 from urllib.parse import parse_qs, urlsplit
+from unittest.mock import patch
 
 from bs4 import BeautifulSoup
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.template import Context, Template
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -29,6 +32,35 @@ class WorkspaceComponentTests(SimpleTestCase):
         self.assertFalse(soup.select("b"))
         self.assertEqual(soup.select_one(".nova-workspace__status")["data-tone"], "neutral")
         self.assertEqual(soup.select_one("dd").get_text(), text)
+
+    def test_cursor_pager_works_without_counts_and_omits_unusable_links(self):
+        def render(**context):
+            html = render_to_string("nova_admin/workspace_pagination.html", context)
+            return BeautifulSoup(html, "html.parser")
+
+        pager = render(next_url="?cursor=abc%2B2&status=open")
+        self.assertEqual(pager.select_one("a[rel=next]")["href"], "?cursor=abc%2B2&status=open")
+        self.assertFalse(pager.select("a[rel=prev], span"))
+        self.assertFalse(render(previous_url="//example.com",
+                                next_url="javascript:void(0)").select("nav"))
+
+    def test_diff_and_feedback_keep_plain_text_and_zero(self):
+        value = mark_safe("<b>test</b>")
+        diff = BeautifulSoup(render_to_string("nova_admin/workspace_diff.html", {
+            "rows": [{"object": value, "field": value, "before": 1, "after": 0}],
+            "errors": [{"object": value, "reason": value}],
+            "summary": value,
+        }), "html.parser")
+        self.assertFalse(diff.select("b"))
+        self.assertEqual(len(diff.select("table caption")), 2)
+        self.assertEqual(diff.select_one("tbody tr td:last-child").get_text(), "0")
+        self.assertFalse(render_to_string("nova_admin/workspace_diff.html").strip())
+        feedback = BeautifulSoup(render_to_string("nova_admin/workspace_feedback.html", {
+            "heading": value, "message": value, "tone": "danger",
+            "action_url": "javascript:void(0)", "action_label": value,
+        }), "html.parser")
+        self.assertFalse(feedback.select("a, b"))
+        self.assertEqual(feedback.select_one('[role="alert"]').get_text(), value)
 
 
 class WorkspaceDemoTests(TestCase):
@@ -56,25 +88,76 @@ class WorkspaceDemoTests(TestCase):
 
     def test_real_query_pagination_and_receipt_route(self):
         self.client.force_login(self.viewer)
-        lookup = self.parse(self.client.get(self.lookup, {"q": "WORKSPACE", "ignored": "omit"}))
+        lookup = self.parse(self.client.get(self.lookup, {"q": "WORKSPACE", "status": "active", "ignored": "omit"}))
         self.assertEqual(len(lookup.select("h1")), 1)
         self.assertEqual(len(lookup.select(".nova-workspace__table tbody tr")), 12)
         self.assertEqual(lookup.select_one('[role="region"]')["tabindex"], "0")
         self.assertEqual(lookup.select_one("tbody .nova-workspace__status")["data-tone"], "success")
         search = lookup.select_one('input[name="q"]')
-        self.assertEqual(lookup.select_one(f'label[for="{search["id"]}"]').get_text(), "商品名或 SKU")
+        self.assertEqual(lookup.select_one(f'label[for="{search["id"]}"]').get_text().rstrip("：:"), "商品名或 SKU")
         next_page = lookup.find("a", string="下一页")["href"]
-        self.assertEqual(parse_qs(urlsplit(next_page).query), {"q": ["WORKSPACE"], "p": ["2"]})
-        second = self.parse(self.client.get(self.lookup + next_page))
+        state = {"q": ["WORKSPACE"], "status": ["active"], "p": ["2"]}
+        self.assertEqual(parse_qs(urlsplit(next_page).query), state)
+        second = self.parse(self.client.get(next_page))
         self.assertEqual(len(second.select(".nova-workspace__table tbody tr")), 1)
         self.assertEqual(second.select_one('.nova-workspace__table tbody th[scope="row"]').get_text(), "工作页测试商品 12")
-        receipt_link = lookup.find("a", string="查看回执示例")
-        self.assertEqual(receipt_link["href"], self.receipt)
+        receipt_link = second.find("a", string="查看回执示例")
+        self.assertEqual(urlsplit(receipt_link["href"]).path, self.receipt)
+        self.assertEqual(parse_qs(urlsplit(receipt_link["href"]).query), state)
         receipt = self.parse(self.client.get(receipt_link["href"]))
         self.assertIn("DEMO-0001", receipt.select_one("dl").get_text())
-        self.assertEqual(receipt.find("a", string="返回商品查询")["href"], self.lookup)
+        back = receipt.find("a", string="返回商品查询")["href"]
+        self.assertEqual(urlsplit(back).path, self.lookup)
+        self.assertEqual(parse_qs(urlsplit(back).query), state)
+        returned = self.parse(self.client.get(back))
+        self.assertEqual(returned.select_one('input[name="q"]')["value"], "WORKSPACE")
+        self.assertEqual(returned.select_one('select[name="status"] option[selected]')["value"], "active")
+        self.assertIn("第 2 / 2 页", returned.select_one(".nova-workspace__pagination").get_text())
+        self.assertFalse(any(soup.select("nav nav.breadcrumbs") for soup in (lookup, receipt)))
         self.assertFalse(receipt.select(".nova-workspace form"))
         self.assertEqual(Product.objects.count(), 14)
+
+    def test_filter_removal_clear_and_invalid_choice(self):
+        self.client.force_login(self.viewer)
+        page = self.parse(self.client.get(self.lookup, {"q": "WORKSPACE", "status": "active", "p": "2"}))
+        chips = page.select(".nova-workspace__applied a")
+        self.assertEqual([parse_qs(urlsplit(link["href"]).query) for link in chips],
+                         [{"status": ["active"]}, {"q": ["WORKSPACE"]}])
+        self.assertEqual(page.find("a", string="清除筛选")["href"], self.lookup)
+        draft = self.parse(self.client.get(self.lookup, {"status": "draft"}))
+        self.assertEqual([el.text for el in draft.select(".nova-workspace__table tbody th")], ["其他类型"])
+        bad = self.parse(self.client.get(self.lookup, {"status": "unknown"}))
+        self.assertTrue(bad.select(".errorlist"))
+        self.assertFalse(bad.select(".nova-workspace__table, .nova-workspace__empty"))
+
+    @override_settings(ROOT_URLCONF="tests.multisite_urls")
+    def test_receipt_modes_keep_site_and_context(self):
+        self.client.force_login(self.viewer)
+        receipt = reverse("warehouse:catalog_product_workspace_receipt")
+        for mode, tone in (("success", "success"), ("partial", "warning"), ("failed", "danger"), ("pending", "info")):
+            with self.subTest(mode=mode):
+                soup = self.parse(self.client.get(receipt, {"outcome": mode, "q": "A & B", "p": "2",
+                                                            "next": "//example.com/"}))
+                self.assertEqual(soup.select_one("h2 [data-tone]")["data-tone"], tone)
+                back = urlsplit(soup.find("a", string="返回商品查询")["href"])
+                self.assertEqual(back.path, reverse("warehouse:catalog_product_workspace"))
+                self.assertEqual(parse_qs(back.query), {"q": ["A & B"], "p": ["2"]})
+                for link in soup.select('nav[aria-label="示例结果"] a'):
+                    self.assertEqual(urlsplit(link["href"]).path, receipt)
+                    self.assertEqual(parse_qs(urlsplit(link["href"]).query)["q"], ["A & B"])
+
+    def test_filtered_results_count_only_visible_objects(self):
+        self.client.force_login(self.viewer)
+        owner = admin.site.get_model_admin(Product)
+
+        def visible(request, obj=None):
+            return obj is None or obj.sku.endswith("-00")
+
+        with patch.object(owner, "has_view_or_change_permission", side_effect=visible):
+            page = self.parse(self.client.get(self.lookup, {"q": "WORKSPACE", "status": "active"}))
+        self.assertEqual(len(page.select(".nova-workspace__table tbody tr")), 1)
+        self.assertIn("1 条", page.select_one(".nova-workspace__table caption").text)
+        self.assertFalse(page.select(".nova-workspace__pagination"))
 
     def test_empty_results_do_not_emit_a_blank_focusable_region(self):
         self.client.force_login(self.viewer)

@@ -1,0 +1,8 @@
+{% load nova_tags %}
+<section class="nova-workspace__panel">
+  <h2>{% include "nova_admin/workspace_status.html" with label=heading tone=tone only %}</h2>
+  {% if message %}<p{% if tone == "danger" %} role="alert"{% else %} role="status"{% endif %}>{{ message|force_escape }}</p>{% endif %}
+  {% with url=action_url|nova_workspace_url %}
+    {% if url and action_label %}<a class="button nova-workspace__button" href="{{ url|force_escape }}">{{ action_label|force_escape }}</a>{% endif %}
+  {% endwith %}
+</section>

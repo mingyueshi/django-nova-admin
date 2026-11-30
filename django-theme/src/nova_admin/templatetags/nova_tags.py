@@ -11,11 +11,22 @@ from django.middleware.csrf import get_token
 from django.utils.crypto import salted_hmac
 from django.utils.encoding import iri_to_uri
 from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
 from nova_admin.charts import validate_category_snapshot, validate_daily_snapshot
 
 register = template.Library()
+
+
+@register.filter
+def nova_workspace_url(value):
+    """Accept host-built, root-relative paths and same-page query links."""
+    if not isinstance(value, str) or not value.startswith(("/", "?")):
+        return ""
+    if "\\" in value or any(ord(char) < 32 for char in value):
+        return ""
+    return value if url_has_allowed_host_and_scheme(value, allowed_hosts=set()) else ""
 
 
 @register.simple_tag

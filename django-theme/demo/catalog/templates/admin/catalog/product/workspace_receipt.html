@@ -1,9 +1,13 @@
 {% extends "nova_admin/workspace.html" %}
 {% block breadcrumbs %}
-<nav class="breadcrumbs" aria-label="面包屑"><a href="{% url 'admin:index' %}">首页</a> › <a href="{{ lookup_url }}">商品查询</a> › {{ title }}</nav>
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">首页</a> › <a href="{{ return_url }}">商品查询</a> › <span aria-current="page">{{ title }}</span></div>
 {% endblock %}
 {% block workspace_actions %}
-<a class="button nova-workspace__button" href="{{ lookup_url }}">返回商品查询</a>
+<nav class="nova-workspace__actions" aria-label="示例结果">
+  {% for item in outcomes %}
+    {% if item.current %}<span aria-current="page">{{ item.label }}</span>{% else %}<a class="button nova-workspace__button" href="{{ item.url }}">{{ item.label }}</a>{% endif %}
+  {% endfor %}
+</nav>
 {% endblock %}
 {% block workspace_body %}
 <div class="nova-workspace__columns">
@@ -11,10 +15,6 @@
     <h2 id="workspace-receipt-details">回执详情</h2>
     {% include "nova_admin/workspace_details.html" with details=receipt_details only %}
   </section>
-  <aside class="nova-workspace__panel" aria-labelledby="workspace-receipt-status">
-    <h2 id="workspace-receipt-status">操作状态</h2>
-    {% include "nova_admin/workspace_status.html" with label="预览已完成" tone="info" only %}
-    <p>此页展示回执的呈现方式。没有保存数据，也没有触发后台任务。</p>
-  </aside>
+  {% include "nova_admin/workspace_feedback.html" with heading=heading tone=tone message=message action_url=return_url action_label="返回商品查询" only %}
 </div>
 {% endblock %}

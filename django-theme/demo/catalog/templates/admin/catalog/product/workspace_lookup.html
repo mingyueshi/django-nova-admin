@@ -1,19 +1,12 @@
 {% extends "nova_admin/workspace.html" %}
 {% block breadcrumbs %}
-<nav class="breadcrumbs" aria-label="面包屑"><a href="{% url 'admin:index' %}">首页</a> › <a href="{{ product_list_url }}">商品</a> › {{ title }}</nav>
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">首页</a> › <a href="{{ product_list_url }}">商品</a> › <span aria-current="page">{{ title }}</span></div>
 {% endblock %}
 {% block workspace_actions %}
 <a class="button nova-workspace__button" href="{{ receipt_url }}">查看回执示例</a>
 {% endblock %}
 {% block workspace_filters %}
-<form class="nova-workspace__filters" method="get" action="{{ lookup_url }}">
-  <div class="nova-workspace__field">
-    <label for="workspace-query">商品名或 SKU</label>
-    <input id="workspace-query" type="search" name="q" maxlength="120" value="{{ query }}" placeholder="按商品名或 SKU 搜索">
-  </div>
-  <button class="button nova-workspace__button nova-workspace__button--primary" type="submit">查询</button>
-  {% if query %}<a class="button nova-workspace__button" href="{{ lookup_url }}">清除筛选</a>{% endif %}
-</form>
+{% include "nova_admin/workspace_filters.html" with form=filter_form action_url=lookup_url submit_label="查询" clear_url=clear_url applied=applied only %}
 {% endblock %}
 {% block workspace_results %}
 <table class="nova-workspace__table">
@@ -31,14 +24,8 @@
 </table>
 {% endblock %}
 {% block workspace_pagination %}
-  {% if page.has_other_pages %}
-  <nav class="nova-workspace__pagination nova-workspace__actions" aria-label="商品结果分页">
-    {% if page.has_previous %}<a class="button nova-workspace__button" href="{% querystring query_params p=page.previous_page_number %}">上一页</a>{% endif %}
-    <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
-    {% if page.has_next %}<a class="button nova-workspace__button" href="{% querystring query_params p=page.next_page_number %}">下一页</a>{% endif %}
-  </nav>
-  {% endif %}
+  {% include "nova_admin/workspace_pagination.html" with previous_url=previous_url next_url=next_url page_label=page_label label="商品结果分页" only %}
 {% endblock %}
 {% block workspace_body %}
-  {% if not workspace_has_results %}<section class="nova-workspace__panel">{% include "nova_admin/workspace_empty.html" with heading="没有匹配的商品" hint="试试其他关键词，或清除筛选。" only %}</section>{% endif %}
+  {% if not filter_form.errors and not workspace_has_results %}<section class="nova-workspace__panel">{% include "nova_admin/workspace_empty.html" with heading="没有匹配的商品" hint="试试其他关键词，或清除筛选。" only %}</section>{% endif %}
 {% endblock %}

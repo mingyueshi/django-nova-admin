@@ -38,6 +38,8 @@ python demo/manage.py runserver 127.0.0.1:8000
 
 ## 商品库存 CSV 导入
 
+导入向导使用 Nova [工作页组件](WORKSPACES.md#筛选分页反馈与差异)展示校验反馈、逐行错误和提交前差异。复制此示例时，宿主安装的主题包需包含这些模板。
+
 复制 [stock_import 应用](demo/stock_import/)及其迁移，把 [ProductAdmin](demo/catalog/admin.py) 中的 `import_urls(self)` 和 `can_import(request, self)` 接到宿主的商品列表及[工具栏](demo/catalog/templates/admin/catalog/product/change_list.html)。字段为唯一 `sku` 和可编辑的 `stock`，库存、预览表及 Admin 日志使用同一数据库。普通操作员需要 `catalog.change_product` 和 `stock_import.import_stock`。宿主应把自己的对象与库存字段授权规则接到 `editable()`。
 
 运行种子命令后，将以下内容保存为 UTF-8 CSV 文件并上传。

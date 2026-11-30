@@ -1,0 +1,55 @@
+{% load i18n %}
+{% translate 'Changes' context 'Nova Admin' as changes %}
+{% translate 'Row errors' context 'Nova Admin' as row_errors %}
+{% translate 'Object' context 'Nova Admin' as object_default %}
+{% if summary %}<p>{{ summary|force_escape }}</p>{% endif %}
+{% if rows %}
+  <div class="nova-workspace__scroll" role="region" tabindex="0" aria-label="{{ caption|default:changes|force_escape }}">
+    <table class="nova-workspace__table">
+      <caption>{{ caption|default:changes|force_escape }}</caption>
+      <thead>
+        <tr>
+          {% if reference_label %}<th scope="col">{{ reference_label|force_escape }}</th>{% endif %}
+          <th scope="col">{{ object_label|default:object_default|force_escape }}</th>
+          <th scope="col">{% translate 'Field' context 'Nova Admin' %}</th>
+          <th scope="col">{% translate 'Before' context 'Nova Admin' %}</th>
+          <th scope="col">{% translate 'After' context 'Nova Admin' %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% if reference_label %}<td>{{ row.reference|force_escape }}</td>{% endif %}
+            <th scope="row">{{ row.object|force_escape }}</th>
+            <td>{{ row.field|force_escape }}</td>
+            <td>{{ row.before|force_escape }}</td>
+            <td>{{ row.after|force_escape }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% if errors %}
+  <div class="nova-workspace__scroll" role="region" tabindex="0" aria-label="{{ errors_caption|default:row_errors|force_escape }}">
+    <table class="nova-workspace__table">
+      <caption>{{ errors_caption|default:row_errors|force_escape }}</caption>
+      <thead>
+        <tr>
+          {% if reference_label %}<th scope="col">{{ reference_label|force_escape }}</th>{% endif %}
+          <th scope="col">{{ object_label|default:object_default|force_escape }}</th>
+          <th scope="col">{% translate 'Reason' context 'Nova Admin' %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for error in errors %}
+          <tr>
+            {% if reference_label %}<td>{{ error.reference|force_escape }}</td>{% endif %}
+            <th scope="row">{{ error.object|force_escape }}</th>
+            <td>{{ error.reason|force_escape }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}

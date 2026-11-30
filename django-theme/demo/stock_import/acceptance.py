@@ -3,6 +3,7 @@ from datetime import timedelta
 from io import StringIO
 from unittest.mock import patch
 
+from bs4 import BeautifulSoup
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
@@ -79,6 +80,33 @@ class StockImportTests(TestCase):
         urls["review"] = partial.context["signature"]
         self.assertRedirects(self.confirm(urls), urls["result"])
         self.assertEqual(self.stocks(), [3, 4, 0])
+
+    def test_diff_counts_zero_unchanged_and_partial_receipt(self):
+        urls = self.stage(data=b"sku,stock\nA,3\nB,0\nC,6\n")
+        validation = BeautifulSoup(self.client.get(urls["validate"]).content, "html.parser")
+        self.assertEqual(validation.select_one(".nova-workspace__table tbody th").text, "C")
+        self.assertIn("找不到可操作的商品", validation.select_one(".nova-workspace__table tbody tr").text)
+        preview = self.client.get(validation.find("a", string="跳过错误行，仅预览通过的记录")["href"])
+        self.assertContains(preview, "本次核对 2 条，将变更 1 条库存，跳过 1 条错误行")
+        soup = BeautifulSoup(preview.content, "html.parser")
+        self.assertEqual([[cell.text for cell in row.select("th,td")] for row in soup.select(".nova-workspace__table tbody tr")],
+                         [["2", "A", "库存", "3", "3"], ["3", "B", "库存", "4", "0"]])
+        self.assertEqual(self.stocks(), [3, 4])
+        self.assertRedirects(self.confirm(urls, review=preview.context["signature"]), urls["result"])
+        receipt = self.client.get(urls["result"])
+        self.assertContains(receipt, "共核对 2 条，实际变更 1 条库存，跳过 1 条错误行")
+        self.assertContains(receipt, "已提交通过校验的记录")
+        self.assertEqual(self.stocks(), [3, 0])
+        self.assertEqual(LogEntry.objects.filter(user=self.editor).count(), 1)
+
+    def test_all_invalid_has_errors_and_no_confirmation(self):
+        urls = self.stage(data=b"sku,stock\nA,-1\nB,not-a-number\n")
+        page = self.client.get(urls["validate"])
+        self.assertContains(page, "没有通过校验的记录")
+        self.assertNotContains(page, urls["preview"])
+        self.assertNotContains(page, urls["confirm"])
+        self.assertEqual(self.client.get(urls["preview"], {"skip": 1}).status_code, 404)
+        self.assertEqual(self.stocks(), [3, 4])
 
     def test_file_limits_and_exact_columns(self):
         for data in (b"sku,status\nA,1", b"sku,stock,stock\nA,1,1", b"sku,stock\n",

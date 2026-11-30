@@ -1,0 +1,11 @@
+{% load i18n nova_tags %}
+{% translate "Pagination" context "Nova Admin" as default_label %}
+{% with previous=previous_url|nova_workspace_url following=next_url|nova_workspace_url %}
+  {% if previous or following %}
+    <nav class="nova-workspace__pagination nova-workspace__actions" aria-label="{{ label|default:default_label|force_escape }}">
+      {% if previous %}<a class="button nova-workspace__button" rel="prev" href="{{ previous|force_escape }}">{% translate 'Previous page' context 'Nova Admin' %}</a>{% endif %}
+      {% if page_label %}<span>{{ page_label|force_escape }}</span>{% endif %}
+      {% if following %}<a class="button nova-workspace__button" rel="next" href="{{ following|force_escape }}">{% translate 'Next page' context 'Nova Admin' %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endwith %}
