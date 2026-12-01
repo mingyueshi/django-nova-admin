@@ -96,7 +96,7 @@ async function run() {
     assert.notEqual(select('[data-tree-node=desk] .nx-tree-label').textContent, '测试 <示例>');
     assert.equal(window.localStorage.length, 0);
     assert.equal(window.sessionStorage.length, 0);
-    console.log('PASS homepage entry, isolated sandbox, navigation, list, profile, calendar, tree and undo');
+    console.log('TOTAL 1 interactive workbench integration scenario passed');
   } finally { dom.window.close(); }
 }
 
