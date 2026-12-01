@@ -1,0 +1,258 @@
+/* Native ModelAdmin form enhancements. All fields remain native controls. */
+body.nova-admin.change-form #user_form .field-password #id_password {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+body.nova-admin.change-form #user_form .field-password #id_password > p { margin: 0; padding: 0; }
+body.nova-admin.change-form #user_form .field-password #id_password > p:first-child {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: .625rem .75rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--nova-small-radius, 6px);
+  background: var(--darkened-bg);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+body.nova-admin.change-form #user_form .field-password #id_password > p > a.button {
+  display: inline-flex;
+  align-items: center;
+}
+/* Main ModelAdmin fieldsets only: inline/date/time/number widgets retain their
+   native compact sizing, including the same form's TabularInline cells. */
+body.nova-admin.change-form :is(#content-main > [id$='_form'] > div, .nova-form-tabpanel) > fieldset.aligned .vTextField {
+  width: min(100%, 36rem);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* Readable no-JS/native multi-select fallback in the main form only. Django's
+   initialized horizontal/stacked selector moves its .filtered selects into
+   .selector, so both that enhancement and Select2's hidden source are excluded. */
+body.nova-admin.change-form :is(#content-main > [id$='_form'] > div, .nova-form-tabpanel) > fieldset.aligned select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select) {
+  width: min(24rem, 100%);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* An unenhanced related wrapper may shrink to the options' intrinsic width.
+   Give that exact wrapper its own bounded width; use an automatic flex basis
+   so a column parent does not turn that width into a reserved height. Share it between the
+   listbox and related link. Once Django initializes .selector this stops
+   matching; initialized horizontal/stacked widgets keep Django's own layout. */
+body.nova-admin.change-form :is(#content-main > [id$='_form'] > div, .nova-form-tabpanel) > fieldset.aligned .related-widget-wrapper:has(> select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)) {
+  width: min(24rem, 100%);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+body.nova-admin.change-form :is(#content-main > [id$='_form'] > div, .nova-form-tabpanel) > fieldset.aligned .related-widget-wrapper > select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select) {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+body.nova-admin.change-form :is(#content-main > [id$='_form'] > div, .nova-form-tabpanel) > fieldset.aligned .related-widget-wrapper:has(> select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)) > .related-widget-wrapper-link {
+  flex: 0 0 34px;
+  margin-inline-start: 0;
+}
+
+body.nova-admin .nova-datetime-source[hidden] { display: none; }
+body.nova-admin .nova-datetime-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: max(var(--nova-control-min-height), var(--nova-touch-min));
+  width: min(16rem, 100%);
+  box-sizing: border-box;
+  padding: var(--nova-control-padding-block) var(--nova-control-padding-inline);
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-control-radius);
+  background: var(--body-bg);
+  color: var(--body-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+body.nova-admin .nova-datetime-trigger:hover { border-color: var(--body-quiet-color); }
+body.nova-admin .nova-datetime-trigger[aria-invalid=true] { border-color: var(--error-fg); }
+body.nova-admin .nova-datetime-trigger > svg { color: var(--body-quiet-color); }
+body.nova-admin .nova-datetime-dialog {
+  width: min(22rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-radius);
+  background: var(--nova-panel);
+  color: var(--body-fg);
+  box-shadow: var(--nova-shadow);
+}
+body.nova-admin .nova-datetime-dialog::backdrop { background: #0f172a80; }
+body.nova-admin .nova-datetime-dialog > h2 { margin: 0 0 .75rem; color: var(--body-loud-color); }
+body.nova-admin .nova-datetime-calendar { position: relative; }
+body.nova-admin .nova-datetime-calendar .calendar { width: 100%; margin: 0; }
+body.nova-admin .nova-datetime-calendar .calendar table { width: 100%; table-layout: fixed; }
+body.nova-admin .nova-datetime-calendar .calendar caption {
+  padding: .6rem 2.25rem;
+  background: var(--darkened-bg);
+  color: var(--body-loud-color);
+}
+body.nova-admin .nova-datetime-calendar .calendar :is(th, td) { padding: 0; text-align: center; }
+body.nova-admin .nova-datetime-calendar .calendar th { padding-block: .35rem; }
+body.nova-admin .nova-datetime-calendar .calendar td a {
+  padding: .45rem .1rem;
+  line-height: 1.35;
+  color: var(--body-fg);
+}
+body.nova-admin .nova-datetime-calendar .calendar td a:is(:hover, :focus-visible),
+body.nova-admin .nova-datetime-calendar .calendar td.selected a {
+  background: var(--selected-bg);
+  color: var(--link-selected-fg);
+}
+body.nova-admin .nova-datetime-month {
+  position: absolute;
+  inset-block-start: .15rem;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--nova-small-radius);
+  background: transparent;
+  color: var(--body-fg);
+  cursor: pointer;
+}
+body.nova-admin .nova-datetime-month:hover { background: var(--nova-hover); }
+body.nova-admin .nova-datetime-month[data-month="-1"] { inset-inline-start: 2px; }
+body.nova-admin .nova-datetime-month[data-month="1"] { inset-inline-end: 2px; }
+body.nova-admin .nova-datetime-month[data-month="-1"] svg { rotate: 90deg; }
+body.nova-admin .nova-datetime-month[data-month="1"] svg { rotate: -90deg; }
+body.nova-admin:dir(rtl) .nova-datetime-month[data-month="-1"] svg { rotate: -90deg; }
+body.nova-admin:dir(rtl) .nova-datetime-month[data-month="1"] svg { rotate: 90deg; }
+body.nova-admin .nova-datetime-parts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: .75rem;
+  margin-block-start: .75rem;
+}
+body.nova-admin .nova-datetime-dialog .nova-datetime-parts label { display: grid; gap: .25rem; width: auto; padding: 0; }
+body.nova-admin .nova-datetime-parts input { width: 100%; min-width: 0; box-sizing: border-box; }
+body.nova-admin .nova-datetime-dialog > .help { margin: .5rem 0; padding: 0; }
+body.nova-admin .nova-datetime-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .4rem; }
+body.nova-admin .nova-date-presets { justify-content: start; margin-block-end: .75rem; }
+body.nova-admin .nova-datetime-actions button {
+  min-height: 32px;
+  padding: .35rem .55rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-small-radius);
+  background: var(--body-bg);
+  color: var(--body-fg);
+  cursor: pointer;
+}
+body.nova-admin .nova-datetime-actions button:hover { background: var(--nova-hover); }
+body.nova-admin .nova-datetime-actions button[data-apply] { background: var(--button-bg); color: var(--button-fg); }
+body.nova-admin .nova-datetime-actions button[data-apply]:hover { background: var(--button-hover-bg); }
+
+@media screen {
+  body.nova-admin .nova-form-sections { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-block-end: 16px; }
+  body.nova-admin nav.nova-form-sections a { padding-block: 5px; text-decoration: underline; text-underline-offset: 3px; }
+  body.nova-admin .nova-form-sections[role=tablist] {
+    gap: 4px 8px;
+    border-block-end: 1px solid var(--hairline-color);
+  }
+  body.nova-admin #content-main .nova-form-sections [role=tab] {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-block-size: 44px; padding: .5rem 1rem; box-sizing: border-box;
+    border: 1px solid transparent; border-block-end-width: 2px;
+    border-radius: var(--nova-control-radius) var(--nova-control-radius) 0 0;
+    color: var(--body-quiet-color); font-size: .875rem; font-weight: 600;
+    text-align: center; text-decoration: none;
+  }
+  body.nova-admin #content-main .nova-form-sections [role=tab]:hover { background: var(--nova-hover); color: var(--body-fg); }
+  body.nova-admin #content-main .nova-form-sections [role=tab][aria-selected=true] {
+    background: var(--selected-bg); border-block-end-color: var(--link-fg); color: var(--link-selected-fg);
+  }
+  body.nova-admin .nova-form-sections [role=tab][data-nova-tab-error]::after {
+    content: ''; flex: none; inline-size: .45rem; block-size: .45rem;
+    background: var(--error-fg); border-radius: 50%;
+  }
+  body.nova-admin .nova-form-sections [role=tab] > .nova-icon {
+    flex: none;
+    padding: 6px;
+    box-sizing: content-box;
+    border: 1px solid var(--hairline-color);
+    border-radius: var(--nova-small-radius, 6px);
+    background: var(--darkened-bg);
+  }
+  body.nova-admin .nova-form-sections [role=tab][aria-selected=true] > .nova-icon {
+    color: var(--link-fg);
+    background: var(--nova-panel);
+  }
+  body.nova-admin .nova-form-tab-copy {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-inline-size: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  body.nova-admin .nova-form-tab-description {
+    color: var(--body-quiet-color);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  body.nova-admin .nova-form-tabpanel:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 2px; }
+  body.nova-admin .nova-form-tabs-side > .nova-form-tabpanel { min-inline-size: 0; }
+  body.nova-admin .nova-form-tabs-side .selector :is(.selector-available, .selector-chosen, .selector-filter input) {
+    min-inline-size: 0;
+    box-sizing: border-box;
+  }
+}
+@media screen and (min-width: 1025px) {
+  body.nova-admin .nova-form-tabs-side {
+    display: grid;
+    grid-template-columns: clamp(11.5rem, 21%, 15rem) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(14px, 1.3vw, 22px);
+  }
+  body.nova-admin .nova-form-tabs-side > .nova-form-sections {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid var(--hairline-color);
+    border-radius: var(--nova-radius);
+    background: var(--nova-panel);
+  }
+  body.nova-admin #content-main .nova-form-tabs-side .nova-form-sections [role=tab] {
+    justify-content: space-between;
+    padding-inline: .75rem;
+    border-width: 1px;
+    border-inline-start-width: 2px;
+    border-radius: var(--nova-control-radius);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  body.nova-admin #content-main .nova-form-tabs-side .nova-form-sections [role=tab][aria-selected=true] {
+    border-color: var(--hairline-color);
+    border-inline-start-color: var(--link-fg);
+  }
+}
+@media screen and (max-width: 480px) {
+  body.nova-admin .nova-form-sections[role=tablist] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  .nova-form-sections { display: none; }
+  body.nova-admin .nova-form-tabpanel[hidden] { display: block; }
+}

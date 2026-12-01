@@ -1,0 +1,5 @@
+{% load admin_urls %}
+  <ul class="object-tools">
+    <li><a href="{% url opts|admin_urlname:'changelist' %}?view=list">分类列表</a></li>
+    {% if can_add_category %}<li><a class="addlink" href="{% url opts|admin_urlname:'add' %}">新增分类</a></li>{% endif %}
+  </ul>

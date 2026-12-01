@@ -80,6 +80,20 @@ class CategoryTreeTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get(self.tree).status_code, 302)
 
+    def test_tree_toolbar_is_rendered_once_and_respects_add_permission(self):
+        listing = reverse("admin:catalog_category_changelist") + "?view=list"
+        add = reverse("admin:catalog_category_add")
+        for can_add in (False, True):
+            with self.subTest(can_add=can_add):
+                if can_add:
+                    self.editor.user_permissions.add(Permission.objects.get(codename="add_category"))
+                result = self.client.get(self.tree)
+                soup = BeautifulSoup(result.content, "html.parser")
+                toolbar = soup.select("#content .object-tools")
+                self.assertEqual(len(toolbar), 1)
+                self.assertEqual(len(toolbar[0].select(f'a[href="{listing}"]')), 1)
+                self.assertEqual(len(toolbar[0].select(f'a[href="{add}"]')), int(can_add))
+
     def test_native_and_nova_modes_load_only_their_own_tree_styles(self):
         nova = "nova_admin/tree-workspace.css"
         fallback = "catalog/category-tree.css"

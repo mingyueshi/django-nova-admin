@@ -2,7 +2,7 @@
 from collections import defaultdict
 from uuid import uuid4
 
-from django import forms
+from django import VERSION as DJANGO_VERSION, forms
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -97,6 +97,8 @@ def category_tree(request, owner):
         context["tree_version"] = state.version
     context["rows"] = TreeScope(request, owner, categories).rows()
     context["can_add_category"] = owner.has_add_permission(request)
+    # Django 5.2 and 6.0 render object-tools inside the overridden content block.
+    context["category_tools_in_content"] = DJANGO_VERSION < (6, 1)
     return TemplateResponse(request, "admin/catalog/category/tree.html", context)
 
 

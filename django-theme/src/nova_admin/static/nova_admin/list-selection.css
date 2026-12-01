@@ -1,0 +1,46 @@
+/* Optional cross-page action selection. Native actions still work without it. */
+body.nova-admin #changelist .nova-list-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-list-gap);
+  padding: .55rem var(--nova-list-inset, 1rem);
+  border-block-end: 1px solid var(--hairline-color);
+  background: var(--nova-panel);
+}
+body.nova-admin #changelist .nova-list-selection-count {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--body-quiet-color);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+body.nova-admin #changelist .nova-list-selection button {
+  min-block-size: var(--nova-list-control);
+  max-inline-size: 100%;
+  padding: .25rem .75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-control-radius);
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  font: inherit;
+  font-size: .8125rem;
+  cursor: pointer;
+}
+body.nova-admin #changelist .nova-list-selection .nova-list-select-matches {
+  border-color: transparent;
+  background: transparent;
+  color: var(--link-fg);
+}
+body.nova-admin #changelist .nova-list-selection button:hover {
+  background: var(--selected-bg);
+}
+body.nova-admin #changelist .nova-list-selection[hidden],
+body.nova-admin #changelist .nova-list-selection button[hidden] {
+  display: none;
+}
+@media (max-width: 767px) {
+  body.nova-admin #changelist .nova-list-selection-count { flex: 1 1 8rem; }
+}

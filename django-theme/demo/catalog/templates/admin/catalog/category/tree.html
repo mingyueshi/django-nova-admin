@@ -25,13 +25,11 @@
 {% endblock %}
 
 {% block object-tools %}
-  <ul class="object-tools">
-    <li><a href="{% url opts|admin_urlname:'changelist' %}?view=list">分类列表</a></li>
-    {% if can_add_category %}<li><a class="addlink" href="{% url opts|admin_urlname:'add' %}">新增分类</a></li>{% endif %}
-  </ul>
+  {% if not category_tools_in_content %}{% include "admin/catalog/category/tree_tools.html" %}{% endif %}
 {% endblock %}
 
 {% block content %}
+  {% if category_tools_in_content %}{% include "admin/catalog/category/tree_tools.html" %}{% endif %}
   <section class="category-tree-panel nova-tree-workspace" aria-label="分类结构"{% if tree_version %} data-tree-version="{{ tree_version }}"{% endif %}>
     <p class="category-tree-hint nova-tree-hint">点击有子分类的条目可展开或收起。</p>
     {% if tree_version %}<p class="category-inline-feedback" role="status" data-tree-feedback></p>{% endif %}

@@ -21,9 +21,10 @@ class StaticLayoutContractTests(SimpleTestCase):
         super().setUpClass()
         cls.css = Path(finders.find("nova_admin/theme.css")).read_text()
 
-    def declarations(self, selector):
+    def declarations(self, selector, stylesheet=None):
+        css = self.css if stylesheet is None else Path(finders.find("nova_admin/" + stylesheet)).read_text(encoding="utf-8")
         pattern = re.escape(selector) + r"\s*\{([^}]+)\}"
-        matches = re.findall(pattern, self.css)
+        matches = re.findall(pattern, css)
         self.assertTrue(matches, f"Missing safeguard selector: {selector}")
         return matches[-1]
 
@@ -38,7 +39,7 @@ class StaticLayoutContractTests(SimpleTestCase):
             self.assertIn(declaration, rule)
 
     def test_wide_text_fields_are_scoped_to_main_form_fieldsets(self):
-        rule = self.declarations(MAIN_FORM_FIELDSET + " .vTextField")
+        rule = self.declarations(MAIN_FORM_FIELDSET + " .vTextField", "form-controls.css")
         self.assertIn("width: min(100%, 36rem)", rule)
         self.assertIn("max-width: 100%", rule)
         self.assertNotRegex(self.css, r"\.inline-group[^{}]*\.vTextField\s*\{[^}]*36rem")
@@ -103,7 +104,7 @@ class StaticLayoutContractTests(SimpleTestCase):
         self.assertFalse(any(re.search(r"max-width:\s*\d+(?:px|rem)", rule) for rule in rules))
         self.assertIn("min-width: 0", self.declarations("body.nova-admin .main > .content"))
         # Reading-width limits belong to form fields, not the list/main canvas.
-        self.assertIn("width: min(100%, 36rem)", self.declarations(MAIN_FORM_FIELDSET + " .vTextField"))
+        self.assertIn("width: min(100%, 36rem)", self.declarations(MAIN_FORM_FIELDSET + " .vTextField", "form-controls.css"))
 
     def test_mobile_optional_navigation_is_visible_without_javascript(self):
         selector = "body.nova-admin .main > #nav-sidebar.nova-navigation"
@@ -147,15 +148,15 @@ class StaticLayoutContractTests(SimpleTestCase):
 
     def test_filter_collapse_releases_both_native_column_arrangements(self):
         selector = "body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container"
-        self.assertIn("width: 100%", self.declarations(selector))
-        self.assertIn("gap: 0", self.declarations(selector))
-        self.assertIn("max-width: 100%", self.declarations(selector + " > div"))
-        self.assertIn("max-width: 100%", self.declarations(selector + ":has(> #changelist-filter) > div"))
-        self.assertIn("body.nova-admin #changelist-filter[hidden]", self.css)
-        toolbar = self.declarations("body.nova-admin #changelist #toolbar:has(> .nova-changelist-controls:not([hidden]))")
+        self.assertIn("width: 100%", self.declarations(selector, "list-controls.css"))
+        self.assertIn("gap: 0", self.declarations(selector, "list-controls.css"))
+        self.assertIn("max-width: 100%", self.declarations(selector + " > div", "list-controls.css"))
+        self.assertIn("max-width: 100%", self.declarations(selector + ":has(> #changelist-filter) > div", "list-controls.css"))
+        self.assertIn("body.nova-admin #changelist-filter[hidden]", Path(finders.find("nova_admin/list-controls.css")).read_text(encoding="utf-8"))
+        toolbar = self.declarations("body.nova-admin #changelist #toolbar:has(> .nova-changelist-controls:not([hidden]))", "list-controls.css")
         self.assertIn("display: flex", toolbar)
         self.assertIn("flex-wrap: wrap", toolbar)
-        self.assertIn("margin: 0", self.declarations("body.nova-admin #changelist #toolbar > .nova-changelist-controls"))
+        self.assertIn("margin: 0", self.declarations("body.nova-admin #changelist #toolbar > .nova-changelist-controls", "list-controls.css"))
 
     def test_responsive_search_result_count_has_a_full_row_without_stretching_submit(self):
         row = "body.nova-admin #changelist-search > div"
@@ -175,32 +176,32 @@ class StaticLayoutContractTests(SimpleTestCase):
         self.assertTrue(preceding_media.startswith(" (max-width: 1024px)"))
 
     def test_table_scroll_aid_is_local_with_visible_controls_and_focus(self):
-        tools = self.declarations("body.nova-admin .nova-results-scroll-tools")
+        tools = self.declarations("body.nova-admin .nova-results-scroll-tools", "list-controls.css")
         self.assertIn("max-width: 100%", tools)
         self.assertIn("position: sticky", tools)
         self.assertIn("top: 0", tools)
-        bar = self.declarations("body.nova-admin .nova-results-scrollbar")
+        bar = self.declarations("body.nova-admin .nova-results-scrollbar", "list-controls.css")
         for declaration in ("min-width: 0", "appearance: none", "height: 36px", "cursor: ew-resize"):
             self.assertIn(declaration, bar)
-        self.assertIn("display: none", self.declarations("body.nova-admin .nova-results-scroll-tools[hidden]"))
-        self.assertIn("outline: 2px solid", self.declarations("body.nova-admin .nova-results-scrollbar:focus-visible"))
+        self.assertIn("display: none", self.declarations("body.nova-admin .nova-results-scroll-tools[hidden]", "list-controls.css"))
+        self.assertIn("outline: 2px solid", self.declarations("body.nova-admin .nova-results-scrollbar:focus-visible", "list-controls.css"))
 
     def test_unenhanced_multiselect_has_reading_width_only_in_main_fieldsets(self):
         selector = MAIN_FORM_FIELDSET + " select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)"
-        rule = self.declarations(selector)
+        rule = self.declarations(selector, "form-controls.css")
         for declaration in ("width: min(24rem, 100%)", "min-width: 0", "max-width: 100%", "box-sizing: border-box"):
             self.assertIn(declaration, rule)
         self.assertNotRegex(self.css, r"body\.nova-admin select\[multiple\]\s*\{[^}]*24rem")
         self.assertNotIn("height:", rule)
         wrapper = MAIN_FORM_FIELDSET + " .related-widget-wrapper:has(> select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select))"
-        wrapper_rule = self.declarations(wrapper)
+        wrapper_rule = self.declarations(wrapper, "form-controls.css")
         for declaration in ("width: min(24rem, 100%)", "min-width: 0", "max-width: 100%", "flex: 0 1 auto", "flex-wrap: nowrap", "gap: 8px"):
             self.assertIn(declaration, wrapper_rule)
         self.assertNotIn("flex: 0 1 24rem", wrapper_rule)
         child = MAIN_FORM_FIELDSET + " .related-widget-wrapper > select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)"
         for declaration in ("flex: 1 1 0", "width: 0", "min-width: 0"):
-            self.assertIn(declaration, self.declarations(child))
-        self.assertIn("flex: 0 0 34px", self.declarations(wrapper + " > .related-widget-wrapper-link"))
+            self.assertIn(declaration, self.declarations(child, "form-controls.css"))
+        self.assertIn("flex: 0 0 34px", self.declarations(wrapper + " > .related-widget-wrapper-link", "form-controls.css"))
 
 
 from django.contrib.auth import get_user_model
@@ -215,6 +216,24 @@ class NativeFieldStructureTests(TestCase):
     def setUpTestData(cls):
         cls.user = get_user_model().objects.create_superuser(username="layout-test", password=None)
         cls.product = Product.objects.create(name="Layout fixture", sku="LAYOUT-001", price="10.00")
+
+    def test_page_feature_styles_load_only_on_their_views_and_not_in_native_mode(self):
+        self.client.force_login(self.user)
+        pages = {
+            reverse("admin:index"): {"dashboard-disclosures.css"},
+            reverse("admin:catalog_product_changelist"): {"list-controls.css", "list-selection.css"},
+            reverse("admin:catalog_product_change", args=[self.product.pk]): {"form-controls.css"},
+        }
+        feature_files = set.union(*pages.values())
+        for url, expected in pages.items():
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                for name in feature_files:
+                    assertion = self.assertContains if name in expected else self.assertNotContains
+                    assertion(response, f"nova_admin/{name}")
+                with override_settings(NOVA_ADMIN_ENABLED=False):
+                    for name in feature_files:
+                        self.assertNotContains(self.client.get(url), f"nova_admin/{name}")
 
     def test_real_form_scope_excludes_inline_and_multiselect_widgets(self):
         self.client.force_login(self.user)

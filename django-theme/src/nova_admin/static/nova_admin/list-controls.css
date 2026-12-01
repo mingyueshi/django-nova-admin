@@ -1,0 +1,153 @@
+/* Native changelist filter, scroll and resize controls. */
+/* Progressive list tools leave the original filter and editable form intact.
+   Both native arrangements (5.2/6.0 and 6.1) release their filter column. */
+body.nova-admin .nova-changelist-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+body.nova-admin #changelist #toolbar:has(> .nova-changelist-controls:not([hidden])) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+body.nova-admin #changelist #toolbar > form { flex: 1 1 auto; min-width: 0; }
+body.nova-admin #changelist #toolbar > .nova-changelist-controls { flex: 0 1 auto; margin: 0; margin-inline-start: auto; }
+body.nova-admin :is(.nova-filter-toggle, .nova-print-button, .nova-results-scroll-button) {
+  min-height: max(36px, var(--nova-touch-min));
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-control-radius, 7px);
+  background: var(--nova-panel);
+  color: var(--body-fg);
+  font: inherit;
+  cursor: pointer;
+}
+body.nova-admin :is(.nova-filter-toggle, .nova-print-button, .nova-results-scroll-button):hover { background: var(--nova-hover); }
+body.nova-admin .nova-changelist-controls[hidden],
+body.nova-admin #changelist-filter[hidden],
+body.nova-admin .nova-results-scroll-tools[hidden] { display: none; }
+body.nova-admin #changelist.nova-filters-collapsed { gap: 0; }
+body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container { width: 100%; gap: 0; }
+body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container > div { width: 100%; max-width: 100%; }
+body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container:has(> #changelist-filter) > div { max-width: 100%; }
+body.nova-admin #changelist.nova-filters-collapsed :is(.results, #toolbar, .xfull) { width: auto; }
+body.nova-admin .nova-results-scroll-tools {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  direction: ltr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+  border-block: 1px solid var(--hairline-color);
+  background: var(--nova-panel);
+}
+body.nova-admin .nova-results-scrollbar {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+}
+body.nova-admin .nova-results-scrollbar::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--darkened-bg);
+}
+body.nova-admin .nova-results-scrollbar::-moz-range-track { height: 6px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--darkened-bg); }
+body.nova-admin .nova-results-scrollbar::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 48px;
+  height: 28px;
+  margin-top: -11px;
+  box-sizing: border-box;
+  border: 2px solid var(--body-bg);
+  border-radius: 7px;
+  background: var(--accent);
+}
+body.nova-admin .nova-results-scrollbar::-moz-range-thumb { width: 44px; height: 24px; border: 2px solid var(--body-bg); border-radius: 7px; background: var(--accent); }
+body.nova-admin .nova-results-scroll-button { flex: 0 0 auto; min-width: 36px; padding: 2px 10px; font-size: 22px; line-height: 1; }
+body.nova-admin .nova-results-scroll-button:disabled { opacity: .4; cursor: default; }
+body.nova-admin .nova-results-scrollbar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media screen {
+  body.nova-admin #result_list thead th:has(> .nova-column-grip) { position: relative; padding-inline-end: 10px; }
+  body.nova-admin #result_list :is(tbody, thead) .nova-pinned {
+    position: sticky; inset-inline-start: 0; z-index: 1;
+    border-inline-end: 1px solid var(--hairline-color);
+  }
+  body.nova-admin #result_list tbody .nova-pinned { background-color: inherit; }
+  body.nova-admin #result_list thead th.nova-pinned { position: sticky; z-index: 2; }
+  body.nova-admin .nova-column-grip {
+    position: absolute; inset-block: 0; inset-inline-end: 0; width: 10px;
+    display: grid; place-items: center; cursor: col-resize; touch-action: none; user-select: none;
+  }
+  body.nova-admin .nova-column-grip::before {
+    content: ''; height: 55%; border-inline-end: 2px solid var(--border-color);
+  }
+  body.nova-admin #result_list thead th.nova-pinned:has(> .nova-column-grip) { border-inline-end-color: transparent; }
+  body.nova-admin #result_list thead th.nova-pinned > .nova-column-grip::before { justify-self: end; }
+  body.nova-admin .nova-column-grip:is(:hover, :focus-visible)::before { border-color: var(--link-fg); }
+  body.nova-admin .nova-column-grip:focus-visible { outline: 2px solid var(--link-fg); outline-offset: -2px; }
+  body.nova-admin #result_list.nova-sized { table-layout: fixed; width: var(--nova-table-width); min-width: 0; }
+  body.nova-admin #result_list.nova-sized thead th { box-sizing: border-box; width: var(--nova-column-width); }
+  body.nova-admin #result_list.nova-sized tbody :is(td, th) { overflow-wrap: anywhere; }
+  body.nova-admin #result_list.nova-sized tbody :is(input, select, textarea) { max-width: 100%; box-sizing: border-box; }
+}
+@media print {
+  .nova-column-grip { display: none; }
+}
+
+.nova-list-options .nova-columns, .nova-list-options [data-nova-list-help] { margin: 0; }
+.nova-list-options .nova-menu__panel { max-block-size: min(55vh, 32rem); overflow: auto; }
+.nova-list-options .nova-menu__panel > * { display: block; margin: 0; padding: .5rem; }
+.nova-list-options .nova-menu__panel summary { cursor: pointer; color: var(--body-fg); }
+body.nova-admin .nova-list-options .nova-columns li { gap: .4rem; }
+.nova-quick-filter { display: flex; gap: .5rem; align-items: center; color: var(--body-quiet-color); }
+.nova-quick-filter[hidden] { display: none; }
+#changelist-search { position: relative; }
+#changelist-search #searchbar_helptext.visually-hidden { inset-inline-start: 0; inset-block-start: 0; }
+@media (min-width: 1025px) {
+  body.nova-admin #toolbar .nova-changelist-controls { margin: 0; margin-inline-start: auto; }
+}
+
+body.nova-admin #changelist .actions {
+  gap: var(--nova-list-gap);
+  border-block-start: 1px solid var(--hairline-color);
+  background: var(--nova-panel);
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+body.nova-admin #changelist .actions > label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-inline-size: 0;
+  padding: 0;
+}
+body.nova-admin #changelist .actions :is(label, select, button, .button, input[type=submit], .action-counter, .all, .question, .clear) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+body.nova-admin #changelist .actions :is(select, button, .button, input[type=submit]) {
+  min-block-size: var(--nova-list-control);
+  margin: 0;
+}
+body.nova-admin #changelist .actions :is(select, .nova-choice-control) {
+  min-inline-size: 0;
+  max-inline-size: min(100%, 24rem);
+}
+body.nova-admin #changelist .actions .action-counter {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body.nova-admin #changelist .actions .action-counter[hidden] {
+  display: none;
+}

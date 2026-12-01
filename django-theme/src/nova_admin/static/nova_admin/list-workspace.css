@@ -122,80 +122,6 @@ body.nova-admin.change-list #content .object-tools :focus-visible {
   outline: 2px solid var(--link-fg);
   outline-offset: 2px;
 }
-body.nova-admin #changelist .actions {
-  gap: var(--nova-list-gap);
-  border-block-start: 1px solid var(--hairline-color);
-  background: var(--nova-panel);
-  font-size: .8125rem;
-  line-height: 1.35;
-}
-body.nova-admin #changelist .actions > label {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-inline-size: 0;
-  padding: 0;
-}
-body.nova-admin #changelist .actions :is(label, select, button, .button, input[type=submit], .action-counter, .all, .question, .clear) {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
-body.nova-admin #changelist .actions :is(select, button, .button, input[type=submit]) {
-  min-block-size: var(--nova-list-control);
-  margin: 0;
-}
-body.nova-admin #changelist .actions :is(select, .nova-choice-control) {
-  min-inline-size: 0;
-  max-inline-size: min(100%, 24rem);
-}
-body.nova-admin #changelist .actions .action-counter {
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-body.nova-admin #changelist .nova-list-selection {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--nova-list-gap);
-  padding: .55rem var(--nova-list-inset, 1rem);
-  border-block-end: 1px solid var(--hairline-color);
-  background: var(--nova-panel);
-}
-body.nova-admin #changelist .nova-list-selection-count {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  color: var(--body-quiet-color);
-  font-size: .8125rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-body.nova-admin #changelist .nova-list-selection button {
-  min-block-size: var(--nova-list-control);
-  max-inline-size: 100%;
-  padding: .25rem .75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--nova-control-radius);
-  background: var(--darkened-bg);
-  color: var(--body-fg);
-  font: inherit;
-  font-size: .8125rem;
-  cursor: pointer;
-}
-body.nova-admin #changelist .nova-list-selection .nova-list-select-matches {
-  border-color: transparent;
-  background: transparent;
-  color: var(--link-fg);
-}
-body.nova-admin #changelist .nova-list-selection button:hover {
-  background: var(--selected-bg);
-}
-body.nova-admin #changelist .actions .action-counter[hidden],
-body.nova-admin #changelist .nova-list-selection[hidden],
-body.nova-admin #changelist .nova-list-selection button[hidden] {
-  display: none;
-}
 /* When a control bar already draws the top divider, keep the table border geometry without a second stroke. */
 body.nova-admin #changelist-form > :is(.nova-list-selection, .nova-results-scroll-tools):not([hidden]) ~ .results > #result_list thead th,
 body.nova-list-workbench #changelist-form > .actions ~ .results > #result_list thead th {
@@ -430,7 +356,6 @@ body.nova-list-workbench .nova-workbench-empty a {
 }
 @media (max-width: 767px) {
   body.nova-list-workbench #changelist #changelist-search { flex-basis: 100%; }
-  body.nova-admin #changelist .nova-list-selection-count { flex: 1 1 8rem; }
   body.nova-list-workbench #changelist #changelist-search > div > label { padding: 0; }
   body.nova-admin #changelist .actions > label:has(> select) { flex: 1 1 8rem; }
   body.nova-admin #changelist .actions > label > :is(select, .nova-choice-control) { flex: 1 1 0; }

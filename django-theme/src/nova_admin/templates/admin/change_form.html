@@ -3,6 +3,9 @@
 
 {% block extrastyle %}
   {{ block.super }}
+  {% if nova_admin_active and has_permission and not is_popup %}
+    <link rel="stylesheet" href="{% static 'nova_admin/form-controls.css' %}" {% nova_nonce %}>
+  {% endif %}
   {% if nova_admin_active and has_permission and not is_popup and nova_admin_markdown %}
     <link rel="stylesheet" href="{% static 'nova_admin/markdown.css' %}" {% nova_nonce %}>
   {% endif %}

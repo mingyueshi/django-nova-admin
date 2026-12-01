@@ -1,0 +1,83 @@
+/* Dashboard-only applications and recent-action disclosures. */
+body.nova-admin #content-main.nova-dashboard-apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: .75rem;
+  margin-block-end: 1rem;
+}
+body.nova-admin .nova-dashboard-disclosure {
+  min-inline-size: 0;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--nova-radius);
+  background: var(--nova-panel);
+}
+body.nova-admin .nova-dashboard-disclosure > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding: var(--nova-section-padding);
+  border-radius: inherit;
+  color: var(--body-loud-color);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  list-style: none;
+  cursor: pointer;
+}
+body.nova-admin .nova-dashboard-disclosure > summary::-webkit-details-marker { display: none; }
+body.nova-admin .nova-dashboard-disclosure > summary .nova-icon { color: var(--body-quiet-color); }
+body.nova-admin .nova-dashboard-disclosure[open] > summary { border-end-start-radius: 0; border-end-end-radius: 0; }
+body.nova-admin .nova-dashboard-disclosure[open] > summary .nova-icon:last-child { transform: rotate(180deg); }
+body.nova-admin .nova-dashboard-disclosure > summary:is(:hover, :focus-visible) { background: var(--nova-hover); }
+body.nova-admin .nova-dashboard-models { margin: 0; padding: 0; list-style: none; }
+body.nova-admin .nova-dashboard-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .6rem;
+  padding: .45rem calc(16px * var(--nova-spacing, 1));
+  border-block-start: 1px solid var(--hairline-color);
+  font-size: .8125rem;
+  list-style: none;
+}
+body.nova-admin .nova-dashboard-model-name { flex: 1 1 5rem; min-inline-size: 0; font-weight: 600; overflow-wrap: anywhere; }
+body.nova-admin .nova-dashboard-model-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-inline-start: auto; }
+body.nova-admin #content-main .nova-dashboard-model-actions a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: .35rem;
+  min-block-size: max(32px, var(--nova-touch-min));
+  padding: .25rem .55rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-control-radius);
+  color: var(--body-fg);
+  text-decoration: none;
+}
+body.nova-admin #content-main .nova-dashboard-model-actions a:is(:hover, :focus-visible) {
+  border-color: var(--link-fg);
+  background: var(--nova-hover);
+  color: var(--link-fg);
+}
+body.nova-admin .nova-dashboard-app-footer {
+  padding: .55rem calc(16px * var(--nova-spacing, 1));
+  border-block-start: 1px solid var(--hairline-color);
+  font-size: .8125rem;
+  text-align: end;
+}
+body.nova-admin.dashboard .nova-dashboard-recent { box-sizing: border-box; width: 260px; float: inline-end; }
+body.nova-admin.dashboard .nova-dashboard-recent > #content-related {
+  width: auto;
+  float: none;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--hairline-color);
+  border-radius: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-dashboard-recent #recent-actions-module > h2 { display: none; }
+@media (max-width: 1100px) {
+  body.nova-admin.dashboard .nova-dashboard-recent { width: 100%; margin: 0; float: none; clear: both; }
+}

@@ -17,7 +17,10 @@
 {% block extrastyle %}
   {{ block.super }}
   {% if nova_admin_active and has_permission and not is_popup %}
-    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}?v=9" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/list-controls.css' %}" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}?v=10" {% nova_nonce %}>
+    {% nova_action_selection cl as selection %}
+    {% if selection %}<link rel="stylesheet" href="{% static 'nova_admin/list-selection.css' %}" {% nova_nonce %}>{% endif %}
     {% if nova_list_workbench %}<link rel="stylesheet" href="{% static 'nova_admin/list-workbench-frame.css' %}?v=2" {% nova_nonce %}>{% endif %}
   {% endif %}
   {% if nova_admin_active and has_permission and not is_popup and nova_admin_print %}

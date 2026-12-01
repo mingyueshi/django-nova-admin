@@ -69,15 +69,6 @@ body.nova-admin .object-tools > li > a:not(.addlink):not(.viewsitelink) {
   color: var(--body-fg); background: var(--nova-panel); border: 1px solid var(--hairline-color);
 }
 body.nova-admin .object-tools > li > a:not(.addlink):hover { border-color: var(--link-fg); color: var(--link-fg); }
-.nova-list-options .nova-columns, .nova-list-options [data-nova-list-help] { margin: 0; }
-.nova-list-options .nova-menu__panel { max-block-size: min(55vh, 32rem); overflow: auto; }
-.nova-list-options .nova-menu__panel > * { display: block; margin: 0; padding: .5rem; }
-.nova-list-options .nova-menu__panel summary { cursor: pointer; color: var(--body-fg); }
-body.nova-admin .nova-list-options .nova-columns li { gap: .4rem; }
-.nova-quick-filter { display: flex; gap: .5rem; align-items: center; color: var(--body-quiet-color); }
-.nova-quick-filter[hidden] { display: none; }
-#changelist-search { position: relative; }
-#changelist-search #searchbar_helptext.visually-hidden { inset-inline-start: 0; inset-block-start: 0; }
 body.nova-admin .nova-record-summary {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.125rem 1.4rem;
   margin-block-end: 1rem; border: 1px solid var(--hairline-color); border-radius: var(--nova-radius);
@@ -125,7 +116,6 @@ body.nova-admin .nova-dashboard-charts .nova-chart-card { background: var(--nova
   }
   body.nova-admin :is(#toolbar,.nova-chart-filters:not(.nova-dashboard-filters)) [type=submit]:hover { border-color: var(--link-fg); color: var(--link-fg); }
   .nova-record-summary dl { margin-inline-start: clamp(1rem, 3vw, 3rem); }
-  body.nova-admin #toolbar .nova-changelist-controls { margin: 0; margin-inline-start: auto; }
   .nova-dashboard-charts { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
   .nova-dashboard-charts > :only-child { grid-column: 1 / -1; }
 }

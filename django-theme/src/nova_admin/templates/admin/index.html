@@ -5,6 +5,9 @@
 
 {% block extrastyle %}
   {{ block.super }}
+  {% if nova_admin_active and has_permission and not is_popup and request.resolver_match.url_name == 'index' %}
+    <link rel="stylesheet" href="{% static 'nova_admin/dashboard-disclosures.css' %}" {% nova_nonce %}>
+  {% endif %}
   {% if nova_admin_workspace_dashboard and has_permission and not is_popup %}
     <link rel="stylesheet" href="{% static 'nova_admin/dashboard-workspace.css' %}?v=2" {% nova_nonce %}>
   {% endif %}

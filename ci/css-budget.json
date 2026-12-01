@@ -48,9 +48,9 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/desktop.css": {
-      "bytes": 7905,
-      "gzip_bytes": 2066,
-      "sha256": "8bf8ac26524559638c18e74e703de19e8898737774c40f335c83421230ddab1d",
+      "bytes": 8583,
+      "gzip_bytes": 2142,
+      "sha256": "dd828869c9f32cc4ca0790cdf7fdcf13ae988cd7821d1fcfefce705977dbd6f1",
       "limits": {
         "bytes": 8696,
         "gzip_bytes": 2273
@@ -111,9 +111,9 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/theme.css": {
-      "bytes": 77536,
-      "gzip_bytes": 14804,
-      "sha256": "08569b2e1f116b4a4595514e50a89c410d461f15ccc9e468d0f52387f28ada10",
+      "bytes": 82940,
+      "gzip_bytes": 15495,
+      "sha256": "ae187c51b3ed138fd1039ba9657a3a753d6d76af7495224ab06e03bcfe6466ae",
       "limits": {
         "bytes": 85290,
         "gzip_bytes": 16285
@@ -246,9 +246,9 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/list-workspace.css": {
-      "bytes": 16005,
-      "gzip_bytes": 3060,
-      "sha256": "50be014f0faa287e40eef7d3d64be9dbf7068c6e5d67406201774f887e374703",
+      "bytes": 16555,
+      "gzip_bytes": 3253,
+      "sha256": "09e121e901813b891c175372697ded389db11f1e7d63984c8e1e5a36b663595e",
       "limits": {
         "bytes": 17606,
         "gzip_bytes": 3366
@@ -261,6 +261,42 @@
       "limits": {
         "bytes": 8890,
         "gzip_bytes": 1950
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/dashboard-disclosures.css": {
+      "bytes": 3288,
+      "gzip_bytes": 962,
+      "sha256": "da412554ee95b4bdfd1e568ac4fe414d1776ee0629e5183964f2960333b8e347",
+      "limits": {
+        "bytes": 3617,
+        "gzip_bytes": 1059
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/form-controls.css": {
+      "bytes": 11280,
+      "gzip_bytes": 2567,
+      "sha256": "6299067194fb56067d034afedb5ac9c5058c2837d1ed0fa663d2bf93bd76265a",
+      "limits": {
+        "bytes": 12408,
+        "gzip_bytes": 2824
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/list-controls.css": {
+      "bytes": 7232,
+      "gzip_bytes": 1866,
+      "sha256": "eecfa5484b3be7bcba152ccfdfb3bbe8bf385b2638dfb11ee1221ce0bc75088f",
+      "limits": {
+        "bytes": 7956,
+        "gzip_bytes": 2053
+      }
+    },
+    "django-theme/src/nova_admin/static/nova_admin/list-selection.css": {
+      "bytes": 1475,
+      "gzip_bytes": 543,
+      "sha256": "7dda4d7020bc3158dc44e7db2dccb56a7f14c907de0156857242ea437d887409",
+      "limits": {
+        "bytes": 1623,
+        "gzip_bytes": 598
       }
     }
   }
