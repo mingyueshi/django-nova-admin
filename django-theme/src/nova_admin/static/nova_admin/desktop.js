@@ -42,7 +42,7 @@
                 if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
             }, {capture: true});
             menu.addEventListener('keydown', event => {
-                if (event.key === 'Escape' && menu.open) {
+                if (event.key === 'Escape' && menu.open && !event.defaultPrevented) {
                     menu.open = false;
                     menu.querySelector('summary').focus();
                 }

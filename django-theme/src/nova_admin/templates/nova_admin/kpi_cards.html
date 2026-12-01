@@ -6,8 +6,8 @@
   {% elif nova_kpis %}
     <dl>{% for card in nova_kpis %}<div>
       <dt>
-        {% if card.icon %}{% nova_icon card.icon size=20 %}{% endif %}
-        {% with href=card.url|nova_workspace_url %}{% if href %}<a href="{{ href|force_escape }}">{{ card.label|force_escape }}</a>{% else %}{{ card.label|force_escape }}{% endif %}{% endwith %}
+        {% with href=card.url|nova_workspace_url %}{% if href %}<a href="{{ href|force_escape }}">{{ card.label|force_escape }}</a>{% else %}<span>{{ card.label|force_escape }}</span>{% endif %}{% endwith %}
+        {% if card.icon %}<span class="nova-kpi-icon">{% nova_icon card.icon size=18 %}</span>{% endif %}
       </dt>
       <dd>{% if card.value != None %}{{ card.value|force_escape }}{% else %}{% translate 'No data' context 'Nova Admin' %}{% endif %}</dd>
     </div>{% endfor %}</dl>

@@ -12,7 +12,7 @@
 
 {% block nova_header_actions %}
   {% notification_link as inbox %}
-  {% if inbox %}<a class="nova-header-inbox" href="{{ inbox.url }}">通知中心{% if inbox.unread != None %}（{{ inbox.unread }} 未读）{% endif %}</a>{% endif %}
+  {% if inbox %}{% include "project_admin/header_inbox.html" %}{% endif %}
 {% endblock %}
 
 {% block userlinks %}

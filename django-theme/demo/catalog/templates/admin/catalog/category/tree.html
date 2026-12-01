@@ -8,26 +8,40 @@
   {% else %}
     <link rel="stylesheet" href="{% static 'catalog/category-tree.css' %}" {% project_nonce %}>
   {% endif %}
+  {% if tree_version %}<link rel="stylesheet" href="{% static 'catalog/category-tree-inline.css' %}?v=5" {% project_nonce %}>{% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {% if tree_version %}<script defer src="{% static 'catalog/category-tree-inline.js' %}?v=11" {% project_nonce %}></script>{% endif %}
 {% endblock %}
 
 {% block breadcrumbs %}
   <div class="breadcrumbs">
     <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
     &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
-    &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">分类列表</a>
     {% block tree_breadcrumb %}&rsaquo; {{ title }}{% endblock %}
   </div>
 {% endblock %}
 
+{% block object-tools %}
+  <ul class="object-tools">
+    <li><a href="{% url opts|admin_urlname:'changelist' %}?view=list">分类列表</a></li>
+    {% if can_add_category %}<li><a class="addlink" href="{% url opts|admin_urlname:'add' %}">新增分类</a></li>{% endif %}
+  </ul>
+{% endblock %}
+
 {% block content %}
-  <section class="category-tree-panel nova-tree-workspace" aria-label="分类结构">
+  <section class="category-tree-panel nova-tree-workspace" aria-label="分类结构"{% if tree_version %} data-tree-version="{{ tree_version }}"{% endif %}>
     <p class="category-tree-hint nova-tree-hint">点击有子分类的条目可展开或收起。</p>
+    {% if tree_version %}<p class="category-inline-feedback" role="status" data-tree-feedback></p>{% endif %}
     <ul class="category-tree nova-tree" aria-label="商品分类层级">
     {% for row in rows %}
       {% if row %}
-        <li class="category-tree-node nova-tree-node" id="category-{{ row.category.pk|stringformat:'d' }}">
+        <li class="category-tree-node nova-tree-node" id="category-{{ row.category.pk|stringformat:'d' }}"
+            {% if row.editable %}data-tree-update="{% url opts|admin_urlname:'tree_update' row.category.pk %}"{% endif %}{% if row.movable %} data-tree-sortable{% endif %}>
           {% if row.editable %}
-            <a class="category-tree-edit nova-tree-edit" href="{% url opts|admin_urlname:'tree_edit' row.category.pk %}" aria-label="调整「{{ row.category.name }}」的位置">调整位置</a>
+            <a class="category-tree-edit nova-tree-edit" href="{% url opts|admin_urlname:'change' row.category.pk %}" aria-label="编辑「{{ row.category.name }}」">编辑</a>
           {% endif %}
           {% if row.branch %}
             <details{% if row.root %} open{% endif %}>
@@ -40,5 +54,26 @@
       <li class="category-tree-empty nova-tree-empty">暂无可查看的分类。</li>
     {% endfor %}
     </ul>
+    {% if tree_version %}
+      <div class="category-move-notice" data-tree-notice hidden>
+        <div class="category-move-message" data-tree-message></div>
+        <button type="button" data-tree-undo>撤销</button>
+        <button type="button" data-tree-dismiss aria-label="关闭提示">×</button>
+      </div>
+      <template data-tree-row>
+        <div class="category-inline-row">
+          <button type="button" class="category-inline-grip" data-tree-grip title="拖动可排序或移入分类，上下方向键可调整同级顺序"></button>
+          <button type="button" class="category-inline-toggle" data-tree-toggle></button>
+          <span class="category-inline-dot" data-tree-dot aria-hidden="true"></span>
+          <button type="button" class="category-inline-name" data-tree-name></button>
+          <form class="category-inline-form" data-tree-editor method="post" hidden>
+            {% csrf_token %}
+            <input type="text" name="name" aria-label="分类名称" maxlength="80" required>
+            <button type="submit">保存</button>
+            <button type="button" data-tree-cancel>取消</button>
+          </form>
+        </div>
+      </template>
+    {% endif %}
   </section>
 {% endblock %}

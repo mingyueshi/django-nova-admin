@@ -1,5 +1,10 @@
 {% extends "admin/base_site.html" %}
-{% load admin_urls i18n l10n %}
+{% load admin_urls i18n l10n static project_admin %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'catalog/notifications.css' %}" {% project_nonce %}>
+{% endblock %}
 
 {% block breadcrumbs %}
   <div class="breadcrumbs">
@@ -10,35 +15,37 @@
 {% endblock %}
 
 {% block content %}
-  <section aria-label="我的通知">
-    <p role="status">未读通知 {{ notification_unread }} 条</p>
+  <section class="nova-inbox" aria-label="我的通知">
+    <p class="nova-inbox-count" role="status">未读通知 {{ notification_unread }} 条</p>
     {% if page.object_list %}
-      <ul>{% for notice in page %}
-        <li>
-          {% if notice.publication_id %}
-            <a href="{% url opts|admin_urlname:'change' notice.publication.product_id|admin_urlquote %}">{{ notice.publication.product.name }}</a>
-            上架审批{{ notice.publication.get_result_display }}
-          {% else %}
-            <a href="{% url opts|admin_urlname:'batch_task' notice.task_id %}">批量提交上架审批任务已完成</a>
-          {% endif %}
-          <time datetime="{{ notice.created_at|date:'c' }}">{{ notice.created_at|date:"Y-m-d H:i:s" }}</time>
-          {% if notice.read_at %}<span>已读</span>{% else %}
-            <span>未读</span>
+      <ul class="nova-inbox-list" role="list">{% for notice in page %}
+        <li class="nova-inbox-row{% if not notice.read_at %} nova-inbox-row--unread{% endif %}">
+          <div class="nova-inbox-message">
+            {% if notice.publication_id %}
+              <a class="nova-inbox-title" id="notice-{{ notice.pk|unlocalize }}" href="{% url opts|admin_urlname:'change' notice.publication.product_id|admin_urlquote %}">{{ notice.publication.product.name }}</a>
+              <p>上架审批{{ notice.publication.get_result_display }}</p>
+            {% else %}
+              <a class="nova-inbox-title" id="notice-{{ notice.pk|unlocalize }}" href="{% url opts|admin_urlname:'batch_task' notice.task_id %}">批量提交上架审批任务已完成</a>
+            {% endif %}
+          </div>
+          <time dir="ltr" datetime="{{ notice.created_at|date:'c' }}">{{ notice.created_at|date:"Y-m-d H:i:s" }}</time>
+          <span class="nova-inbox-status">{% if notice.read_at %}已读{% else %}未读{% endif %}</span>
+          {% if not notice.read_at %}
             <form method="post">{% csrf_token %}
-              <button type="submit" name="notification" value="{{ notice.pk|unlocalize }}">标记已读</button>
+              <button type="submit" name="notification" value="{{ notice.pk|unlocalize }}" aria-describedby="notice-{{ notice.pk|unlocalize }}">标记已读</button>
             </form>
           {% endif %}
         </li>
       {% endfor %}</ul>
       {% if page.has_other_pages %}
-        <nav aria-label="通知分页">
+        <nav class="nova-inbox-pagination" aria-label="通知分页">
           {% if page.has_previous %}<a href="?page={{ page.previous_page_number|unlocalize }}">上一页</a>{% endif %}
-          第 {{ page.number }} / {{ page.paginator.num_pages }} 页
+          <span>第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
           {% if page.has_next %}<a href="?page={{ page.next_page_number|unlocalize }}">下一页</a>{% endif %}
         </nav>
       {% endif %}
     {% else %}
-      <p>暂无可查看的通知。</p>
+      <p class="nova-inbox-empty">暂无可查看的通知。</p>
     {% endif %}
   </section>
 {% endblock %}

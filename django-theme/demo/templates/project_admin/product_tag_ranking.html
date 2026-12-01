@@ -1,6 +1,6 @@
 {% load i18n %}
-<section id="product-tag-ranking" aria-labelledby="product-tags-title" tabindex="-1">
-  <h2 id="product-tags-title">{% translate 'Product tag ranking' context 'Nova demo' %}</h2>
+<section id="product-tag-ranking" class="nova-chart-card product-analysis-panel" aria-labelledby="product-tags-title" tabindex="-1">
+  <header><h2 id="product-tags-title">{% translate 'Product tag ranking' context 'Nova demo' %}</h2></header>
   {% if tag_choices %}
     <details{% if filters.included_tags.mode or filters.excluded_tags.keys %} open{% endif %}>
       <summary>{% translate 'Combine tags' context 'Nova demo' %}</summary>
@@ -8,9 +8,13 @@
         {% for name, value in tag_form_query.items %}
           <input type="hidden" name="{{ name }}" value="{{ value }}">
         {% endfor %}
-        {% include "project_admin/product_tag_rule.html" with rule=filters.included_tags parameter="chart_tag" %}
-        {% include "project_admin/product_tag_rule.html" with rule=filters.excluded_tags parameter="chart_tag_exclude" %}
-        <button type="submit">{% translate 'Apply' context 'Nova Admin' %}</button>
+        <div class="product-analysis-tag-rule">
+          {% include "project_admin/product_tag_rule.html" with rule=filters.included_tags parameter="chart_tag" %}
+        </div>
+        <div class="product-analysis-tag-rule">
+          {% include "project_admin/product_tag_rule.html" with rule=filters.excluded_tags parameter="chart_tag_exclude" %}
+        </div>
+        <button class="button product-analysis-action" type="submit">{% translate 'Apply' context 'Nova Admin' %}</button>
       </form>
     </details>
   {% endif %}
@@ -27,6 +31,7 @@
     </p>
   {% endif %}
   {% if tag_rows %}
+    <div class="product-analysis-table product-ranking-table" tabindex="0">
     <table aria-labelledby="product-tags-title">
       <thead><tr><th scope="col">{% translate 'Tag' context 'Nova demo' %}</th><th scope="col">{% translate 'Visible products' context 'Nova demo' %}</th></tr></thead>
       <tbody>{% for row in tag_rows %}
@@ -38,6 +43,7 @@
         </tr>
       {% endfor %}</tbody>
     </table>
+    </div>
   {% else %}
     <p>{% translate 'No tags have matching products.' context 'Nova demo' %}</p>
   {% endif %}

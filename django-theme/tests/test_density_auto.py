@@ -212,7 +212,7 @@ class DensityAndPaletteContracts(SimpleTestCase):
 
     def test_density_variables_drive_native_table_form_and_action_rules(self):
         checks = (
-            ("body.nova-admin th, body.nova-admin td", "padding: var(--nova-cell-padding)"),
+            ("body.nova-admin :is(th, td):not(:where(.calendarbox *))", "padding: var(--nova-cell-padding)"),
             ("body.nova-admin #result_list thead th .text span", "padding: var(--nova-cell-padding)"),
             ("body.nova-admin .inline-group .tabular :is(th, td):not(.original)", "padding: var(--nova-cell-padding)"),
             ("body.nova-admin .inline-group .tabular tr.add-row td", "padding: var(--nova-section-padding)"),

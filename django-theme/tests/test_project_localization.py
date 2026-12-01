@@ -1,6 +1,7 @@
 """The demo's explicit project policy, separate from reusable Nova behavior."""
 import gettext as stdlib_gettext
 from hashlib import sha256
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -14,7 +15,7 @@ from django.contrib.admin.helpers import AdminReadonlyField
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.template import Context, Template, TemplateSyntaxError
-from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import gettext, override, pgettext
 
@@ -48,6 +49,20 @@ class ProjectCatalogTests(SimpleTestCase):
                 self.assertEqual(gettext("Add"), add)
                 self.assertEqual(pgettext("Nova Admin", "Site overview"), heading)
                 self.assertEqual(pgettext("Unrelated application", "Site overview"), "Site overview")
+
+    def test_admin_javascript_catalog_localizes_calendar_weekdays(self):
+        request = RequestFactory().get(reverse("admin:jsi18n"))
+        weekdays = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        with override("zh-hans"):
+            chinese = admin.site.i18n_javascript(request).content.decode()
+        with override("en"):
+            english = admin.site.i18n_javascript(request).content.decode()
+        for day, initial, translation in zip(weekdays, "MTWTFSS", "一二三四五六日"):
+            with self.subTest(day=day):
+                key = json.dumps(f"one letter {day}\x04{initial}")
+                entry = f"{key}: {json.dumps(translation)}"
+                self.assertIn(entry, chinese)
+                self.assertNotIn(entry, english)
 
     @override_settings(LOCALE_PATHS=())
     def test_removing_project_catalog_restores_upstream_chinese(self):

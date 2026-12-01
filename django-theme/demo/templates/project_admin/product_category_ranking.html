@@ -1,6 +1,6 @@
 {% load i18n %}
-<section id="product-category-ranking" aria-labelledby="product-categories-title" tabindex="-1">
-  <h2 id="product-categories-title">{% translate 'Product category ranking' context 'Nova demo' %}</h2>
+<section id="product-category-ranking" class="nova-chart-card product-analysis-panel" aria-labelledby="product-categories-title" tabindex="-1">
+  <header><h2 id="product-categories-title">{% translate 'Product category ranking' context 'Nova demo' %}</h2></header>
   {% if category_path %}
     <nav aria-label="{% translate 'Category path' context 'Nova demo' %}">
       <a href="{% querystring filters.query chart_category=None %}#product-category-ranking">{% translate 'Clear category filter' context 'Nova demo' %}</a>
@@ -16,6 +16,7 @@
     </nav>
   {% endif %}
   {% if category_rows %}
+    <div class="product-analysis-table product-ranking-table" tabindex="0">
     <table aria-labelledby="product-categories-title">
       <thead><tr><th scope="col">{% translate 'Category' context 'Nova demo' %}</th><th scope="col">{% translate 'Visible products' context 'Nova demo' %}</th></tr></thead>
       <tbody>{% for row in category_rows %}
@@ -25,6 +26,7 @@
         </tr>
       {% endfor %}</tbody>
     </table>
+    </div>
   {% else %}
     <p>{% translate 'No categories have matching products.' context 'Nova demo' %}</p>
   {% endif %}

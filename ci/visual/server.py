@@ -23,13 +23,24 @@ def main():
     from django.template import engines
     from django.test import override_settings
     from django.urls import path
+    from django.utils import timezone
     from django.utils.translation import override
     from django.views.decorators.clickjacking import xframe_options_sameorigin
     from django.views.static import serve
     from config.urls import urlpatterns
+    from catalog.models import Category, ProductNotification, ProductPublicationRequest
     from nova_admin.preferences import PALETTES
 
     user, product = create_synthetic_data()
+    profile_user = auth.get_user_model().objects.create_user(username="sample-profile", password="visual-fixture-only")
+    inbox_user = auth.get_user_model().objects.create_superuser(username="sample-inbox", password=None)
+    now = timezone.now()
+    for index in range(26):
+        result = ProductPublicationRequest.Result.REJECTED if index == 0 else ProductPublicationRequest.Result.APPROVED
+        review = ProductPublicationRequest.objects.create(
+            product=product, site="admin", submitted_by=inbox_user, result=result, reviewed_by=user, reviewed_at=now,
+        )
+        ProductNotification.objects.create(publication=review, read_at=now if index < 25 else None)
     profiles = {f"{palette}-{density}-{mode}": (palette, density, mode, "en", "standard")
                 for palette in PALETTES for density in ("standard", "compact") for mode in ("light", "dark")}
     for mode in ("light", "dark", "auto"):
@@ -42,13 +53,23 @@ def main():
 
     def start(request, profile, page):
         routes = {"login": "/admin/login/", "list": "/admin/catalog/product/",
-                  "form": f"/admin/catalog/product/{product.pk}/change/", "dashboard": "/admin/",
+                  "form": f"/admin/catalog/product/{product.pk}/change/",
+                  "user-form": f"/admin/auth/user/{profile_user.pk}/change/", "dashboard": "/admin/",
+                  "notifications": "/admin/catalog/product/notifications/",
+                  "category-tree": "/admin/catalog/category/tree/",
                   "messages": "/admin/catalog/product/", "delete": f"/admin/catalog/product/{product.pk}/delete/"}
         if profile not in profiles or page not in routes:
             raise Http404
         request.session.flush()
         if page != "login":
-            auth.login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            auth.login(request, inbox_user if page == "notifications" else user, backend="django.contrib.auth.backends.ModelBackend")
+        if page == "category-tree":
+            root, _ = Category.objects.get_or_create(pk=5001, defaults={"name": "排序演示", "slug": "sample-tree"})
+            first, _ = Category.objects.get_or_create(
+                pk=5002, defaults={"name": "分类甲", "slug": "sample-tree-first", "parent": root},
+            )
+            Category.objects.get_or_create(pk=5003, defaults={"name": "分类乙", "slug": "sample-tree-second", "parent": root})
+            Category.objects.get_or_create(pk=5004, defaults={"name": "子分类", "slug": "sample-tree-child", "parent": first})
         if page == "messages":
             messages.success(request, "تم الحفظ SKU-123")
         response = HttpResponseRedirect(routes[page])

@@ -129,7 +129,7 @@ class PaginationExampleTests(TestCase):
         def scope(query, url=None):
             response = self.client.get(url or self.url, query)
             self.assertEqual(response.status_code, 200)
-            script = BeautifulSoup(response.content, "html.parser").select_one('script[src$="/action-selection.js"]')
+            script = BeautifulSoup(response.content, "html.parser").select_one('script[data-scope][src*="/action-selection.js"]')
             self.assertRegex(script["data-scope"], r"^[0-9a-f]{64}$")
             return script["data-scope"]
 

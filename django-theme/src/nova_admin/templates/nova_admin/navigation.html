@@ -27,7 +27,7 @@
   {% for group in navigation.groups %}
     {% if group.label %}
       <details class="nova-nav-section"{% if group.key %} data-nova-nav-section="{{ group.key }}"{% endif %}{% if group|nova_navigation_group_current:request.path %} open{% endif %}>
-        <summary class="nova-nav-section-title"><span>{{ group.label }}</span></summary>
+        <summary class="nova-nav-section-title">{% nova_icon group.icon|default:"lucide:folder" size=16 %}<span class="nova-nav-label">{{ group.label }}</span></summary>
         <div class="nova-nav-section-apps">
     {% endif %}
     {% for app in group.apps %}{% include "nova_admin/navigation_app.html" %}{% endfor %}

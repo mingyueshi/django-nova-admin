@@ -9,6 +9,12 @@ from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase
 
 
+MAIN_FORM_FIELDSET = (
+    "body.nova-admin.change-form :is(#content-main > [id$='_form'] > div, .nova-form-tabpanel)"
+    " > fieldset.aligned"
+)
+
+
 class StaticLayoutContractTests(SimpleTestCase):
     @classmethod
     def setUpClass(cls):
@@ -32,7 +38,7 @@ class StaticLayoutContractTests(SimpleTestCase):
             self.assertIn(declaration, rule)
 
     def test_wide_text_fields_are_scoped_to_main_form_fieldsets(self):
-        rule = self.declarations("body.nova-admin.change-form #content-main > [id$='_form'] > div > fieldset.aligned .vTextField")
+        rule = self.declarations(MAIN_FORM_FIELDSET + " .vTextField")
         self.assertIn("width: min(100%, 36rem)", rule)
         self.assertIn("max-width: 100%", rule)
         self.assertNotRegex(self.css, r"\.inline-group[^{}]*\.vTextField\s*\{[^}]*36rem")
@@ -97,7 +103,7 @@ class StaticLayoutContractTests(SimpleTestCase):
         self.assertFalse(any(re.search(r"max-width:\s*\d+(?:px|rem)", rule) for rule in rules))
         self.assertIn("min-width: 0", self.declarations("body.nova-admin .main > .content"))
         # Reading-width limits belong to form fields, not the list/main canvas.
-        self.assertIn("width: min(100%, 36rem)", self.declarations("body.nova-admin.change-form #content-main > [id$='_form'] > div > fieldset.aligned .vTextField"))
+        self.assertIn("width: min(100%, 36rem)", self.declarations(MAIN_FORM_FIELDSET + " .vTextField"))
 
     def test_mobile_optional_navigation_is_visible_without_javascript(self):
         selector = "body.nova-admin .main > #nav-sidebar.nova-navigation"
@@ -180,18 +186,18 @@ class StaticLayoutContractTests(SimpleTestCase):
         self.assertIn("outline: 2px solid", self.declarations("body.nova-admin .nova-results-scrollbar:focus-visible"))
 
     def test_unenhanced_multiselect_has_reading_width_only_in_main_fieldsets(self):
-        selector = "body.nova-admin.change-form #content-main > [id$='_form'] > div > fieldset.aligned select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)"
+        selector = MAIN_FORM_FIELDSET + " select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)"
         rule = self.declarations(selector)
         for declaration in ("width: min(24rem, 100%)", "min-width: 0", "max-width: 100%", "box-sizing: border-box"):
             self.assertIn(declaration, rule)
         self.assertNotRegex(self.css, r"body\.nova-admin select\[multiple\]\s*\{[^}]*24rem")
         self.assertNotIn("height:", rule)
-        wrapper = "body.nova-admin.change-form #content-main > [id$='_form'] > div > fieldset.aligned .related-widget-wrapper:has(> select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select))"
+        wrapper = MAIN_FORM_FIELDSET + " .related-widget-wrapper:has(> select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select))"
         wrapper_rule = self.declarations(wrapper)
         for declaration in ("width: min(24rem, 100%)", "min-width: 0", "max-width: 100%", "flex: 0 1 auto", "flex-wrap: nowrap", "gap: 8px"):
             self.assertIn(declaration, wrapper_rule)
         self.assertNotIn("flex: 0 1 24rem", wrapper_rule)
-        child = "body.nova-admin.change-form #content-main > [id$='_form'] > div > fieldset.aligned .related-widget-wrapper > select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)"
+        child = MAIN_FORM_FIELDSET + " .related-widget-wrapper > select[multiple]:not(.select2-hidden-accessible):not(.filtered):not(.selector select)"
         for declaration in ("flex: 1 1 0", "width: 0", "min-width: 0"):
             self.assertIn(declaration, self.declarations(child))
         self.assertIn("flex: 0 0 34px", self.declarations(wrapper + " > .related-widget-wrapper-link"))

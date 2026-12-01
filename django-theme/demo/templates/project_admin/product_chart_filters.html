@@ -1,5 +1,5 @@
 {% load i18n l10n %}
-<form method="get" id="product-chart-filters" class="nova-chart-filters" aria-label="{% translate 'Product chart filters' context 'Nova demo' %}">
+<form method="get" id="product-chart-filters" class="nova-chart-filters{% if dashboard_filters %} nova-dashboard-filters{% endif %}" aria-label="{% translate 'Product chart filters' context 'Nova demo' %}">
   {% if filters.linked %}<input type="hidden" name="chart_window" value="{{ filters.window }}">{% endif %}
   {% if filters.category %}<input type="hidden" name="chart_category" value="{{ filters.category }}">{% endif %}
   {% for key in filters.included_tags.keys %}<input type="hidden" name="chart_tag" value="{{ key }}">{% endfor %}
@@ -14,7 +14,7 @@
   {% if filters.excluded_tags.minimum is not None %}<input type="hidden" name="chart_tag_exclude_min" value="{{ filters.excluded_tags.minimum|unlocalize }}">{% endif %}
   {% if filters.included_tags.maximum is not None %}<input type="hidden" name="chart_tag_max" value="{{ filters.included_tags.maximum|unlocalize }}">{% endif %}
   {% if filters.excluded_tags.maximum is not None %}<input type="hidden" name="chart_tag_exclude_max" value="{{ filters.excluded_tags.maximum|unlocalize }}">{% endif %}
-  <label>{% if workbench %}{% translate 'Default daily chart range' context 'Nova demo' %}{% else %}{% translate 'Date range' context 'Nova demo' %}{% endif %}
+  <label><span>{% if workbench %}{% translate 'Default daily chart range' context 'Nova demo' %}{% else %}{% translate 'Date range' context 'Nova demo' %}{% endif %}</span>
     <select id="product-activity-range" name="chart_days">
       <option value="7"{% if days == 7 %} selected{% endif %}>{% translate 'Last 7 days' context 'Nova demo' %}</option>
       <option value="30"{% if days == 30 %} selected{% endif %}>{% translate 'Last 30 days' context 'Nova demo' %}</option>
@@ -22,20 +22,23 @@
   </label>
   {% if filters.linked %}
     {% if workbench %}
-      <label>{% translate 'Start date' context 'Nova demo' %}
-        <input type="date" name="chart_start" value="{{ filters.start }}" max="{{ filters.period.last.isoformat }}"{% if filters.dates_error %} aria-invalid="true" aria-describedby="product-dates-error"{% endif %}>
-      </label>
-      <label>{% translate 'End date' context 'Nova demo' %}
-        <input type="date" name="chart_end" value="{{ filters.end }}" max="{{ filters.period.last.isoformat }}"{% if filters.dates_error %} aria-invalid="true" aria-describedby="product-dates-error"{% endif %}>
-      </label>
+      <div class="nova-chart-filter-field">
+        <label for="product-analysis-start">{% translate 'Start date' context 'Nova demo' %}</label>
+        <input type="date" id="product-analysis-start" name="chart_start" value="{{ filters.start }}" max="{{ filters.period.last.isoformat }}" data-nova-date-picker{% if filters.dates_error %} aria-invalid="true" aria-describedby="product-dates-error"{% endif %}>
+      </div>
+      <div class="nova-chart-filter-field">
+        <label for="product-analysis-end">{% translate 'End date' context 'Nova demo' %}</label>
+        <input type="date" id="product-analysis-end" name="chart_end" value="{{ filters.end }}" max="{{ filters.period.last.isoformat }}" data-nova-date-picker{% if filters.dates_error %} aria-invalid="true" aria-describedby="product-dates-error"{% endif %}>
+      </div>
+      {% if nova_admin_active %}{% include "nova_admin/datetime_picker.html" with picker_timezone=filters.period.zone.key %}{% endif %}
     {% endif %}
-    <label>{% if workbench %}{% translate 'Drilldown date' context 'Nova demo' %}{% else %}{% translate 'Last update date' context 'Nova demo' %}{% endif %}
+    <label><span>{% if workbench %}{% translate 'Drilldown date' context 'Nova demo' %}{% else %}{% translate 'Last update date' context 'Nova demo' %}{% endif %}</span>
       <select name="chart_day">
         <option value="">{% translate 'All dates' context 'Nova demo' %}</option>
         {% for day in filters.dates %}<option value="{{ day }}"{% if day == filters.day %} selected{% endif %}>{{ day }}</option>{% endfor %}
       </select>
     </label>
-    <label>{% translate 'Status' context 'Nova demo' %}
+    <label><span>{% translate 'Status' context 'Nova demo' %}</span>
       <select name="chart_status">
         <option value="">{% translate 'All statuses' context 'Nova demo' %}</option>
         {% for key, label in filters.statuses %}<option value="{{ key }}"{% if key == filters.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -49,7 +52,7 @@
     {% if not workbench %}
       {% if filters.result_url %}<a href="{{ filters.result_url }}">{% translate 'View matching products' context 'Nova demo' %}</a>{% endif %}
       {% url request.resolver_match.namespace|add:':catalog_product_analysis' as analysis_url %}
-      {% if analysis_url and filters.query %}<a href="{{ analysis_url }}{% querystring filters.query %}">{% translate 'Linked analysis workbench' context 'Nova demo' %}</a>{% endif %}
+      {% if analysis_url and filters.query %}<a class="nova-chart-analysis-link" href="{{ analysis_url }}{% querystring filters.query %}">{% translate 'Linked analysis workbench' context 'Nova demo' %}</a>{% endif %}
     {% endif %}
   {% endif %}
 </form>

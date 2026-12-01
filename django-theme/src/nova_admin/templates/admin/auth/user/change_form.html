@@ -1,0 +1,39 @@
+{% extends "admin/change_form.html" %}
+{% load i18n nova_tags %}
+
+{% block nova_form_sections_layout %}side-tabs{% endblock %}
+{% block nova_form_sections_unnamed %}{% translate "Account details" context "Nova Admin" %}{% endblock %}
+
+{% block form_top %}
+  {{ block.super }}
+  {% if nova_admin_active and has_permission and not is_popup %}
+    <template data-nova-form-tab-field="username">
+      {% nova_icon "lucide:key-round" %}
+      <span class="nova-form-tab-copy">
+        <span class="nova-form-tab-title"></span>
+        <span class="nova-form-tab-description">{% translate "Username and password" context "Nova Admin" %}</span>
+      </span>
+    </template>
+    <template data-nova-form-tab-field="first_name">
+      {% nova_icon "lucide:user" %}
+      <span class="nova-form-tab-copy">
+        <span class="nova-form-tab-title"></span>
+        <span class="nova-form-tab-description">{% translate "Name and email address" context "Nova Admin" %}</span>
+      </span>
+    </template>
+    <template data-nova-form-tab-field="is_active">
+      {% nova_icon "lucide:shield-check" %}
+      <span class="nova-form-tab-copy">
+        <span class="nova-form-tab-title"></span>
+        <span class="nova-form-tab-description">{% translate "Account status, groups and permissions" context "Nova Admin" %}</span>
+      </span>
+    </template>
+    <template data-nova-form-tab-field="date_joined">
+      {% nova_icon "lucide:calendar" %}
+      <span class="nova-form-tab-copy">
+        <span class="nova-form-tab-title"></span>
+        <span class="nova-form-tab-description">{% translate "Last login and date joined" context "Nova Admin" %}</span>
+      </span>
+    </template>
+  {% endif %}
+{% endblock %}

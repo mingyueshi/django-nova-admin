@@ -4,8 +4,9 @@
     const labels = document.currentScript.dataset;
     const key = 'nova.admin.action-selection.v1';
     const form = document.getElementById('changelist-form');
-    const toggle = form?.querySelector('#action-toggle');
-    const rows = Array.from(form?.querySelectorAll('#result_list input.action-select[name="_selected_action"]:enabled') || []);
+    const table = form?.querySelector('#result_list');
+    const toggle = table?.querySelector('#action-toggle');
+    const rows = Array.from(table?.querySelectorAll('input.action-select[name="_selected_action"]:enabled') || []);
     const bars = Array.from(form?.querySelectorAll('.actions') || []);
     const ids = new Set();
     let all = false;
@@ -37,14 +38,35 @@
     if (!toggle || !rows.length || !bars.length || !('FormDataEvent' in window) ||
         bars.some(bar => !bar.querySelector('.action-counter') || !bar.querySelector('input.select-across'))) return;
 
-    const clearButtons = bars.map(bar => {
+    const group = document.createElement('div');
+    group.className = 'nova-list-selection';
+    group.hidden = true;
+    function addSelectionButton(text) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'button';
-        button.textContent = labels.clear;
-        bar.append(button);
+        button.textContent = text;
+        group.append(button);
         return button;
-    });
+    }
+    const clearButton = addSelectionButton(labels.clear);
+    const count = document.createElement('span');
+    count.className = 'nova-list-selection-count';
+    count.setAttribute('role', 'status');
+    group.append(count);
+    // Django still needs its own counters in the action bars.
+    for (const bar of bars) bar.querySelector('.action-counter').hidden = true;
+    const question = form.querySelector('.actions .question a');
+    const allButton = question && addSelectionButton(question.textContent.trim());
+    if (allButton) {
+        allButton.className = 'nova-list-select-matches';
+        // Keep the original action in place so Django handles selecting the filtered queryset.
+        allButton.addEventListener('click', () => {
+            question.click();
+            if (all) clearButton.focus({preventScroll: true});
+        });
+        for (const bar of bars) bar.querySelector('.question')?.setAttribute('hidden', '');
+    }
+    (table.closest('.results') || table).before(group);
 
     function render() {
         let pageCount = 0;
@@ -57,14 +79,13 @@
         toggle.indeterminate = pageCount > 0 && !toggle.checked;
         for (const bar of bars) {
             bar.querySelector('input.select-across').value = all ? '1' : '0';
-            const counter = bar.querySelector('.action-counter');
-            counter.classList.remove('hidden');
-            counter.textContent = all ? labels.all : labels.manual.replace('{page}', pageCount).replace('{total}', ids.size);
-            bar.querySelector('.question')?.classList.toggle('hidden', all || !toggle.checked);
             bar.querySelector('.all')?.classList.add('hidden');
             bar.querySelector('.clear')?.classList.add('hidden');
         }
-        for (const button of clearButtons) button.hidden = !all && !ids.size;
+        group.hidden = !all && !ids.size;
+        count.textContent = group.hidden ? '' :
+            all ? labels.all : labels.manual.replace('{page}', pageCount).replace('{total}', ids.size);
+        if (allButton) allButton.hidden = all || !toggle.checked;
     }
 
     function persist() {
@@ -110,7 +131,7 @@
             ids.clear();
             feedback.textContent = '';
             persist();
-        } else if (clearButtons.includes(event.target) || event.target.closest('.actions .clear a')) {
+        } else if (event.target === clearButton || event.target.closest('.actions .clear a')) {
             ids.clear();
             all = false;
             feedback.textContent = '';

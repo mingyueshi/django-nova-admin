@@ -2,17 +2,18 @@ from functools import cached_property
 
 from django.apps import apps
 from django.contrib import admin
+from django.contrib.admin.views.main import ChangeList
 from django import forms
 from django.core.exceptions import PermissionDenied
 from django.db import router, transaction
 from django.db.models import F
-from django.http import Http404, HttpResponse
-from django.urls import path
+from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils import timezone
 from nova_admin.columns import ColumnPreferencesMixin
 from .models import Category, MemberProfile, NewsItem, Product, ProductPublicationRequest, ProductVariant, Tag
-from .category_tree import can_view_tree, category_tree, edit_category_tree
+from .category_tree import can_view_tree, category_tree, edit_category_tree, update_category_tree
 from .analysis import product_analysis
 from .batch_tasks import publication_task_action, product_batch_tasks
 from .charts import ProductActivityDayFilter, can_chart_status
@@ -31,12 +32,20 @@ from .form_studio import form_studio
 from .product_csv import CSV_ACTIONS, MAX_EXPORT_ROWS, can_export_products, export_products, product_csv_action
 
 
+class CategoryChangeList(ChangeList):
+    def get_filters_params(self, params=None):
+        filters = super().get_filters_params(params)
+        filters.pop("view", None)
+        return filters
+
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ["name", "slug"]
     search_fields = ["name", "slug"]
     prepopulated_fields = {"slug": ["name"]}
     change_list_template = "admin/catalog/category/change_list.html"
+    change_form_template = "admin/catalog/category/change_form.html"
     fields = ("name", "slug")
 
     def get_urls(self):
@@ -48,6 +57,7 @@ class CategoryAdmin(admin.ModelAdmin):
         return [
             path("tree/", wrap(self.tree_view), name="catalog_category_tree"),
             path("tree/<int:pk>/", wrap(self.edit_tree_view), name="catalog_category_tree_edit"),
+            path("tree/<int:pk>/update/", wrap(self.update_tree_view), name="catalog_category_tree_update"),
             *super().get_urls(),
         ]
 
@@ -57,8 +67,28 @@ class CategoryAdmin(admin.ModelAdmin):
     def edit_tree_view(self, request, pk):
         return edit_category_tree(request, self, pk)
 
+    def update_tree_view(self, request, pk):
+        return update_category_tree(request, self, pk)
+
+    def get_changelist(self, request, **kwargs):
+        return CategoryChangeList
+
     def changelist_view(self, request, extra_context=None):
-        return super().changelist_view(request, {**(extra_context or {}), "show_category_tree": can_view_tree(request, self)})
+        show_tree = can_view_tree(request, self)
+        if show_tree and request.method in ("GET", "HEAD") and not request.GET:
+            return HttpResponseRedirect(reverse("admin:catalog_category_tree", current_app=self.admin_site.name))
+        return super().changelist_view(request, {**(extra_context or {}), "show_category_tree": show_tree})
+
+    def render_change_form(self, request, context, add=False, change=False, form_url="", obj=None):
+        if change and not context.get("is_popup") and can_view_tree(request, self):
+            context["show_category_tree"] = True
+            if self.has_change_permission(request) and self.has_change_permission(request, obj):
+                parent = self.get_object(request, str(obj.parent_id)) if obj.parent_id is not None else None
+                context["can_adjust_category_position"] = obj.parent_id is None or (
+                    parent is not None and self.has_view_or_change_permission(request, parent)
+                    and self.has_change_permission(request, parent)
+                )
+        return super().render_change_form(request, context, add, change, form_url, obj)
 
     def save_model(self, request, obj, form, change):
         if change:

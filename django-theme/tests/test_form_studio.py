@@ -19,8 +19,9 @@ class FormStudioTests(TestCase):
                       "start": "2026-12-01", "end": "2026-12-03"}
 
     def test_links_permissions_and_methods(self):
-        for url in [reverse("admin:index"), reverse("admin:catalog_product_changelist")]:
-            self.assertContains(self.client.get(url), self.urls["draft"])
+        listing = reverse("admin:catalog_product_changelist")
+        self.assertNotContains(self.client.get(reverse("admin:index")), self.urls["draft"])
+        self.assertContains(self.client.get(listing), self.urls["draft"])
         self.assertEqual(self.client.post(self.urls["preview"]).status_code, 405)
         csrf_client = Client(enforce_csrf_checks=True)
         csrf_client.force_login(self.reader)
@@ -28,7 +29,7 @@ class FormStudioTests(TestCase):
         self.client.force_login(self.other)
         for url in self.urls.values():
             self.assertEqual(self.client.get(url).status_code, 403)
-        self.assertNotContains(self.client.get(reverse("admin:index")), self.urls["draft"])
+        self.assertEqual(self.client.get(listing).status_code, 403)
         self.client.logout()
         self.assertRedirects(self.client.get(self.urls["draft"]), reverse("admin:login") + "?next=" + self.urls["draft"])
 

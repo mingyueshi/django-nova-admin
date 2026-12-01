@@ -1,6 +1,7 @@
-{% load i18n %}
-<button type="button" class="nova-command-open" data-nova-command-open aria-haspopup="dialog" aria-controls="nova-command-palette" hidden>
-  {% translate 'Search navigation' context 'Nova Admin' %} <kbd aria-hidden="true" data-nova-command-shortcut>Ctrl+K</kbd>
+{% load i18n nova_tags %}
+<button type="button" class="nova-command-open nova-header-control" data-nova-command-open aria-haspopup="dialog" aria-controls="nova-command-palette" hidden>
+  {% nova_icon "lucide:search" size=16 %}<span class="nova-header-label">{% translate 'Search navigation' context 'Nova Admin' %}</span>
+  <kbd aria-hidden="true" data-nova-command-shortcut>Ctrl+K</kbd>
 </button>
 <dialog id="nova-command-palette" class="nova-command-palette" aria-labelledby="nova-command-title" hidden
         data-count-message="{% translate 'Results: {count}' context 'Nova Admin' %}">

@@ -75,7 +75,8 @@ class NavigationPersistenceMarkupTests(TestCase):
         elements = self.elements(self.client.get(reverse("admin:catalog_product_changelist")))
         scripts = [item["attrs"] for item in elements if item["tag"] == "script"]
         upstream = next(index for index, item in enumerate(scripts) if item.get("src", "").endswith("admin/js/nav_sidebar.js"))
-        nova = next(index for index, item in enumerate(scripts) if item.get("src", "").endswith("nova_admin/navigation.js"))
+        nova = next(index for index, item in enumerate(scripts)
+                    if item.get("src", "").split("?", 1)[0].endswith("nova_admin/navigation.js"))
         self.assertLess(upstream, nova)
         self.assertIn("defer", scripts[upstream])
         self.assertIn("defer", scripts[nova])

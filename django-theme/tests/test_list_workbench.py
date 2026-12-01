@@ -41,7 +41,7 @@ class ProductListWorkbenchTests(TestCase):
 
     def test_native_popup_and_other_models_keep_existing_layout(self):
         self.assertNotIn("nova-list-workbench", self.page({"_popup": "1"}).body["class"])
-        self.assertNotIn("nova-list-workbench", self.page(url=reverse("admin:catalog_category_changelist")).body["class"])
+        self.assertNotIn("nova-list-workbench", self.page({"view": "list"}, url=reverse("admin:catalog_category_changelist")).body["class"])
         session = self.client.session
         session[SESSION_KEY] = "native"
         session.save()
@@ -100,7 +100,7 @@ class ProductListWorkbenchTests(TestCase):
         with patch.object(model_admin, "search_fields", ()), patch.object(model_admin, "list_filter", ("name",)):
             soup = self.page({"name": "分类样例"}, url=url)
         self.assertIsNotNone(soup.select_one(".nova-list-heading"))
-        self.assertIsNotNone(soup.select_one('link[href$="nova_admin/list-workbench-frame.css"]'))
+        self.assertIsNotNone(soup.select_one('link[href*="nova_admin/list-workbench-frame.css"]'))
         self.assertIsNone(soup.select_one("#changelist-search"))
         self.assertIsNotNone(soup.select_one("#changelist-filter"))
         self.assertIsNotNone(soup.select_one("[data-nova-workbench-active]"))

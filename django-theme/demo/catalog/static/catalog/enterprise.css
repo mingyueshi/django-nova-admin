@@ -71,12 +71,6 @@ body.nova-admin.nova-mode-dark {
   }
 }
 
-.studio-dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; width: 100%; }
-.studio-dashboard-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-body.nova-admin .studio-dashboard-actions > .button {
-  display: inline-flex; align-items: center; min-block-size: 36px; padding: .4rem .85rem; box-sizing: border-box;
-  color: var(--link-fg); background: var(--nova-panel); border: 1px solid var(--border-color); border-radius: var(--nova-control-radius, 8px);
-}
 /* Keep mixed-script product identifiers readable within a bidirectional row. */
 body.nova-admin :is(.field-sku, #id_sku) { unicode-bidi: plaintext; }
 

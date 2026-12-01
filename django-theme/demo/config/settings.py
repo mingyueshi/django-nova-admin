@@ -73,8 +73,8 @@ NOVA_ADMIN_NAV_ICONS = {
     "auth.user": "lucide:user",
 }
 NOVA_ADMIN_NAV_GROUPS = [
-    {"key": "business", "label": "业务管理", "apps": ["catalog"]},
-    {"key": "system", "label": "系统管理", "apps": ["auth"]},
+    {"key": "business", "label": "业务管理", "apps": ["catalog"], "icon": "lucide:package"},
+    {"key": "system", "label": "系统管理", "apps": ["auth"], "icon": "lucide:shield-check"},
 ]
 
 # Print current page stays hidden unless the host opts in.

@@ -3,6 +3,7 @@
     const card = document.currentScript.closest('.nova-category-chart');
     const plot = card.querySelector('.nova-chart-plot');
     const canvas = plot.querySelector('canvas');
+    const details = card.querySelector(':scope > details');
     let chart;
     try {
         const snapshot = JSON.parse(card.querySelector('script[type="application/json"]').textContent);
@@ -41,9 +42,11 @@
         window.addEventListener('pagehide', event => {
             if (!event.persisted) chart.destroy();
         });
+        if (details) details.open = false;
     } catch {
         chart?.destroy();
         plot.hidden = true;
+        if (details) details.open = true;
         card.querySelector('.nova-chart-load-error').hidden = false;
     }
 })();

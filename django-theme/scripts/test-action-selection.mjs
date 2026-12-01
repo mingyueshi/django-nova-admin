@@ -41,18 +41,38 @@ function list(values, {stored, scope = 'same-filter', limit = '1000', blocked = 
         w.dispatchEvent(new w.Event('pagehide'));
         return data;
     }
-    return {w, d, check, submit, count: () => d.querySelector('.action-counter').textContent,
+    return {w, d, check, submit, count: () => d.querySelector('.nova-list-selection-count').textContent,
         state: () => w.sessionStorage.getItem(key), close: () => w.close()};
 }
 
 const first = list(['uuid-A', 'uuid-B']);
+const group = first.d.querySelector('.nova-list-selection');
+const clear = group.querySelector('button');
+assert.equal(group.nextElementSibling, first.d.querySelector('#result_list'));
+assert.equal(clear.type, 'button');
+assert.equal(group.hidden, true);
+assert.equal(first.count(), '');
+assert.equal(first.d.querySelector('.actions .action-counter').hidden, true);
 first.check(0);
+assert.equal(group.hidden, false);
+assert.equal(clear.nextElementSibling, group.querySelector('.nova-list-selection-count'));
+assert.equal(first.count(), '1/1');
+assert.equal(group.querySelector('.nova-list-select-matches').hidden, true);
 const second = list(['uuid-C', 'uuid-D'], {stored: first.state()});
 second.check(1);
 assert.equal(second.count(), '1/2');
 const selected = second.state();
 const third = list(['uuid-E'], {stored: selected});
 assert.equal(third.count(), '0/2');
+const cleared = list(['uuid-E'], {stored: selected});
+const clearedGroup = cleared.d.querySelector('.nova-list-selection');
+assert.equal(clearedGroup.hidden, false);
+clearedGroup.querySelector('button').click();
+assert.equal(cleared.count(), '');
+assert.equal(cleared.state(), null);
+assert.equal(clearedGroup.hidden, true);
+assert.equal(cleared.d.activeElement, cleared.d.querySelector('#action-toggle'));
+cleared.close();
 const save = third.submit('_save');
 assert.deepEqual(save.getAll('_selected_action'), []);
 assert.deepEqual(save.getAll('form-0-id'), ['uuid-E']);
@@ -72,7 +92,7 @@ assert.equal(limited.d.querySelector('[role=status]').textContent, 'Reduce selec
 limited.close();
 
 const other = list(['uuid-A'], {scope: 'another-filter', stored: selected});
-assert.equal(other.count(), '0/0');
+assert.equal(other.count(), '');
 assert.equal(other.state(), null);
 other.check(0);
 assert.equal(other.d.querySelector('.select-across').value, '0');
@@ -82,8 +102,18 @@ other.d.querySelector('.question a').addEventListener('click', event => {
     event.preventDefault();
     other.d.querySelector('.select-across').value = '1';
 });
-other.d.querySelector('.question a').click();
+const selectMatches = other.d.querySelector('.nova-list-select-matches');
+assert.equal(selectMatches.hidden, false);
+selectMatches.click();
 assert.equal(other.count(), 'All matches');
+assert.equal(selectMatches.hidden, true);
+assert.equal(other.d.activeElement, other.d.querySelector('.nova-list-selection button'));
+const across = list(['uuid-E', 'uuid-F'], {scope: 'another-filter', stored: other.state()});
+across.d.querySelector('.nova-list-selection button').click();
+assert.equal(across.d.querySelector('.select-across').value, '0');
+assert.equal(across.d.querySelectorAll('.action-select:checked').length, 0);
+assert.equal(across.state(), null);
+across.close();
 const all = list(['uuid-E', 'uuid-F'], {scope: 'another-filter', stored: other.state()});
 assert.equal(all.d.querySelectorAll('.action-select:checked').length, 2);
 all.check(0, false);
@@ -95,5 +125,6 @@ all.close();
 const unavailable = list(['uuid-A'], {blocked: true});
 assert.equal(unavailable.d.querySelector('[role=status]').textContent, 'This page only');
 assert.equal(unavailable.d.querySelectorAll('.actions button').length, 1);
+assert.equal(unavailable.d.querySelector('.actions .action-counter').hidden, false);
 unavailable.close();
 console.log('PASS Cross-page manual IDs, native all matches, page-local saves, scope changes, cancellation and field limits');

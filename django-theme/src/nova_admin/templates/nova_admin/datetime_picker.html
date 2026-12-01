@@ -1,0 +1,32 @@
+{% load i18n nova_tags tz %}
+{% get_current_timezone as zone %}
+<template id="nova-datetime-picker" data-invalid-date="{% translate 'Enter a valid date.' %}">
+  <button class="nova-datetime-trigger" type="button" aria-haspopup="dialog">
+    <span>{% translate "Select date and time" context "Nova Admin" %}</span>
+    {% nova_icon "lucide:calendar" size=16 %}
+  </button>
+  <dialog class="nova-datetime-dialog" aria-label="{% translate 'Select date and time' context 'Nova Admin' %}">
+    <h2 tabindex="-1" autofocus>{% translate "Select date and time" context "Nova Admin" %}</h2>
+    <div class="nova-datetime-calendar">
+      <button class="nova-datetime-month" type="button" data-month="-1" aria-label="{% translate 'Previous month' context 'Nova Admin' %}">{% nova_icon "lucide:chevron-down" size=16 %}</button>
+      <button class="nova-datetime-month" type="button" data-month="1" aria-label="{% translate 'Next month' context 'Nova Admin' %}">{% nova_icon "lucide:chevron-down" size=16 %}</button>
+      <div class="calendar"></div>
+    </div>
+    <div class="nova-datetime-parts">
+      <label><span>{% translate "Date:" %}</span><input type="text" autocomplete="off"></label>
+      <label><span>{% translate "Time:" %}</span><input type="text" autocomplete="off"></label>
+    </div>
+    <p class="help">{% blocktranslate with zone=picker_timezone|default:zone context "Nova Admin" %}Time zone: {{ zone }}{% endblocktranslate %}</p>
+    <div class="nova-datetime-actions nova-date-presets">
+      <button type="button" data-day="-1"></button>
+      <button type="button" data-day="0"></button>
+      <button type="button" data-day="1"></button>
+    </div>
+    <div class="nova-datetime-actions">
+      <button type="button" data-now>{% translate "Set to now" context "Nova Admin" %}</button>
+      <button type="button" data-clear>{% translate "Clear" context "Nova Admin" %}</button>
+      <button type="button" data-cancel>{% translate "Cancel" context "Nova Admin" %}</button>
+      <button type="button" data-apply>{% translate "Apply" context "Nova Admin" %}</button>
+    </div>
+  </dialog>
+</template>

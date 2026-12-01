@@ -244,6 +244,18 @@ class NativeMediaWorkflowTests(TestCase):
             self.assertFalse(form.is_valid())
             self.assertIn(field, form.errors)
 
+    def test_news_choices_use_shared_assets_only_in_nova(self):
+        for mode in ("light", "dark", "native"):
+            with self.subTest(mode=mode):
+                self.set_mode(mode)
+                response = self.client.get(self.change_url(self.news))
+                self.assertContains(response, 'name="cover_key"')
+                self.assertNotContains(response, "data-ajax--url")
+                if mode == "native":
+                    self.assertNotContains(response, "nova_admin/choice-select.js")
+                else:
+                    self.assertContains(response, "nova_admin/choice-select.js", count=1)
+
     def test_new_models_use_native_add_and_change_forms(self):
         member = self.client.post(reverse("admin:catalog_memberprofile_add"), {"name": "New fictional adult", "member_code": "ADULT-NEW", "avatar_key": "5", "tier": "standard", "active": "on", "joined_at": "2026-10-01", "_save": "Save"})
         self.assertEqual(member.status_code, 302)

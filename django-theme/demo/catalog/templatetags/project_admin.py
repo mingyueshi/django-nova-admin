@@ -23,16 +23,6 @@ register.filter("project_label", chinese_label)
 
 
 @register.simple_tag
-def product_studio_url(request, app_list):
-    from catalog.navigation import visible_product_admin
-
-    owner = visible_product_admin(request, app_list)
-    if hasattr(owner, "form_studio_view"):
-        return reverse(f"{owner.admin_site.name}:catalog_product_studio_draft")
-    return ""
-
-
-@register.simple_tag
 def product_kpis(request, app_list):
     from catalog.charts import can_chart_status
     from catalog.navigation import visible_product_admin, visible_products

@@ -1,0 +1,37 @@
+# Weekday initials used by Django admin's date picker.
+msgid ""
+msgstr ""
+"Project-Id-Version: nova-enterprise-demo\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "one letter Monday"
+msgid "M"
+msgstr "一"
+
+msgctxt "one letter Tuesday"
+msgid "T"
+msgstr "二"
+
+msgctxt "one letter Wednesday"
+msgid "W"
+msgstr "三"
+
+msgctxt "one letter Thursday"
+msgid "T"
+msgstr "四"
+
+msgctxt "one letter Friday"
+msgid "F"
+msgstr "五"
+
+msgctxt "one letter Saturday"
+msgid "S"
+msgstr "六"
+
+msgctxt "one letter Sunday"
+msgid "S"
+msgstr "日"

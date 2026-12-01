@@ -36,15 +36,18 @@ changes:
 
 ```python
 NOVA_ADMIN_NAV_GROUPS = [
-    {"key": "business", "label": "业务管理", "apps": ["catalog"]},
-    {"key": "system", "label": "系统管理", "apps": ["auth"]},
+    {"key": "business", "label": "业务管理", "apps": ["catalog"], "icon": "lucide:package"},
+    {"key": "system", "label": "系统管理", "apps": ["auth"], "icon": "lucide:shield-check"},
 ]
 ```
 
 Keys contain 1–100 ASCII letters, digits, `_`, `.`, `:`, or `-`, beginning with a
 letter or digit. Duplicate keys are rejected before permission filtering; invalid
 or duplicate keys fall back to the visible application membership fingerprint.
-Only permission-filtered server links are rendered.
+Only permission-filtered server links are rendered. Groups accept an optional
+bundled icon name and default to a folder. Collapsing the desktop sidebar
+shows top-level icons. Hover or activate an icon to see its links, and press
+Escape to close the panel.
 
 Manual disclosure uses `nova.admin.navigation.v2.<opaque-scope>`; v1 mixed manual
 and automatic expansion, so it is preserved but not migrated. The tab-local

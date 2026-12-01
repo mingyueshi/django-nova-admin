@@ -1,5 +1,6 @@
 {% extends "admin/change_form.html" %}
 {% load admin_urls project_admin %}
+{% block nova_form_sections_layout %}{% if original %}tabs{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block bodyclass %}{{ block.super }}{% if not has_change_permission %} nova-product-readonly{% endif %}{% endblock %}
 {% block content_title %}{% if nova_admin_active and original and not is_popup and not has_change_permission %}<h1>商品详情</h1>{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block content_subtitle %}{% if not nova_admin_active or not original or is_popup %}{{ block.super }}{% endif %}{% endblock %}

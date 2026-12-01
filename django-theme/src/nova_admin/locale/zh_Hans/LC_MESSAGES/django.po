@@ -570,6 +570,14 @@ msgid "Category"
 msgstr "分类"
 
 msgctxt "Nova Admin"
+msgid "Chart data"
+msgstr "图表数据"
+
+msgctxt "Nova Admin"
+msgid "Open application"
+msgstr "查看应用"
+
+msgctxt "Nova Admin"
 msgid "The chart could not be drawn. Use the table below."
 msgstr "图表暂时无法绘制，请查看下表。"
 
@@ -584,6 +592,60 @@ msgstr "拖拽或按左右方向键调整列宽。双击或按 Home 恢复自动
 msgctxt "Nova Admin"
 msgid "Form sections"
 msgstr "表单导航"
+
+#: templates/admin/auth/user/change_form.html
+msgctxt "Nova Admin"
+msgid "Account details"
+msgstr "账户信息"
+
+#: templates/admin/auth/user/change_form.html
+msgctxt "Nova Admin"
+msgid "Username and password"
+msgstr "用户名与密码"
+
+#: templates/admin/auth/user/change_form.html
+msgctxt "Nova Admin"
+msgid "Name and email address"
+msgstr "姓名与电子邮件"
+
+#: templates/admin/auth/user/change_form.html
+msgctxt "Nova Admin"
+msgid "Account status, groups and permissions"
+msgstr "状态、用户组与权限"
+
+#: templates/admin/auth/user/change_form.html
+msgctxt "Nova Admin"
+msgid "Last login and date joined"
+msgstr "上次登录与加入日期"
+
+#: templates/nova_admin/datetime_picker.html
+msgctxt "Nova Admin"
+msgid "Select date and time"
+msgstr "选择日期和时间"
+
+msgctxt "Nova Admin"
+msgid "Previous month"
+msgstr "上个月"
+
+msgctxt "Nova Admin"
+msgid "Next month"
+msgstr "下个月"
+
+msgctxt "Nova Admin"
+msgid "Time zone: %(zone)s"
+msgstr "时区：%(zone)s"
+
+msgctxt "Nova Admin"
+msgid "Set to now"
+msgstr "设为当前时间"
+
+msgctxt "Nova Admin"
+msgid "Clear"
+msgstr "清空"
+
+msgctxt "Nova Admin"
+msgid "Cancel"
+msgstr "取消"
 
 msgctxt "Nova Admin"
 msgid "Selected on this page: {page}. Manually selected across pages: {total}."

@@ -1,8 +1,10 @@
 /* Optional navigation only. Hidden entry/dialog stay inert without JavaScript. */
 body.nova-admin .nova-command-open[hidden], body.nova-admin .nova-command-palette[hidden],
 body.nova-admin .nova-command-empty[hidden] { display:none; }
-body.nova-admin .nova-command-open { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:6px 10px; border:1px solid var(--border-color); border-radius:var(--nova-control-radius,7px); color:var(--body-fg); background:var(--nova-panel,var(--body-bg)); font:inherit; font-size:12px; cursor:pointer; text-transform:none; }
-.nova-command-open kbd { font:inherit; font-size:11px; color:var(--body-quiet-color); }
+.nova-command-open kbd {
+  flex: none; padding: 1px 4px; border: 1px solid var(--hairline-color); border-radius: 4px;
+  background: var(--darkened-bg); color: var(--body-quiet-color); font: 500 11px/1.25 var(--nova-font);
+}
 body.nova-admin .nova-command-palette { box-sizing:border-box; width:min(580px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 32px); padding:20px; border:1px solid var(--border-color); border-radius:var(--nova-radius,12px); background:var(--nova-panel,var(--body-bg)); color:var(--body-fg); box-shadow:0 20px 70px #0005; overflow:auto; text-align:start; }
 .nova-command-palette::backdrop { background:#0b102080; }
 .nova-command-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
@@ -16,6 +18,6 @@ body.nova-admin .nova-command-results { list-style:none; padding:0; margin:0; ma
 .nova-command-results a { display:flex; flex-direction:column; gap:3px; min-height:44px; box-sizing:border-box; padding:10px 12px; border:1px solid transparent; border-radius:7px; overflow-wrap:anywhere; color:var(--link-fg); text-decoration:none; }
 .nova-command-results a[data-active] { background:var(--darkened-bg); border-color:var(--border-color); }
 .nova-command-results small { color:var(--body-quiet-color); font-size:12px; }
-.nova-command-palette :is(a,button,input):focus-visible, .nova-command-open:focus-visible { outline:2px solid var(--link-fg); outline-offset:2px; }
+.nova-command-palette :is(a,button,input):focus-visible { outline:2px solid var(--link-fg); outline-offset:2px; }
 @media(max-width:600px) { body.nova-admin .nova-command-palette { padding:14px; } .nova-command-open kbd { display:none; } }
 @media(forced-colors:active) { .nova-command-palette::backdrop { background:Canvas; opacity:.7; } .nova-command-results a[data-active] { outline:1px solid Highlight; } }

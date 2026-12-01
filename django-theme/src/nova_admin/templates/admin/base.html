@@ -4,23 +4,27 @@
 {% block extrastyle %}
   {{ block.super }}
   {% if nova_admin_active %}
+    {% if has_permission %}
+      <link rel="stylesheet" href="{% static 'admin/css/vendor/select2/select2.min.css' %}" {% nova_nonce %}>
+      <link rel="stylesheet" href="{% static 'admin/css/autocomplete.css' %}" {% nova_nonce %}>
+    {% endif %}
     {% block nova_styles %}
-    <link rel="stylesheet" href="{% static 'nova_admin/theme.css' %}" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/theme.css' %}?v=20" {% nova_nonce %}>
     <link rel="stylesheet" href="{% static 'nova_admin/tokens.css' %}" {% nova_nonce %}>
     <link rel="stylesheet" href="{% static 'nova_admin/presets.css' %}" {% nova_nonce %}>
     {% if nova_admin_contrast == "high" %}<link rel="stylesheet" href="{% static 'nova_admin/contrast.css' %}" {% nova_nonce %}>{% endif %}
     {% endblock %}
     {% if has_permission and not is_popup and request.resolver_match.url_name != 'login' %}
-      <link rel="stylesheet" href="{% static 'nova_admin/desktop.css' %}" {% nova_nonce %}>
+      <link rel="stylesheet" href="{% static 'nova_admin/desktop.css' %}?v=4" {% nova_nonce %}>
     {% endif %}
     {% if nova_admin_preference_url and has_permission and not is_popup %}
-      <link rel="stylesheet" href="{% static 'nova_admin/appearance.css' %}" {% nova_nonce %}>
+      <link rel="stylesheet" href="{% static 'nova_admin/appearance.css' %}?v=2" {% nova_nonce %}>
     {% endif %}
     {% if has_permission and not is_popup %}
       <link rel="stylesheet" href="{% static 'nova_admin/messages.css' %}" {% nova_nonce %}>
     {% endif %}
     {% if nova_admin_navigation and has_permission and not is_popup %}
-      <link rel="stylesheet" href="{% static 'nova_admin/command-palette.css' %}" {% nova_nonce %}>
+      <link rel="stylesheet" href="{% static 'nova_admin/command-palette.css' %}?v=2" {% nova_nonce %}>
     {% endif %}
   {% endif %}
 {% endblock %}
@@ -35,7 +39,7 @@
     <script src="{% static 'nova_admin/enhancements.js' %}" defer {% nova_nonce %} data-nova-sort-ascending="{% translate 'Sort ascending' context 'Nova Admin' %}" data-nova-sort-descending="{% translate 'Sort descending' context 'Nova Admin' %}" data-nova-ascending="{% translate 'Ascending' context 'Nova Admin' %}" data-nova-descending="{% translate 'Descending' context 'Nova Admin' %}" data-nova-sort-primary="{% translate 'Make primary sort' context 'Nova Admin' %}" data-nova-sort-remove="{% translate 'Remove from sorting' context 'Nova Admin' %}" data-nova-search-placeholder="{% translate 'Search records…' context 'Nova Admin' %}" data-nova-show-filters="{% translate 'Show filters' context 'Nova Admin' %}" data-nova-hide-filters="{% translate 'Hide filters' context 'Nova Admin' %}" data-nova-scroll-table="{% translate 'Scroll table horizontally' context 'Nova Admin' %}" data-nova-scroll-left="{% translate 'Scroll table left' context 'Nova Admin' %}" data-nova-scroll-right="{% translate 'Scroll table right' context 'Nova Admin' %}"></script>
   {% endif %}
   {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}
-    <script src="{% static 'nova_admin/navigation.js' %}" defer {% nova_nonce %}></script>
+    <script src="{% static 'nova_admin/navigation.js' %}?v=3" defer {% nova_nonce %}></script>
   {% endif %}
   {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}
     <script src="{% static 'nova_admin/command-palette.js' %}" defer {% nova_nonce %}></script>
@@ -45,6 +49,11 @@
   {% endif %}
   {% if nova_admin_active and nova_admin_preference_url and has_permission and not is_popup %}
     <script src="{% static 'nova_admin/appearance.js' %}" defer {% nova_nonce %}></script>
+  {% endif %}
+  {% if nova_admin_active and has_permission %}
+    <script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}" defer {% nova_nonce %}></script>
+    <script src="{% static 'admin/js/vendor/select2/select2.full.min.js' %}" defer {% nova_nonce %}></script>
+    <script src="{% static 'nova_admin/choice-select.js' %}?v=3" defer {% nova_nonce %}></script>
   {% endif %}
 {% endblock %}
 
@@ -66,7 +75,7 @@
       {% block nova_header_actions %}{% endblock %}
       {% if nova_admin_preference_url %}{% include "nova_admin/theme_switcher.html" %}{% endif %}
       <details class="nova-menu nova-account">
-        <summary>{% nova_icon "lucide:user" size=16 %}{% firstof user.get_short_name user.get_username %}</summary>
+        <summary class="nova-header-control">{% nova_icon "lucide:user" size=16 %}<span class="nova-header-label">{% firstof user.get_short_name user.get_username %}</span></summary>
         <div class="nova-menu__panel">{{ block.super }}</div>
       </details>
     </div>

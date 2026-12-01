@@ -88,7 +88,7 @@ class AppearanceDisclosureTests(TestCase):
         self.assertIsNotNone(form)
         self.assertEqual(form.select_one('#nova-admin-mode [selected]')['value'],'native')
         self.assertEqual(len(form.select('#nova-admin-palette option')),len(PALETTES))
-        self.assertIsNone(soup.select_one('link[href$="nova_admin/appearance.css"]'))
+        self.assertIsNone(soup.select_one('link[href*="nova_admin/appearance.css"]'))
 
     def test_disabled_missing_route_and_anonymous_have_no_dead_entry(self):
         for config in ({'NOVA_ADMIN_ENABLED':False},{'NOVA_ADMIN_URL_NAMESPACES':{'admin':'unmounted'}}):
@@ -102,7 +102,7 @@ class AppearanceDisclosureTests(TestCase):
     def test_popup_has_no_disclosure_or_appearance_resource(self):
         _,soup=self.page(query={'_popup':'1'})
         self.assertIsNone(soup.select_one('.nova-appearance,.nova-theme-switcher'))
-        self.assertIsNone(soup.select_one('link[href$="nova_admin/appearance.css"]'))
+        self.assertIsNone(soup.select_one('link[href*="nova_admin/appearance.css"]'))
 
     @override_settings(ROOT_URLCONF='tests.multisite_urls',NOVA_ADMIN_URL_NAMESPACES={'warehouse':'warehouse_theme','review':'review_theme'})
     def test_both_adminsites_keep_their_own_form_action_and_next(self):
@@ -136,7 +136,7 @@ class AppearanceDisclosureTests(TestCase):
         templates=deepcopy(settings.TEMPLATES);templates[0]['OPTIONS']['context_processors'].append('tests.test_appearance.nonce_context')
         with override_settings(TEMPLATES=templates):
             _,soup=self.page()
-        style=soup.select_one('link[href$="nova_admin/appearance.css"]')
+        style=soup.select_one('link[href*="nova_admin/appearance.css"]')
         self.assertEqual(style['nonce'],'appearance-test-nonce')
         script=soup.select_one('script[src$="nova_admin/appearance.js"]')
         self.assertEqual(script['nonce'],'appearance-test-nonce')

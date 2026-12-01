@@ -1,8 +1,8 @@
-{% load i18n %}
+{% load i18n nova_tags %}
 {% if nova_admin_active %}
 <details class="nova-appearance">
-  <summary>{% translate 'Appearance settings' context 'Nova Admin' %}<span class="nova-appearance-chevron" aria-hidden="true">⌄</span></summary>
-  <div class="nova-appearance-panel">
+  <summary class="nova-header-control">{% nova_icon "lucide:settings" size=16 %}<span class="nova-header-label">{% translate 'Appearance settings' context 'Nova Admin' %}</span></summary>
+  <div class="nova-menu__panel nova-appearance-panel">
     <p id="nova-appearance-help">{% translate 'Changes take effect only after Apply.' context 'Nova Admin' %}</p>
 {% endif %}
 <form class="nova-theme-switcher" method="post" action="{{ nova_admin_preference_url }}" aria-label="{% translate 'Admin appearance' context 'Nova Admin' %}"{% if nova_admin_active %} aria-describedby="nova-appearance-help"{% endif %}>

@@ -3,10 +3,20 @@
 
 {% block extrastyle %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'catalog/product-analysis.css' %}" {% project_nonce %}>
+  {% if nova_admin_active and filters.window %}
+    <link rel="stylesheet" href="{% static 'admin/css/widgets.css' %}" {% project_nonce %}>
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'catalog/product-analysis.css' %}?v=2" {% project_nonce %}>
 {% endblock %}
 {% block extrahead %}
   {{ block.super }}
+  {% if nova_admin_active and filters.window %}
+    <script src="{% url 'admin:jsi18n' %}" defer {% project_nonce %}></script>
+    <script src="{% static 'admin/js/core.js' %}" defer {% project_nonce %}></script>
+    <script src="{% static 'admin/js/calendar.js' %}" defer {% project_nonce %}></script>
+    <script src="{% static 'admin/js/admin/DateTimeShortcuts.js' %}" defer {% project_nonce %}></script>
+    <script src="{% static 'nova_admin/datetime-picker.js' %}?v=4" defer {% project_nonce %}></script>
+  {% endif %}
   {% if tag_choices %}<script src="{% static 'catalog/product-tag-rules.js' %}" defer {% project_nonce %}></script>{% endif %}
 {% endblock %}
 {% block breadcrumbs %}
@@ -18,25 +28,30 @@
 {% endblock %}
 
 {% block content %}
-  {% if filters.window %}{% include "project_admin/product_chart_filters.html" with days=filters.days %}{% endif %}
+<div class="product-analysis">
+  {% if filters.window %}{% include "project_admin/product_chart_filters.html" with days=filters.days dashboard_filters=True %}{% endif %}
   {% if filters.dates_error %}
-    <p id="product-dates-error" role="alert">{{ filters.dates_error }}</p>
+    <p class="errornote" id="product-dates-error" role="alert">{{ filters.dates_error }}</p>
   {% elif filters.invalid_range %}
-    <p>{% translate 'Choose a range of 7 or 30 days.' context 'Nova demo' %}</p>
+    <p class="errornote" role="alert">{% translate 'Choose a range of 7 or 30 days.' context 'Nova demo' %}</p>
   {% elif filters.invalid_day %}
-    <p>{% translate 'Choose a date in the selected range.' context 'Nova demo' %}</p>
+    <p class="errornote" role="alert">{% translate 'Choose a date in the selected range.' context 'Nova demo' %}</p>
   {% else %}
-  {% if category_rows != None and not detail_error %}{% include "project_admin/product_category_ranking.html" %}{% endif %}
-  {% if tag_rows != None and not detail_error %}{% include "project_admin/product_tag_ranking.html" %}{% endif %}
-  <div class="product-analysis-charts">
-    {% include "project_admin/product_charts.html" with app_list=available_apps %}
+  <div class="product-analysis-charts nova-dashboard-charts">
+    {% include "project_admin/product_charts.html" with app_list=available_apps collapse_category_data=True %}
   </div>
-  <section id="product-details" aria-labelledby="product-details-title" tabindex="-1">
-    <h2 id="product-details-title">{% translate 'Matching products' context 'Nova demo' %}{% if page != None %} ({{ page.paginator.count }}){% endif %}</h2>
+  {% if not detail_error %}
+    <div class="product-analysis-rankings">
+      {% if category_rows != None %}{% include "project_admin/product_category_ranking.html" %}{% endif %}
+      {% if tag_rows != None %}{% include "project_admin/product_tag_ranking.html" %}{% endif %}
+    </div>
+  {% endif %}
+  <section id="product-details" class="nova-chart-card product-analysis-panel" aria-labelledby="product-details-title" tabindex="-1">
+    <header><h2 id="product-details-title">{% translate 'Matching products' context 'Nova demo' %}{% if page != None %} ({{ page.paginator.count }}){% endif %}</h2></header>
     {% if detail_error %}
       <p>{{ detail_error }}</p>
     {% elif page != None %}
-      <p>
+      <p class="product-analysis-context">
         {% if filters.category %}{{ category_label }} · {% if direct_only %}{% translate 'Directly assigned products' context 'Nova demo' %} · {% endif %}{% endif %}
         {% if filters.included_tags.keys %}
           {% if inclusion_count_label %}{{ inclusion_count_label }}{% elif filters.included_tags.mode == 'all' %}{% translate 'Match all tags' context 'Nova demo' %}{% elif filters.included_tags.mode == 'any' %}{% translate 'Match any tag' context 'Nova demo' %}{% else %}{% translate 'Tag' context 'Nova demo' %}{% endif %}
@@ -47,7 +62,7 @@
         {% blocktranslate with zone=filters.period.zone.key context 'Nova demo' %}Chart timezone: {{ zone }}. Data cutoff: {{ cutoff }}.{% endblocktranslate %}
       </p>
       {% if page.object_list %}
-        <div class="product-analysis-table">
+        <div class="product-analysis-table" tabindex="0">
           <table aria-labelledby="product-details-title">
             <thead><tr>
               {% if show_name %}<th scope="col">{% translate 'Product name' context 'Nova demo' %}</th>{% endif %}
@@ -81,11 +96,12 @@
         {% else %}
           <form method="post" action="{% querystring filters.query %}">
             {% csrf_token %}
-            <button type="submit" name="_export_csv" value="1">{% translate 'Export filtered products as CSV' context 'Nova demo' %}</button>
+            <button class="button product-analysis-action" type="submit" name="_export_csv" value="1">{% translate 'Export filtered products as CSV' context 'Nova demo' %}</button>
           </form>
         {% endif %}
       {% endif %}
     {% endif %}
   </section>
   {% endif %}
+</div>
 {% endblock %}

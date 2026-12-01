@@ -117,6 +117,20 @@ class InertFormSafetyTests(unittest.TestCase):
     def test_built_in_sanitizer_adversarial_probes(self):
         exporter.sanitizer_self_test()
 
+    def test_keeps_versioned_nova_stylesheets_as_local_files(self):
+        self.assertEqual(
+            exporter.local_static("/static/nova_admin/list-workspace.css?v=2"),
+            "../static/nova_admin/list-workspace.css",
+        )
+        for url in (
+            "/static/nova_admin/logo.svg?v=2",
+            "/static/admin/css/base.css?v=2",
+            "/static/nova_admin/list-workspace.css?v=2&extra=1",
+            "https://example.invalid/static/nova_admin/list-workspace.css?v=2",
+        ):
+            with self.subTest(url=url):
+                self.assertIsNone(exporter.local_static(url))
+
     def test_keeps_hidden_presentation_without_retaining_hidden_inputs(self):
         raw = '<html><head><title>Navigation</title></head><body><button id="nova-mobile-nav-toggle" hidden type="button">Navigation</button><input type="hidden" name="csrfmiddlewaretoken" value="SECRET"></body></html>'
         safe = exporter.sanitize_html(raw, mode="dark", page="changelist", django_version="test", routes={})

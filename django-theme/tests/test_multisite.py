@@ -73,7 +73,8 @@ class MultipleAdminSiteTests(TestCase):
             url = reverse(f"{site}:{obj._meta.app_label}_{obj._meta.model_name}_change", args=[obj.pk])
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
-            script = BeautifulSoup(response.content, "html.parser").select_one('script[src$="/form-sections.js"]')
+            script = BeautifulSoup(response.content, "html.parser").select_one('script[data-model][data-sections]')
+            self.assertIn("/form-sections.js", script["src"])
             self.assertRegex(script["data-scope"], r"^[0-9a-f]{64}$")
             self.assertEqual(script["data-model"], obj._meta.label_lower)
             return script["data-scope"], script["data-model"]

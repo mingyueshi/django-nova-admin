@@ -13,7 +13,7 @@ body.nova-admin.nova-dashboard-workspace #content:has(> #content-main) > * {
 body.nova-admin.nova-dashboard-workspace #content > br.clear {
   display: none;
 }
-body.nova-admin.nova-dashboard-workspace #content > :is(#content-main, #content-related) {
+body.nova-admin.nova-dashboard-workspace #content > :is(#content-main, #content-related, .nova-dashboard-recent) {
   box-sizing: border-box;
   width: auto;
   min-inline-size: 0;
@@ -85,13 +85,13 @@ body.nova-admin.nova-dashboard-workspace #recent-actions-module h2 {
   border-block-end: 1px solid var(--hairline-color);
 }
 @media (min-width: 1200px) {
-  body.nova-admin.nova-dashboard-workspace #content:has(> #content-main):has(> #content-related) {
+  body.nova-admin.nova-dashboard-workspace #content:has(> #content-main):has(> :is(#content-related, .nova-dashboard-recent)) {
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 22%);
   }
-  body.nova-admin.nova-dashboard-workspace #content:has(> #content-related) > #content-main {
+  body.nova-admin.nova-dashboard-workspace #content:has(> :is(#content-related, .nova-dashboard-recent)) > #content-main {
     grid-column: 1;
   }
-  body.nova-admin.nova-dashboard-workspace #content:has(> #content-main) > #content-related {
+  body.nova-admin.nova-dashboard-workspace #content:has(> #content-main) > :is(#content-related, .nova-dashboard-recent) {
     grid-column: 2;
   }
 }

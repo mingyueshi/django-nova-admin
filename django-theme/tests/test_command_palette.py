@@ -130,12 +130,12 @@ class CommandPaletteTests(TestCase):
         with override_settings(TEMPLATES=templates):
             soup = self.soup()
         scripts = soup.select('script[src]')
-        nav = next(i for i, item in enumerate(scripts) if item['src'].endswith('nova_admin/navigation.js'))
+        nav = next(i for i, item in enumerate(scripts) if item['src'].split('?', 1)[0].endswith('nova_admin/navigation.js'))
         command = next(i for i, item in enumerate(scripts) if item['src'].endswith('nova_admin/command-palette.js'))
         self.assertGreater(command, nav)
         self.assertIn('defer', scripts[command].attrs)
         self.assertEqual(scripts[command]['nonce'], 'command-test-nonce')
-        self.assertEqual(soup.select_one('link[href$="nova_admin/command-palette.css"]')['nonce'], 'command-test-nonce')
+        self.assertEqual(soup.select_one('link[href*="nova_admin/command-palette.css"]')['nonce'], 'command-test-nonce')
 
     def test_shipped_resources_are_discoverable_and_use_no_remote_data_or_storage(self):
         for name in ('command-palette.js', 'command-palette.css'):

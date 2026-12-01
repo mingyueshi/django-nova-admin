@@ -56,8 +56,10 @@ for (const path of paths) {
     const viewport = new window.EventTarget();
     viewport.matches = Boolean(options.mobile);
     if (!options.noMatchMedia) window.matchMedia = query => {
-      assert.equal(query, '(max-width: 767px)');
-      return viewport;
+      if (query === '(max-width: 767px)') return viewport;
+      const media = new window.EventTarget();
+      media.matches = false;
+      return media;
     };
     for (const [name, storage] of [['localStorage', local], ['sessionStorage', session]]) {
       Object.defineProperty(window, name, {get() {

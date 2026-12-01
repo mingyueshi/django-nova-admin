@@ -1,24 +1,10 @@
 {% extends "admin/index.html" %}
-{% load i18n project_admin %}
-
-{% block content_title %}
-  {% product_studio_url request app_list as studio_url %}
-  {% if studio_url and nova_admin_active %}
-    <div class="studio-dashboard-heading">
-      <div>{{ block.super }}</div>
-      <div class="studio-dashboard-actions">
-        {% url request.resolver_match.namespace|add:':catalog_product_checklist' as checklist_url %}
-        {% if checklist_url %}<a class="button" href="{{ checklist_url }}">列表与批量操作</a>{% endif %}
-        <a class="button" href="{{ studio_url }}">打开表单演示</a>
-      </div>
-    </div>
-  {% else %}{{ block.super }}{% endif %}
-{% endblock %}
+{% load project_admin %}
 
 {% block nova_dashboard %}
   {% product_kpis request app_list as metrics %}
   {% include "nova_admin/kpi_cards.html" with nova_kpis=metrics.cards unavailable=metrics.unavailable only %}
   {% product_chart_filters request app_list as filters %}
-  {% if filters.linked %}{% include "project_admin/product_chart_filters.html" with days=filters.days %}{% endif %}
-  <div class="nova-dashboard-charts">{% include "project_admin/product_charts.html" %}</div>
+  {% if filters.linked %}{% include "project_admin/product_chart_filters.html" with days=filters.days dashboard_filters=True %}{% endif %}
+  <div class="nova-dashboard-charts">{% include "project_admin/product_charts.html" with collapse_category_data=True %}</div>
 {% endblock %}

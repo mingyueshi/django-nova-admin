@@ -15,6 +15,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import pgettext
 
 from nova_admin.charts import validate_category_snapshot, validate_daily_snapshot
+from nova_admin.icons import icon_names
 
 register = template.Library()
 
@@ -203,6 +204,9 @@ def nova_navigation_groups(context):
                 assigned.add(member)
         if visible:
             result = {"label": label.strip(), "apps": visible}
+            icon = group.get("icon")
+            if isinstance(icon, str) and icon in icon_names():
+                result["icon"] = icon
             key = group.get("key")
             if (isinstance(key, str) and
                     re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}", key) and

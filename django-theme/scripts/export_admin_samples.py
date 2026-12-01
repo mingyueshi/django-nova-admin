@@ -156,14 +156,20 @@ def create_synthetic_data():
 
 def local_static(value: str) -> str | None:
     parsed = urlsplit(value)
-    if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
+    if parsed.scheme or parsed.netloc or parsed.fragment:
         return None
     if not parsed.path.startswith("/static/"):
         return None
     relative = unquote(parsed.path[len("/static/"):])
     if "\\" in relative or any(part in {"", ".", ".."} for part in relative.split("/")):
         return None
-    if Path(relative).suffix.lower() not in STATIC_SUFFIXES:
+    suffix = Path(relative).suffix.lower()
+    if suffix not in STATIC_SUFFIXES:
+        return None
+    # Copy versioned theme styles as plain local files in the read-only export.
+    if parsed.query and not (
+        relative.startswith("nova_admin/") and suffix == ".css" and re.fullmatch(r"v=[0-9]+", parsed.query)
+    ):
         return None
     return "../static/" + relative
 

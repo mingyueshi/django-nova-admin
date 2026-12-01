@@ -102,6 +102,8 @@ body.nova-list-workbench #changelist.nova-filter-band {
   font-size: .75rem;
 }
 body.nova-admin.nova-list-workbench #changelist.nova-filter-band #toolbar {
+  --nova-list-tool-height: var(--desk-height);
+  --nova-list-tool-radius: var(--desk-radius);
   margin: 0;
   padding: 12px var(--desk-inset);
   border: 0;
@@ -110,13 +112,13 @@ body.nova-admin.nova-list-workbench #changelist.nova-filter-band #toolbar {
   background: transparent;
 }
 body.nova-list-workbench #changelist #toolbar .nova-changelist-controls:not([hidden]) { gap: 8px; }
-body.nova-admin.nova-list-workbench #changelist #toolbar :is(input[type=text], input[type=submit], .nova-filter-toggle, .nova-list-options > summary) {
+body.nova-admin.nova-list-workbench #changelist #toolbar :is(input[type=text], input[type=submit]) {
   box-sizing: border-box;
   min-block-size: var(--desk-height);
   border-radius: var(--desk-radius);
   font-size: .8125rem;
 }
-body.nova-admin.nova-list-workbench #changelist #toolbar :is(input[type=submit], .nova-filter-toggle, .nova-list-options > summary) {
+body.nova-admin.nova-list-workbench #changelist #toolbar input[type=submit] {
   padding-block: 0;
   padding-inline: 12px;
   line-height: 1.2;
@@ -169,16 +171,6 @@ body.nova-list-workbench #changelist-form .actions button { box-shadow: none; }
   body.nova-list-workbench #changelist #toolbar :is(.nova-filter-toggle, .nova-list-options > summary) {
     inline-size: 10.5rem;
     justify-content: center;
-  }
-  body.nova-list-workbench #changelist #toolbar .nova-list-options > summary::before {
-    content: "";
-    inline-size: .95rem;
-    block-size: .75rem;
-    flex: none;
-    border: 1px solid currentColor;
-    border-radius: 2px;
-    background: linear-gradient(to right, transparent 28%, currentColor 28% 40%, transparent 40% 64%, currentColor 64% 76%, transparent 76%);
-    box-sizing: border-box;
   }
   body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:has(> details:only-of-type) {
     gap: 8px 16px;

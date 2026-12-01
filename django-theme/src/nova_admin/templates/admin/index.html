@@ -6,7 +6,7 @@
 {% block extrastyle %}
   {{ block.super }}
   {% if nova_admin_workspace_dashboard and has_permission and not is_popup %}
-    <link rel="stylesheet" href="{% static 'nova_admin/dashboard-workspace.css' %}" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/dashboard-workspace.css' %}?v=2" {% nova_nonce %}>
   {% endif %}
 {% endblock %}
 
@@ -26,7 +26,26 @@
     {% endblock %}
     {% if nova_admin_workspace_dashboard %}</div>{% endif %}
   {% endif %}
-  {{ block.super }}
+  {% if nova_admin_active and has_permission and not is_popup and request.resolver_match.url_name == 'index' %}
+    {% include "nova_admin/dashboard_apps.html" %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
+{% block sidebar %}
+  {% if nova_admin_active and has_permission and not is_popup and request.resolver_match.url_name == 'index' %}
+    <details class="nova-dashboard-disclosure nova-dashboard-recent">
+      <summary>
+        {% nova_icon 'lucide:clock' size=18 %}
+        <span>{% translate 'Recent actions' %}</span>
+        {% nova_icon 'lucide:chevron-down' size=16 %}
+      </summary>
+      {{ block.super }}
+    </details>
+  {% else %}
+    {{ block.super }}
+  {% endif %}
 {% endblock %}
 
 {% block content_title %}
