@@ -874,10 +874,19 @@ test('collapsed desktop navigation exposes the same links on hover and keyboard'
   const product = business.locator('.nova-nav-group th a[href="/admin/catalog/product/"]');
   const groups = system.locator('.nova-nav-group th a[href="/admin/auth/group/"]');
   const filter = nav.locator('#nav-filter');
+  const home = nav.getByRole('link', { name: '工作台', exact: true });
+  await home.focus();
+  await page.keyboard.press('Tab');
+  await expect(toggle).toBeFocused();
+  const homeBox = await home.boundingBox();
+  const toggleBox = await toggle.boundingBox();
+  expect(toggleBox.x).toBeGreaterThan(homeBox.x + homeBox.width);
+  expect(Math.abs(toggleBox.y + toggleBox.height / 2 - homeBox.y - homeBox.height / 2)).toBeLessThanOrEqual(1);
   await expect(businessIcon.locator('svg')).toBeVisible();
   await filter.fill('无匹配');
-  await toggle.click();
+  await toggle.press('Enter');
   await expect(nav).toHaveAttribute('data-nova-nav-rail', '');
+  await expect(toggle).toBeFocused();
   await expect(filter).toBeHidden();
   await expect(product).toBeHidden();
   await businessIcon.hover();
@@ -892,8 +901,9 @@ test('collapsed desktop navigation exposes the same links on hover and keyboard'
   await groups.press('Escape');
   await expect(groups).toBeHidden();
   await expect(systemIcon).toBeFocused();
-  await toggle.click();
+  await toggle.press('Space');
   await expect(nav).not.toHaveAttribute('data-nova-nav-rail');
+  await expect(toggle).toBeFocused();
   await expect(filter).toHaveValue('无匹配');
 });
 

@@ -303,9 +303,8 @@ body.nova-admin .actionlist li:last-child { border: 0; }
    the toggle and search. <details> remains keyboard-usable without custom JS. */
 body.nova-admin #nav-sidebar.nova-navigation { background: var(--nova-panel); border: 0; padding: 22px 12px; box-sizing: border-box; }
 body.nova-admin .main:has(> #nav-sidebar.nova-navigation) > #toggle-nav-sidebar { border: 0; }
-body.nova-admin .nova-nav-heading { display: flex; align-items: center; justify-content: space-between; padding: 2px 10px 14px; color: var(--body-quiet-color); font-size: 12px; }
-body.nova-admin .nova-nav-heading span { font-size: 8px; letter-spacing: .1em; }
-body.nova-admin .nova-nav-home { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 12px; border-radius: var(--nova-action-radius, 8px); background: var(--darkened-bg); font-weight: 600; color: var(--body-fg); }
+body.nova-admin .nova-nav-home-row { display: flex; align-items: center; gap: 8px; margin-block-end: 16px; }
+body.nova-admin .nova-nav-home { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--nova-action-radius, 8px); background: var(--darkened-bg); font-weight: 600; color: var(--body-fg); overflow-wrap: anywhere; }
 body.nova-admin #nav-filter { width: 100%; min-width: 0; margin: 0 0 18px; padding: var(--nova-control-padding-block) var(--nova-control-padding-inline); font-size: 12px; }
 body.nova-admin .nova-nav-group { margin: 0 0 12px; }
 body.nova-admin .nova-nav-group > summary { display: flex; align-items: center; gap: 8px; padding: 9px 10px; cursor: pointer; font-size: 12px; font-weight: 650; color: var(--body-quiet-color); list-style: none; border-radius: var(--nova-control-radius, 7px); }
@@ -1201,14 +1200,6 @@ body.nova-admin .nova-nav-group th .nova-nav-badge { display: inline-block; padd
     overflow: auto;
     display: none;
   }
-  body.nova-admin #nav-sidebar.nova-navigation > .nova-nav-heading {
-    height: 32px;
-    box-sizing: border-box;
-    padding: 0;
-    padding-inline: 10px 42px;
-    margin-block-end: 12px;
-    font-weight: 650;
-  }
   body.nova-admin:has(#nav-sidebar.nova-navigation) .main.shifted > #nav-sidebar.nova-navigation { display: block; visibility: visible; }
 }
 
@@ -1389,6 +1380,22 @@ body.nova-admin .nova-chart-card table { margin-block-start: .5rem; width: 100%;
 body.nova-admin .nova-category-chart .nova-chart-plot { position: relative; }
 
 body.nova-admin .nova-shell-toggle-icon { display: none; }
+@media (min-width: 768px) {
+  body.nova-admin .nova-nav-home-row > #toggle-nav-sidebar {
+    position: static;
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--nova-panel);
+    color: var(--body-quiet-color);
+  }
+  body.nova-admin .nova-nav-home-row > #toggle-nav-sidebar::before { content: none; }
+  body.nova-admin .nova-nav-home-row .nova-shell-toggle-icon { display: block; }
+}
 @media (min-width: 1025px) {
   body.nova-admin .nova-nav-group > summary > span:first-of-type { display: inline-flex; align-items: center; gap: 8px; }
   body.nova-admin .nova-nav-group th a { gap: 9px; }
@@ -1428,13 +1435,14 @@ body.nova-admin .nova-shell-toggle-icon { display: none; }
     margin-inline-end: 0;
     z-index: 31;
   }
-  body.nova-admin #nav-sidebar[data-nova-nav-rail] > :is(.nova-nav-heading, #nav-filter, .nova-nav-shortcuts, .nova-nav-empty) {
+  body.nova-admin #nav-sidebar[data-nova-nav-rail] > :is(#nav-filter, .nova-nav-shortcuts, .nova-nav-empty) {
     display: none;
   }
   body.nova-admin #nav-sidebar[data-nova-nav-rail] > details {
     margin: 0;
   }
-  body.nova-admin #nav-sidebar[data-nova-nav-rail] > .nova-nav-home,
+  body.nova-admin #nav-sidebar[data-nova-nav-rail] > .nova-nav-home-row { display: block; margin: 0; }
+  body.nova-admin #nav-sidebar[data-nova-nav-rail] .nova-nav-home,
   body.nova-admin #nav-sidebar[data-nova-nav-rail] > details > summary {
     display: grid;
     place-items: center;
@@ -1452,7 +1460,7 @@ body.nova-admin .nova-shell-toggle-icon { display: none; }
   body.nova-admin #nav-sidebar[data-nova-nav-rail] > details > summary::after {
     display: none;
   }
-  body.nova-admin #nav-sidebar[data-nova-nav-rail] > .nova-nav-home > span,
+  body.nova-admin #nav-sidebar[data-nova-nav-rail] .nova-nav-home > span,
   body.nova-admin #nav-sidebar[data-nova-nav-rail] > details > summary .nova-nav-label {
     position: absolute;
     inline-size: 1px;
@@ -1468,7 +1476,7 @@ body.nova-admin .nova-shell-toggle-icon { display: none; }
   }
   body.nova-admin #nav-sidebar[data-nova-nav-rail] > details:is([data-nova-nav-current], [data-nova-nav-flyout]) > summary,
   body.nova-admin #nav-sidebar[data-nova-nav-rail] > details > summary:hover,
-  body.nova-admin #nav-sidebar[data-nova-nav-rail] > .nova-nav-home:hover {
+  body.nova-admin #nav-sidebar[data-nova-nav-rail] .nova-nav-home:hover {
     background: var(--selected-bg);
     color: var(--link-selected-fg);
   }

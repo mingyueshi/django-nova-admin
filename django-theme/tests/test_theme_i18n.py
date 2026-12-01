@@ -162,7 +162,9 @@ class NovaTranslationIntegrationTests(TestCase):
                 self.assertContains(response, f"<h1>{heading}</h1>", html=True)
                 self.assertNotContains(response, 'class="nova-eyebrow"')
                 self.assertContains(response, description)
-                self.assertIn(workspace, navigation_markup(response))
+                sidebar = navigation_markup(response)
+                self.assertIn(heading, sidebar)
+                self.assertNotIn(workspace, sidebar)
                 self.assertNotContains(response, "WORKSPACE /")
 
     def test_search_placeholder_script_has_localized_attribute(self):

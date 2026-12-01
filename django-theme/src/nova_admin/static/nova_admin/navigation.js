@@ -443,8 +443,16 @@
         }
         // Mirror Django's state; never provide a second toggle or write a preference.
         const desktopViewport = window.matchMedia?.('(min-width: 1025px)');
+        const homeRow = navigation.querySelector('.nova-nav-home-row');
         const sync = () => {
             const expanded = desktopMain.classList.contains('shifted');
+            // Keep Django's own button reachable when the whole menu is hidden.
+            if (homeRow && desktopToggle.parentElement !== (expanded ? homeRow : desktopMain)) {
+                const focused = document.activeElement === desktopToggle;
+                if (expanded) homeRow.append(desktopToggle);
+                else navigation.before(desktopToggle);
+                if (focused) desktopToggle.focus({preventScroll: true});
+            }
             desktopToggle.setAttribute('aria-expanded', String(expanded));
             const collapsed = Boolean(desktopViewport?.matches && !expanded);
             setRailMode?.(collapsed);
@@ -478,7 +486,7 @@
                 mobileToggle.hidden = false;
                 // Preserve keyboard focus when zoom/rotation enters the mobile
                 // layout while the user is already navigating the sidebar.
-                show(open || navigation.contains(focused));
+                show(open || (focused !== desktopToggle && navigation.contains(focused)));
                 if (focused === desktopToggle) mobileToggle.focus();
             } else {
                 mobile = false;
