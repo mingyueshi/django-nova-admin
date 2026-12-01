@@ -1,0 +1,23 @@
+/* Keep the table scrollable even when the host uses the native admin theme. */
+.nova-grouped-table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.nova-grouped-table table { inline-size: 100%; }
+.nova-grouped-table caption { text-align: start; }
+.nova-grouped-table th[scope="row"],
+.nova-grouped-table td a { white-space: nowrap; }
+.nova-grouped-table th,
+.nova-grouped-table td { text-align: start; }
+.nova-grouped-table .nova-grouped-table__number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nova-grouped-table th[scope="rowgroup"] { background: var(--darkened-bg); }
+.nova-grouped-table tfoot { font-weight: 650; }
+body.nova-admin .nova-grouped-table :is(th, td) { padding: var(--nova-cell-padding); }
+body.nova-admin .nova-grouped-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

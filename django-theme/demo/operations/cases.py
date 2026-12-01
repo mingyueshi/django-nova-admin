@@ -2,6 +2,7 @@ from django import forms
 from django.db import transaction
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 
 from .common import StaleEdit, admin_page, page, save_revision, saved
 from .models import OrderCase, Review, ReviewDecision
@@ -15,7 +16,12 @@ def cases(request, pk=None):
     if issue:
         queue = queue.filter(issue=issue)
     case = get_object_or_404(orders, pk=pk) if pk else queue.first()
-    return page(request, "cases", "异常订单核对", "cases", queue=queue, case=case,
+    case_items = [{
+        "label": row.number, "current": row == case,
+        "description": f"{row.get_issue_display()} · {row.sale.product_name if row.sale_id else row.product or row.item}",
+        "url": reverse("operations:case", args=[row.pk], query=request.GET),
+    } for row in queue] if case else []
+    return page(request, "cases", "异常订单核对", "cases", case_items=case_items, case=case,
                 entries=case.entries.all() if case else (),
                 payment=case.entries.filter(kind="payment").last() if case else None,
                 stock=case.entries.filter(kind="stock").last() if case else None,
@@ -52,6 +58,13 @@ def reviews(request, pk=None):
                 return saved(request, "review", "审核意见已登记。", review.pk)
             transaction.set_rollback(True)
     balance, inventory, open_orders = review.evidence() if review else (None, 0, 0)
-    return page(request, "reviews", "人工审核", "reviews", queue=queue, review=review, form=form,
+    review_items = [{
+        "label": f"{row.number} · {row.customer or row.member}", "description": row.get_status_display(),
+        "current": row == review, "url": reverse("operations:review", args=[row.pk]),
+    } for row in queue]
+    events = [{"at": entry.recorded_at, "actor": entry.operator, "title": entry.result, "detail": entry.note}
+              for entry in review.decisions.all()] if review else []
+    return page(request, "reviews", "人工审核", "reviews", review_items=review_items, review_events=events,
+                review=review, form=form,
                 balance=balance, inventory=inventory, open_orders=open_orders,
                 revision=request.POST.get("revision", review.revision if review else ""))

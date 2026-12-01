@@ -7,28 +7,36 @@
         <span>{{ app.name }}</span>
         {% nova_icon 'lucide:chevron-down' size=16 %}
       </summary>
-      <ul class="nova-dashboard-models" role="list">
-        {% for model in app.models %}
-          {% with model_id=app.app_label|add:'-'|add:model.object_name|lower %}
-            <li class="nova-dashboard-model model-{{ model.object_name|lower }}">
-              <span class="nova-dashboard-model-name" id="nova-dashboard-{{ model_id }}">
-                {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
-              </span>
-              <div class="nova-dashboard-model-actions">
-                {% if model.add_url %}
-                  <a href="{{ model.add_url }}" aria-describedby="nova-dashboard-{{ model_id }}">{% nova_icon 'lucide:plus' size=14 %}{% translate 'Add' %}</a>
-                {% endif %}
-                {% if model.admin_url %}
-                  <a href="{{ model.admin_url }}" aria-describedby="nova-dashboard-{{ model_id }}">
-                    {% if model.view_only %}{% nova_icon 'lucide:eye' size=14 %}{% translate 'View' %}
-                    {% else %}{% nova_icon 'lucide:pencil' size=14 %}{% translate 'Change' %}{% endif %}
-                  </a>
-                {% endif %}
-              </div>
-            </li>
-          {% endwith %}
-        {% endfor %}
-      </ul>
+      {% nova_dashboard_menus app as menus %}
+      {% for menu in menus %}
+        {% if menu.nova_menu_key and not app.nova_menu_key %}
+          <details class="nova-dashboard-disclosure">
+            <summary>{% nova_icon 'lucide:folder' size=16 %}<span>{{ menu.name }}</span>{% nova_icon 'lucide:chevron-down' size=16 %}</summary>
+        {% endif %}
+        <ul class="nova-dashboard-models" role="list">
+          {% for model in menu.models %}
+            {% with model_id=app.app_label|add:'-'|add:model.object_name|lower %}
+              <li class="nova-dashboard-model model-{{ model.object_name|lower }}">
+                <span class="nova-dashboard-model-name" id="nova-dashboard-{{ model_id }}">
+                  {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+                </span>
+                <div class="nova-dashboard-model-actions">
+                  {% if model.add_url %}
+                    <a href="{{ model.add_url }}" aria-describedby="nova-dashboard-{{ model_id }}">{% nova_icon 'lucide:plus' size=14 %}{% translate 'Add' %}</a>
+                  {% endif %}
+                  {% if model.admin_url %}
+                    <a href="{{ model.admin_url }}" aria-describedby="nova-dashboard-{{ model_id }}">
+                      {% if model.view_only %}{% nova_icon 'lucide:eye' size=14 %}{% translate 'View' %}
+                      {% else %}{% nova_icon 'lucide:pencil' size=14 %}{% translate 'Change' %}{% endif %}
+                    </a>
+                  {% endif %}
+                </div>
+              </li>
+            {% endwith %}
+          {% endfor %}
+        </ul>
+        {% if menu.nova_menu_key and not app.nova_menu_key %}</details>{% endif %}
+      {% endfor %}
       {% if app.app_url %}
         <div class="nova-dashboard-app-footer">
           <a href="{{ app.app_url }}">{% translate 'Open application' context 'Nova Admin' %}</a>

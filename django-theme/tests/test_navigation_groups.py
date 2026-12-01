@@ -15,7 +15,7 @@ from django.utils.html import escape
 
 from catalog.models import Product
 from nova_admin.preferences import SESSION_KEY
-from nova_admin.templatetags.nova_tags import nova_navigation_groups
+from nova_admin.templatetags.nova_tags import nova_navigation_groups, nova_navigation_menus
 from tests.test_navigation import navigation_markup
 
 
@@ -99,6 +99,24 @@ class NavigationGroupTagTests(SimpleTestCase):
             if hasattr(settings, "NOVA_ADMIN_NAV_GROUPS"):
                 del settings.NOVA_ADMIN_NAV_GROUPS
             self.assertEqual(self.groups(), [{"label": None, "apps": self.available_apps}])
+
+    def test_model_menus_keep_configured_order_and_unassigned_add_only_rows(self):
+        tag = {"object_name": "Tag", "add_url": "/host/catalog/tag/add/"}
+        member = {"object_name": "Member", "admin_url": "/host/catalog/member/"}
+        self.catalog["models"].extend([tag, member])
+        before = deepcopy(self.catalog)
+        group = {"apps": [self.catalog, self.auth], "model_groups": {"catalog": {
+            "main": {"label": "常用", "models": ["member", "unknown", "product", "product"]},
+            "duplicate": {"label": "重复", "models": ["member"]},
+            "empty": {"label": "不可见", "models": ["unknown"]},
+            "bad": {"label": "无效配置", "models": "tag"},
+        }}}
+        main, fallback, auth = nova_navigation_menus(group)
+        self.assertEqual(main["nova_menu_key"], "catalog/main")
+        self.assertEqual(main["models"], [member, self.catalog["models"][0]])
+        self.assertEqual(fallback["models"], [tag])
+        self.assertIs(auth, self.auth)
+        self.assertEqual(self.catalog, before)
 
     def test_none_and_empty_configuration_retain_two_level_wrapper(self):
         for configuration in (None, [], ()):

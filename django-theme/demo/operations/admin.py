@@ -892,12 +892,15 @@ class BusinessReportAdmin(FinancialRecordAdmin):
                             date_filters = {key: stamp.isoformat() for key, stamp in event_window(event, bounds).items()}
                             url = reverse(f"admin:operations_{event.model._meta.model_name}_changelist",
                                           query={**scope, **date_filters})
-                            links.append((event.label, url))
+                            links.append({"label": event.label, "url": url})
                     subtotal.update(values)
-                    rows.append((line.site or "未记录站点", report_values(values), links))
+                    rows.append({"label": line.site or "未记录站点", "values": report_values(values), "links": links})
                 overall.update(subtotal)
-                groups.append((group or "未记录分组", rows, report_values(subtotal)))
-            context.update(report_groups=groups, report_total=report_values(overall),
+                label = str(group or "未记录分组")
+                groups.append({"label": label, "rows": rows,
+                               "subtotal": {"label": f"{label}小计", "values": report_values(subtotal)}})
+            context.update(report_groups=groups, report_total={"label": "全部站点合计", "values": report_values(overall)},
+                           report_links_heading="核对原单" if events else "",
                            metric_labels=[ReportLine._meta.get_field(metric).verbose_name for metric in METRICS])
         return super().render_change_form(request, context, add, change, form_url, obj)
 

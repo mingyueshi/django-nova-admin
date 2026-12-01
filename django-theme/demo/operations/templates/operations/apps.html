@@ -31,13 +31,13 @@
               {% csrf_token %}
               <input type="hidden" name="revision" value="{{ app.revision }}">
               {% if app.key_prefix %}
-                <button name="action" value="rotate">轮换样例凭据</button>
-                <button name="action" value="revoke">停用凭据</button>
+                <button class="button nova-workspace__button" name="action" value="rotate">轮换样例凭据</button>
+                <button class="button nova-workspace__button" name="action" value="revoke">停用凭据</button>
               {% else %}
-                <button name="action" value="issue">签发样例凭据</button>
+                <button class="button nova-workspace__button" name="action" value="issue">签发样例凭据</button>
               {% endif %}
               <label>待校验凭据 <input type="password" name="candidate" autocomplete="off" maxlength="128"></label>
-              <button name="action" value="check">校验凭据</button>
+              <button class="button nova-workspace__button" name="action" value="check">校验凭据</button>
             </form>
           {% endif %}
         </section>

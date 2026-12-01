@@ -15,13 +15,9 @@
 .ops-desk small { display: block; font-size: .8rem; font-weight: normal; }
 .ops-desk label { display: block; margin-block-end: .35rem; }
 .ops-desk :is(input, select, textarea) { box-sizing: border-box; max-inline-size: 100%; }
-.ops-desk input:not([type=checkbox]), .ops-desk select { min-height: 2.35rem; }
 .ops-search, .ops-actions, .ops-fields { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
 .ops-search label { display: grid; gap: .3rem; margin: 0; }
 .ops-search, .ops-actions { margin-block: .5rem 1rem; }
-.ops-desk button { cursor: pointer; border: 1px solid var(--border-color); border-radius: var(--nova-control-radius, 5px); padding: .55rem .9rem; background: var(--darkened-bg); color: var(--body-loud-color); font: inherit; }
-.ops-desk button:hover { border-color: var(--link-fg); }
-.ops-search button, .ops-desk button.default { color: var(--button-fg); background: var(--button-bg); }
 .ops-desk fieldset { border: 1px solid var(--hairline-color); padding: 1rem; margin: .8rem 0; }
 .ops-desk legend { font-weight: 600; }
 .ops-scroll { max-inline-size: 100%; overflow-x: auto; }
@@ -56,7 +52,7 @@
   .ops-grid { grid-template-columns: minmax(0, 1fr); }
   .ops-list { max-block-size: 16rem; overflow-y: auto; }
   .ops-devices { grid-template-columns: minmax(0, 1fr); }
-  .ops-desk :is(button, input:not([type=checkbox]), select) { min-height: 44px; }
+  .ops-desk { --nova-touch-min: 44px; }
 }
 @media (max-width: 600px) {
   .ops-scroll table:not(.ops-offers) { min-inline-size: 32rem; }

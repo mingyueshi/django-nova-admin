@@ -73,6 +73,38 @@ python demo/manage.py runserver 127.0.0.1:8127
 
 差异行传入已授权的显示值，例如 `{"object": "SKU-7", "field": "库存", "before": 5, "after": 0}`。宿主统计核对、实际变更与跳过的数量，并将文字传给 `summary`。确认表单放在差异表之后，继续使用宿主的 POST 地址与 CSRF 令牌。
 
+## 队列与详情
+
+异常订单和人工审核使用同一个 `nova_admin/workspace_queue_detail.html`。在 `workspace_body` 中传入队列标题、记录和宿主详情模板。
+
+```django
+{% include "nova_admin/workspace_queue_detail.html" with heading="待审核" items=review_items empty_label="暂无待审核申请" detail_template="operations/review_detail.html" %}
+```
+
+每项传 `label`、可选说明 `description`、站内 `url`，并给当前项设 `current=True`。宿主在生成链接时保留筛选条件。宽屏并排展示队列和详情，窄屏将队列收在详情上方的可滚动区域。队列为空时仍会渲染详情，可用于查看已经办结的记录。
+
+`detail_template` 使用代码中固定的模板名。详情继承页面上下文，可直接使用 Django 表单、CSRF 令牌、权限判断和当前记录。运营 Demo 的 `cases.html` 和 `reviews.html` 分别展示只读核对与审核提交。
+
+## 带小计和总计的分组表
+
+`nova_admin/workspace_grouped_table.html` 可用于工作页或原生 ModelAdmin 的详情页。在宿主的 `extrastyle` 保留 `{{ block.super }}`，并加载表格样式。
+
+```django
+{% load static nova_tags %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'nova_admin/workspace-grouped-table.css' %}" {% nova_nonce %}>
+{% endblock %}
+```
+
+```django
+{% include "nova_admin/workspace_grouped_table.html" with caption="分站经营明细" row_heading="站点" columns=metric_labels groups=report_groups total=report_total links_heading=report_links_heading empty_label="所选期间没有经营记录" only %}
+```
+
+`columns` 按显示顺序传入数值列的列名。每组有 `label` 和 `rows`，每行有 `label` 和与列名一一对应的 `values`。可选的组 `subtotal` 和整表 `total` 也使用 `label`、`values`。宿主负责计算和格式化金额及数量。宽表可在键盘聚焦后横向滚动。
+
+有权核对明细时传入 `links_heading`，并为每行提供 `links`，每个链接包含 `label` 和站内 `url`。省略列名即可隐藏整列。无分组时可用 `empty_label` 显示空态。经营报表用同一张表展示站点、分组小计及全部站点合计，原单链接保留报表期间和分组条件。
+
 ## 任务进度、逐项结果和操作历史
 
 | 模板 | 宿主传入的数据 | 显示方式 |
@@ -95,7 +127,7 @@ python demo/manage.py runserver 127.0.0.1:8127
 
 ### 运营管理
 
-运行 `python demo/manage.py migrate` 和 `python demo/manage.py seed_demo` 后，从后台侧栏「业务运营」进入 Django 原生模型列表（`/admin/operations/`）。在来源报价、订单流水、会员账户、会员库存和站点选品中维护数据。已有批次保留当时的报价，操作结果可在对应的批次、报价快照、审核记录和应用操作记录里查询。
+运行 `python demo/manage.py migrate` 和 `python demo/manage.py seed_demo` 后，在侧栏展开「运营管理」，或打开运营管理目录（`/admin/operations/`）。两个入口都按订单与履约、充值与支付、会员与审核、兑换码管理、推广与结算、采集与报价、站点与接入、经营报表分组。点开组名即可查看当前账号可访问的模型。已有批次保留当时的报价，操作结果可在对应的批次、报价快照、审核记录和应用操作记录里查询。
 
 | 入口 | 可以尝试的操作 |
 | --- | --- |

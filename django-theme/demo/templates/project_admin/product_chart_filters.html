@@ -30,7 +30,7 @@
         <label for="product-analysis-end">{% translate 'End date' context 'Nova demo' %}</label>
         <input type="date" id="product-analysis-end" name="chart_end" value="{{ filters.end }}" max="{{ filters.period.last.isoformat }}" data-nova-date-picker{% if filters.dates_error %} aria-invalid="true" aria-describedby="product-dates-error"{% endif %}>
       </div>
-      {% if nova_admin_active %}{% include "nova_admin/datetime_picker.html" with picker_timezone=filters.period.zone.key %}{% endif %}
+      {% if nova_admin_active %}{% include "nova_admin/datetime_picker.html" with picker_timezone=filters.period.zone.key picker_light_dismiss=True %}{% endif %}
     {% endif %}
     <label><span>{% if workbench %}{% translate 'Drilldown date' context 'Nova demo' %}{% else %}{% translate 'Last update date' context 'Nova demo' %}{% endif %}</span>
       <select name="chart_day">
@@ -47,8 +47,10 @@
   {% endif %}
   <button type="submit">{% translate 'Apply' context 'Nova Admin' %}</button>
   {% if filters.linked %}
+    {% if workbench and filters.reset_url %}<div class="product-analysis-filter-links">{% endif %}
     {% if filters.query and filters.custom_dates and filters.selected_day %}<a href="{% querystring filters.query chart_day=None %}#product-details">{% translate 'View full date range' context 'Nova demo' %}</a>{% endif %}
     {% if filters.reset_url %}<a href="{{ filters.reset_url }}?chart_days={{ filters.days }}#product-activity-range">{% translate 'Clear filters' context 'Nova demo' %}</a>{% endif %}
+    {% if workbench and filters.reset_url %}</div>{% endif %}
     {% if not workbench %}
       {% if filters.result_url %}<a href="{{ filters.result_url }}">{% translate 'View matching products' context 'Nova demo' %}</a>{% endif %}
       {% url request.resolver_match.namespace|add:':catalog_product_analysis' as analysis_url %}

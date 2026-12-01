@@ -310,7 +310,19 @@ body.nova-admin #nav-filter { width: 100%; min-width: 0; margin: 0 0 18px; paddi
 body.nova-admin .nova-nav-group { margin: 0 0 12px; }
 body.nova-admin .nova-nav-group > summary { display: flex; align-items: center; gap: 8px; padding: 9px 10px; cursor: pointer; font-size: 12px; font-weight: 650; color: var(--body-quiet-color); list-style: none; border-radius: var(--nova-control-radius, 7px); }
 body.nova-admin .nova-nav-group > summary::-webkit-details-marker { display: none; }
-body.nova-admin .nova-nav-group > summary::before { content: '›'; font-size: 16px; line-height: 1; transform: rotate(0); }
+/* Center the visible chevron in its flex item, independent of the label font. */
+body.nova-admin .nova-nav-group > summary::before,
+body.nova-admin .nova-nav-section-title::after {
+  content: "";
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  align-self: center;
+  background-color: currentColor;
+  clip-path: polygon(30% 0, 83% 50%, 30% 100%, 17% 86%, 55% 50%, 17% 14%);
+}
+body.nova-admin .nova-nav-group > summary:dir(rtl)::before,
+body.nova-admin .nova-nav-section-title:dir(rtl)::after { scale: -1 1; }
 body.nova-admin .nova-nav-group[open] > summary::before { transform: rotate(90deg); }
 body.nova-admin .nova-nav-group > summary:hover { color: var(--body-fg); background: var(--nova-hover); }
 body.nova-admin .nova-nav-count { margin-inline-start: auto; font-size: 10px; font-weight: 400; }
@@ -584,8 +596,7 @@ body.nova-admin .nova-nav-section { margin: 0 0 20px; }
 body.nova-admin .nova-nav-section-title { display: flex; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 5px; color: var(--body-loud-color); font-size: 11px; font-weight: 700; letter-spacing: .04em; cursor: pointer; list-style: none; }
 body.nova-admin .nova-nav-section-title::-webkit-details-marker { display: none; }
 body.nova-admin .nova-nav-section-title > svg { flex: none; color: var(--body-quiet-color); }
-body.nova-admin .nova-nav-section-title::after { content: '›'; margin-inline-start: auto; font-size: 16px; line-height: 1; }
-body.nova-admin .nova-nav-section-title:dir(rtl)::after { content: '‹'; }
+body.nova-admin .nova-nav-section-title::after { margin-inline-start: auto; }
 body.nova-admin .nova-nav-section[open] > .nova-nav-section-title::after { transform: rotate(90deg); }
 body.nova-admin .nova-nav-section[open] > .nova-nav-section-title:dir(rtl)::after { transform: rotate(-90deg); }
 body.nova-admin .nova-nav-section-apps { margin-inline-start: 9px; padding-inline-start: 6px; border-inline-start: 1px solid var(--hairline-color); }
@@ -980,6 +991,8 @@ body.nova-admin #changelist .changelist-footer > input[type=submit] { margin: 12
 body.nova-admin .nova-list-edit-help { margin: 0; padding: 12px 16px; font-size: 12px; color: var(--body-quiet-color); border-bottom: 1px solid var(--hairline-color); }
 @media (forced-colors: active) {
   body.nova-admin #result_list th.sortable:not(.sorted) .text a::after { background: CanvasText; forced-color-adjust: none; }
+  body.nova-admin .nova-nav-group > summary::before,
+  body.nova-admin .nova-nav-section-title::after { background-color: CanvasText; forced-color-adjust: none; }
   body.nova-admin select:not([multiple]):not([size]):not(.select2-hidden-accessible):is(:enabled, :disabled) { appearance: auto; background-image: none; }
   body.nova-admin input[type=checkbox].nova-switch,
   body.nova-admin #result_list input[type=checkbox].nova-switch { appearance: auto; width: 24px; height: 24px; min-width: 24px; background: none; border: revert; }

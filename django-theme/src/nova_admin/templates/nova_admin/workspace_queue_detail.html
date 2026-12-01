@@ -1,0 +1,23 @@
+{% load nova_tags %}
+<div class="nova-workspace__queue-detail">
+  <nav class="nova-workspace__panel" aria-label="{{ heading|force_escape }}">
+    <h2>{{ heading|force_escape }}</h2>
+    {% if items %}
+      <ul class="nova-workspace__queue-items">
+        {% for item in items %}
+          <li>
+            {% with url=item.url|nova_workspace_url %}
+              {% if url %}<a href="{{ url|force_escape }}"{% if item.current %} aria-current="page"{% endif %}>{% endif %}
+              <span>{{ item.label|force_escape }}</span>
+              {% if item.description %}<small>{{ item.description|force_escape }}</small>{% endif %}
+              {% if url %}</a>{% endif %}
+            {% endwith %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif empty_label %}
+      <p>{{ empty_label|force_escape }}</p>
+    {% endif %}
+  </nav>
+  <div class="nova-workspace__detail">{% include detail_template %}</div>
+</div>

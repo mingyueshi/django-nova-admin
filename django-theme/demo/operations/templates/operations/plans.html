@@ -38,12 +38,12 @@
               class="ops-actions">
           {% csrf_token %}
           <input type="hidden" name="revision" value="{{ plan.revision }}">
-          <button name="action" value="trial">试运行</button>
+          <button class="button nova-workspace__button" name="action" value="trial">试运行</button>
           {% if plan.active %}
-            <button name="action" value="cycle">模拟下一周期</button>
-            <button name="action" value="pause">暂停</button>
+            <button class="button nova-workspace__button" name="action" value="cycle">模拟下一周期</button>
+            <button class="button nova-workspace__button" name="action" value="pause">暂停</button>
           {% elif plan.tested %}
-            <button name="action" value="resume">启用 / 恢复</button>
+            <button class="button nova-workspace__button" name="action" value="resume">启用 / 恢复</button>
           {% endif %}
         </form>
       {% endif %}

@@ -1,5 +1,6 @@
 from io import StringIO
 
+from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.management import call_command
@@ -23,6 +24,46 @@ class OperationsDemoTests(TestCase):
     def url(self, name, *args):
         return reverse("operations:" + name, args=args)
 
+    def test_operations_sidebar_and_directory_group_every_visible_model_once(self):
+        response = self.client.get(reverse("admin:app_list", args=["operations"]))
+        soup = BeautifulSoup(response.content, "html.parser")
+        sidebar = soup.select_one('[data-nova-nav-section="operations"]')
+        menus = sidebar.select("details.nova-nav-group")
+        directory = soup.select("#content-main .nova-dashboard-app")
+        self.assertEqual(len(menus), 8)
+        self.assertEqual([menu.select_one("summary .nova-nav-label").text for menu in menus],
+                         [menu.select_one("summary span").text for menu in directory])
+        visible = []
+        for menu, card in zip(menus, directory):
+            links = [a["href"] for a in menu.select("th a")]
+            self.assertEqual(links, [a["href"] for a in card.select(".nova-dashboard-model-name a")])
+            self.assertEqual(menu.select_one(".nova-nav-count").text, str(len(links)))
+            visible.extend(links)
+        expected = [model["admin_url"] for model in response.context["app_list"][0]["models"]]
+        self.assertCountEqual(visible, expected)
+        self.assertEqual(len(set(visible)), len(visible))
+        home = BeautifulSoup(self.client.get(reverse("admin:index")).content, "html.parser")
+        card = home.select_one("#content-main > .app-operations")
+        self.assertEqual([s.span.text for s in card.select(":scope > details > summary")],
+                         [menu.select_one("summary .nova-nav-label").text for menu in menus])
+        self.assertEqual([a["href"] for a in card.select(".nova-dashboard-model-name a")], visible)
+
+    def test_report_viewer_sees_only_their_group_and_no_add_action(self):
+        viewer = get_user_model().objects.create_user("report-menu-reader", is_staff=True)
+        viewer.user_permissions.add(Permission.objects.get(content_type__app_label="operations",
+                                                          codename="view_businessreport"))
+        self.client.force_login(viewer)
+        list_url = reverse("admin:operations_businessreport_changelist")
+        directory = BeautifulSoup(self.client.get(reverse("admin:app_list", args=["operations"])).content, "html.parser")
+        self.assertEqual([a["href"] for a in directory.select("#content-main .nova-dashboard-model-name a")], [list_url])
+        self.assertFalse(directory.select('#content-main a[href$="/add/"]'))
+        page = BeautifulSoup(self.client.get(list_url).content, "html.parser")
+        menus = page.select('[data-nova-nav-section="operations"] .nova-nav-group')
+        self.assertEqual([menu["data-nova-nav-app"] for menu in menus], ["operations/reports"])
+        self.assertTrue(menus[0].has_attr("open"))
+        self.assertEqual(menus[0].select_one('[aria-current="page"]')["href"], list_url)
+        self.assertFalse(menus[0].select(".nova-nav-add"))
+
     def test_directory_sample_pages_and_batch_drilldown(self):
         sections = ("prices", "settings", "cases", "plans", "apps", "sites", "reviews", "catalogue")
         directory = self.client.get(reverse("admin:app_list", args=["operations"]))
@@ -38,8 +79,10 @@ class OperationsDemoTests(TestCase):
         self.assertContains(self.client.get(self.url("batch", batch.pk)), "该样本无已完成成交")
         self.assertContains(self.client.get(self.url("prices"), {"q": "unknown-sku"}), "没有匹配")
         case = OrderCase.objects.get(number="EX-1001")
-        self.assertContains(self.client.get(self.url("cases"), {"issue": "stock"}), case.number)
-        self.assertNotContains(self.client.get(self.url("cases"), {"issue": "stock"}), "EX-1002")
+        filtered = self.client.get(self.url("cases"), {"issue": "stock"})
+        self.assertContains(filtered, case.number)
+        self.assertContains(filtered, f'href="{self.url("case", case.pk)}?issue=stock"')
+        self.assertNotContains(filtered, "EX-1002")
         self.assertContains(self.client.get(self.url("case", case.pk)), "TX-8101")
 
     def test_config_and_site_preview_do_not_write_and_stale_form_cannot_overwrite(self):

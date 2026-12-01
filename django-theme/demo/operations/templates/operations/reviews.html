@@ -1,65 +1,8 @@
 {% extends "operations/base.html" %}
 {% block desk %}
   {% if review %}
-    <div class="ops-grid">
-      <nav class="ops-list" aria-label="申请队列">
-        <h2>注销申请</h2>
-        {% for row in queue %}<a href="{% url 'operations:review' row.pk %}"
-                                 {% if row == review %}aria-current="true"{% endif %}>{{ row.number }} · {{ row.customer|default:row.member }}<small>{{ row.get_status_display }}</small>
-        </a>
-  {% endfor %}
-  </nav>
-  <div class="ops-stack">
-    <section class="nova-workspace__panel">
-      <h2>{{ review.customer|default:review.member }} · {{ review.number }}</h2>
-      <p>审核时的业务资料</p>
-      <dl class="ops-facts">
-        <div>
-          <dt>账户余额</dt>
-          <dd>
-            {% if balance != None %}¥{{ balance }}{% else %}缺少账户记录{% endif %}
-          </dd>
-        </div>
-        <div>
-          <dt>库存物品</dt>
-          <dd>
-            {{ inventory }} 件
-          </dd>
-        </div>
-        <div>
-          <dt>未结订单</dt>
-          <dd>
-            {{ open_orders }} 笔
-          </dd>
-        </div>
-      </dl>
-      {% if review.order and perms.operations.view_ordercase or review.order and perms.operations.change_ordercase %}<a href="{% url 'operations:case' review.order_id %}">核对关联订单 {{ review.order.number }}</a>{% endif %}
-    </section>
-    {% if can_edit and review.status != "reviewed" %}
-      <section class="nova-workspace__panel">
-        <h2>登记处理意见</h2>
-        <form method="post" action="{% url 'operations:review' review.pk %}">
-          {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}
-          <button>记录审核结果</button>
-        </form>
-      </section>
-    {% endif %}
-    <section class="nova-workspace__panel">
-      <h2>审核记录</h2>
-      <ul class="ops-history">
-        {% for entry in review.decisions.all %}
-          <li>
-            <time>{{ entry.recorded_at|date:"Y-m-d H:i" }}</time> {{ entry.operator }} · {{ entry.result }}
-            <p>{{ entry.note }}</p>
-          </li>
-        {% empty %}
-          <li>尚无审核意见。</li>
-        {% endfor %}
-      </ul>
-    </section>
-  </div>
-  </div>
-{% else %}
-  {% include "operations/empty.html" %}
-{% endif %}
+    {% include "nova_admin/workspace_queue_detail.html" with heading="注销申请" items=review_items detail_template="operations/review_detail.html" %}
+  {% else %}
+    {% include "operations/empty.html" %}
+  {% endif %}
 {% endblock %}

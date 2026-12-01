@@ -1,39 +1,18 @@
 {% extends "admin/change_form.html" %}
-
-{% load static %}
+{% load static nova_tags %}
 
 {% block extrastyle %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'operations/business-report.css' %}">
+  {% if original %}<link rel="stylesheet" href="{% static 'nova_admin/workspace-grouped-table.css' %}" {% nova_nonce %}>{% endif %}
 {% endblock %}
 
 {% block after_field_sets %}
   {{ block.super }}
   {% if original %}
-    <div class="module">
-      <h2>按下单时分组及站点汇总</h2>
-      {% if report_groups %}
-        <div class="ops-report-scroll" role="region" aria-label="分组和站点经营明细" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">站点</th>{% for label in metric_labels %}<th scope="col">{{ label }}</th>{% endfor %}<th scope="col">核对原单</th></tr></thead>
-            {% for group, rows, subtotal in report_groups %}
-              <tbody>
-                <tr><th scope="rowgroup" colspan="9">{{ group }}</th></tr>
-                {% for site, values, links in rows %}
-                  <tr><th scope="row">{{ site }}</th>{% for value in values %}<td>{{ value }}</td>{% endfor %}
-                    <td>{% for label, url in links %}<a href="{{ url }}">{{ label }}</a>{% if not forloop.last %} · {% endif %}{% empty %}—{% endfor %}</td>
-                  </tr>
-                {% endfor %}
-                <tr><th scope="row">{{ group }}小计</th>{% for value in subtotal %}<td>{{ value }}</td>{% endfor %}<td></td></tr>
-              </tbody>
-            {% endfor %}
-            <tfoot><tr><th scope="row">全部站点合计</th>{% for value in report_total %}<td><strong>{{ value }}</strong></td>{% endfor %}<td></td></tr></tfoot>
-          </table>
-        </div>
-        <p class="help">金额按各自入账或付款时间统计。核对链接显示该期间的最新原单，重算可更新报表。</p>
-      {% else %}
-        <p>所选期间没有充值入账或商城订单活动。</p>
-      {% endif %}
-    </div>
+    <section class="module">
+      {% if not report_groups %}<h2>按下单时分组及站点汇总</h2>{% endif %}
+      {% include "nova_admin/workspace_grouped_table.html" with caption="按下单时分组及站点汇总" row_heading="站点" columns=metric_labels groups=report_groups total=report_total links_heading=report_links_heading empty_label="所选期间没有充值入账或商城订单活动。" only %}
+      {% if report_groups %}<p class="help">金额按各自入账或付款时间统计。{% if report_links_heading %}核对链接显示该期间的最新原单，{% endif %}重算可更新报表。</p>{% endif %}
+    </section>
   {% endif %}
 {% endblock %}

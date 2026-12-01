@@ -49,6 +49,26 @@ bundled icon name and default to a folder. Collapsing the desktop sidebar
 shows top-level icons. Hover or activate an icon to see its links, and press
 Escape to close the panel.
 
+For a large application, set `model_groups` inside its navigation section.
+Each menu has a stable key, a visible label and an ordered list of lowercase
+model names from that application.
+
+```python
+NOVA_ADMIN_NAV_GROUPS = [{
+    "key": "operations", "label": "运营管理", "apps": ["operations"],
+    "model_groups": {"operations": {
+        "orders": {"label": "订单与履约", "models": ["saleorder", "saledelivery"]},
+        "reports": {"label": "经营报表", "models": ["businessreport", "reportline"]},
+    }},
+}]
+```
+
+Each nonempty menu gets its own disclosure, count and search matches. A model
+listed twice appears in its first group. Unlisted models retain their original
+application menu and order. Model groups use the host AdminSite's existing
+permission-filtered links and preserve add-only rows, badges and favorite keys.
+The application's dashboard card and the operations demo directory use the same groups.
+
 Manual disclosure uses `nova.admin.navigation.v2.<opaque-scope>`; v1 mixed manual
 and automatic expansion, so it is preserved but not migrated. The tab-local
 search retains its v1 session key and schema. Back/Forward cache restoration and

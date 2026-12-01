@@ -826,6 +826,43 @@ test('navigation and featured switches animate with motion enabled', async ({ pa
   await expect(featured).toHaveCSS('transition-duration', '0s');
 });
 
+test('operations menus keep separate disclosure choices and support group and model searches', async ({ page }) => {
+  await page.goto('/case/locale-zh-hans/list/');
+  const ops = page.locator('[data-nova-nav-section="operations"]');
+  const orders = ops.locator('[data-nova-nav-app="operations/orders"]');
+  const reports = ops.locator('[data-nova-nav-app="operations/reports"]');
+  await ops.locator(':scope > summary').click();
+  await orders.locator('summary').press('Enter');
+  await expect(orders.getByRole('link', { name: '商城订单', exact: true })).toBeVisible();
+  const filter = page.locator('#nav-filter');
+  await filter.fill('经营报表');
+  await expect(orders).toBeHidden();
+  await expect(reports.getByRole('link', { name: '经营日报与月报', exact: true })).toBeVisible();
+  await filter.fill('支付回执');
+  await expect(ops.locator('tbody tr:visible')).toHaveCount(1);
+  await filter.fill('');
+  await expect(orders).toHaveAttribute('open', '');
+  await expect(reports).not.toHaveAttribute('open', '');
+  await page.reload();
+  await expect(orders).toHaveAttribute('open', '');
+  await expect(reports).not.toHaveAttribute('open', '');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin/');
+  const homeCard = page.locator('#content-main > .app-operations');
+  await homeCard.locator(':scope > summary').click();
+  const homeReports = homeCard.locator('details').filter({ hasText: '经营报表' });
+  await homeReports.locator('summary').click();
+  await expect(homeReports.getByRole('link', { name: '经营日报与月报', exact: true })).toBeVisible();
+  await homeCard.getByRole('link', { name: '查看应用' }).click();
+  const reportCard = page.locator('#content-main details').filter({ hasText: '经营报表' });
+  await reportCard.locator('summary').click();
+  await reportCard.getByRole('link', { name: '经营日报与月报', exact: true }).click();
+  await expect(page).toHaveURL(/\/operations\/businessreport\/$/);
+  await page.locator('#nova-mobile-nav-toggle').click();
+  await expect(reports.locator('a[aria-current="page"]')).toBeVisible();
+});
+
 test('collapsed desktop navigation exposes the same links on hover and keyboard', async ({ page }) => {
   await page.goto('/case/locale-zh-hans/list/');
   const nav = page.locator('#nav-sidebar');
@@ -943,6 +980,35 @@ test('dashboard status chart shows data on demand and falls back to the table if
   await expect(canvas).toBeHidden();
   await expect(table.getByRole('link', { name: '草稿' })).toBeVisible();
 });
+
+for (const [profile, width, controlHeight] of [
+  ['default-standard-light', 1440, 40],
+  ['default-compact-dark', 1440, 32],
+  ['default-compact-dark', 390, 44],
+]) {
+  test(`pagination and workspace controls share heights at ${profile} ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/case/${profile}/list/`);
+    const size = page.locator('.nova-pagination-size');
+    const lookup = page.locator('.nova-workspace__filters');
+    const prices = page.locator('.ops-search');
+    const cases = [
+      [null, [size.getByRole('combobox'), size.getByRole('button')]],
+      ['/admin/catalog/product/workspace/?q=Orbit', [lookup.locator('[name=q]'), lookup.getByRole('button')]],
+      ['/admin/operations/prices/', [
+        prices.locator('[name=q]'), prices.getByRole('combobox'), prices.getByRole('button'),
+      ]],
+    ];
+    for (const [path, controls] of cases) {
+      if (path) await page.goto(path);
+      for (const control of controls) {
+        await expect(control).toBeVisible();
+        const box = await control.boundingBox();
+        expect(Math.round(box.height)).toBe(controlHeight);
+      }
+    }
+  });
+}
 
 test('news list uses matching filter and options buttons on desktop and mobile', async ({ page }) => {
   await page.goto('/case/locale-zh-hans/list/');
@@ -1209,6 +1275,52 @@ test('date-only and datetime fields share the same picker and preserve dates on 
   await page.locator('input[name="_continue"]').click();
   await expect(page.locator('.messagelist .success')).toBeVisible();
   await expect(dateTrigger).toHaveText('2026/12/01');
+});
+
+test('analysis filters align and both calendars preserve the applied range', async ({ page }) => {
+  await page.setViewportSize({ width: 1063, height: 2364 });
+  await page.goto('/case/locale-zh-hans/list/');
+  await page.goto('/admin/catalog/product/analysis/?chart_days=7#product-activity-range');
+  const filters = page.locator('#product-chart-filters');
+  const dates = filters.locator('.nova-datetime-trigger');
+  const apply = filters.locator(':scope > button[type=submit]');
+  const dialog = page.getByRole('dialog');
+  const lastDay = await filters.locator('[name=chart_end]').getAttribute('max');
+  const controls = filters.locator('[role=combobox], .nova-datetime-trigger, :scope > button[type=submit]');
+  await expect(controls).toHaveCount(6);
+  const boxes = await controls.evaluateAll(elements => elements.map(element => {
+    const { bottom, height } = element.getBoundingClientRect();
+    return [Math.round(bottom), Math.round(height)];
+  }));
+  expect(boxes).toEqual(Array(6).fill(boxes[0]));
+  expect(await filters.locator('.select2-selection__rendered').evaluateAll(labels =>
+    labels.every(label => label.scrollWidth <= label.clientWidth))).toBe(true);
+  for (const trigger of [dates.first(), dates.last()]) {
+    await trigger.click();
+    const field = await trigger.boundingBox();
+    const calendar = await dialog.boundingBox();
+    expect(calendar.y - (field.y + field.height)).toBeGreaterThanOrEqual(0);
+    expect(calendar.y - (field.y + field.height)).toBeLessThanOrEqual(8);
+    expect(Math.abs(calendar.x - field.x)).toBeLessThanOrEqual(1);
+    await dialog.getByRole('textbox').fill(lastDay);
+    await dialog.locator('[data-apply]').click();
+    await expect(trigger).toHaveText(lastDay);
+  }
+  await apply.click();
+  await expect(page).toHaveURL(url => url.searchParams.get('chart_start') === lastDay
+    && url.searchParams.get('chart_end') === lastDay);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect((await dates.first().boundingBox()).y).toBeCloseTo((await dates.last().boundingBox()).y, 0);
+  await dates.last().click();
+  const panel = await dialog.boundingBox();
+  expect(Math.abs(panel.x + panel.width / 2 - 195)).toBeLessThanOrEqual(1);
+  expect(panel.width).toBeLessThan(390);
+  expect(panel.height).toBeLessThan(844);
+  await dialog.locator('[data-clear]').click();
+  await page.keyboard.press('Escape');
+  await expect(dates.last()).toBeFocused();
+  await expect(dates.last()).toHaveText(lastDay);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('RTL product form tabs preserve edits and support keyboard navigation', async ({ page }) => {

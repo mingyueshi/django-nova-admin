@@ -5,7 +5,7 @@
     <span>{% translate "Select date and time" context "Nova Admin" %}</span>
     {% nova_icon "lucide:calendar" size=16 %}
   </button>
-  <dialog class="nova-datetime-dialog" aria-label="{% translate 'Select date and time' context 'Nova Admin' %}">
+  <dialog class="nova-datetime-dialog"{% if picker_light_dismiss %} closedby="any"{% endif %} aria-label="{% translate 'Select date and time' context 'Nova Admin' %}">
     <h2 tabindex="-1" autofocus>{% translate "Select date and time" context "Nova Admin" %}</h2>
     <div class="nova-datetime-calendar">
       <button class="nova-datetime-month" type="button" data-month="-1" aria-label="{% translate 'Previous month' context 'Nova Admin' %}">{% nova_icon "lucide:chevron-down" size=16 %}</button>

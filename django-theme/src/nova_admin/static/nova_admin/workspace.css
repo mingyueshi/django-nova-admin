@@ -114,7 +114,7 @@ body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="r
   box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: var(--nova-control-min-height, 2.5rem);
+  min-block-size: max(var(--nova-control-min-height, 2.5rem), var(--nova-touch-min, 0px));
 }
 body.nova-admin .nova-workspace .nova-workspace__button {
   box-sizing: border-box;
@@ -124,7 +124,8 @@ body.nova-admin .nova-workspace .nova-workspace__button {
   min-block-size: max(var(--nova-control-min-height, 2.5rem), var(--nova-touch-min, 0px));
   max-inline-size: 100%;
   line-height: 1.4;
-  padding: var(--nova-action-padding, .55rem .85rem);
+  padding-block: .2em;
+  padding-inline: var(--nova-control-padding-inline, .85rem);
   border: 1px solid var(--border-color);
   border-radius: var(--nova-action-radius, 8px);
   background: var(--darkened-bg);
@@ -254,7 +255,7 @@ body.nova-admin .nova-workspace__history time {
   body.nova-admin .nova-workspace__columns,
   body.nova-admin .nova-workspace__details > div { grid-template-columns: minmax(0, 1fr); }
   body.nova-admin .nova-workspace .nova-workspace__button,
-  body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-block-size: 44px; }
+  body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-block-size: max(44px, var(--nova-control-min-height, 0px)); }
 }
 
 /* Use regular links for separately addressable workspace sections. */
@@ -330,4 +331,41 @@ body.nova-admin .nova-workspace__filter-tray[open] > summary { border-block-end:
 body.nova-admin .nova-workspace__filter-content { padding: var(--nw-inset); }
 @media (max-width: 767px) {
   body.nova-admin .nova-workspace__filter-tray > summary { min-block-size: 44px; }
+}
+
+body.nova-admin .nova-workspace__queue-detail {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: var(--nw-gap);
+  align-items: start;
+}
+body.nova-admin .nova-workspace__queue-detail > * { min-inline-size: 0; }
+body.nova-admin .nova-workspace__queue-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+body.nova-admin .nova-workspace__queue-items li { padding: 0; list-style: none; }
+body.nova-admin .nova-workspace__queue-items a {
+  display: grid;
+  align-content: center;
+  gap: .15rem;
+  min-block-size: max(var(--nova-control-min-height, 2.5rem), var(--nova-touch-min, 0px));
+  box-sizing: border-box;
+  padding: .35rem .65rem;
+  border-inline-start: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace__queue-items small { color: var(--nw-muted); }
+body.nova-admin .nova-workspace__queue-items a:hover { background: var(--darkened-bg); }
+body.nova-admin .nova-workspace__queue-items a[aria-current="page"] {
+  background: var(--selected-bg);
+  border-inline-start-color: var(--link-fg);
+  font-weight: 650;
+}
+body.nova-admin .nova-workspace__detail { display: grid; gap: var(--nw-gap); }
+@media (max-width: 850px) {
+  body.nova-admin .nova-workspace__queue-detail { grid-template-columns: minmax(0, 1fr); }
+  body.nova-admin .nova-workspace__queue-items { max-block-size: 16rem; overflow-y: auto; }
+  body.nova-admin .nova-workspace__queue-items a:focus-visible { outline-offset: -3px; }
 }

@@ -57,6 +57,39 @@ body.nova-admin .product-analysis :is(.nova-chart-filters, .nova-chart-card, .er
 body.nova-admin .product-analysis .nova-chart-card {
   background: var(--nova-panel);
 }
+body.nova-admin .product-analysis { container-type: inline-size; }
+body.nova-admin .product-analysis .nova-dashboard-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+}
+body.nova-admin .product-analysis .nova-dashboard-filters > :is(label, .nova-chart-filter-field) {
+  max-inline-size: none;
+}
+body.nova-admin .product-analysis .nova-chart-filter-field > label {
+  font-size: inherit;
+  line-height: inherit;
+}
+body.nova-admin .product-analysis .nova-dashboard-filters > button { justify-content: center; }
+.product-analysis-filter-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: .5rem 1rem;
+}
+@container (20rem <= width < 30rem) {
+  body.nova-admin .product-analysis .nova-dashboard-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-analysis .nova-dashboard-filters > :is(label:first-of-type, button[type=submit]) { grid-column: 1 / -1; }
+}
+@container (min-width: 30rem) {
+  body.nova-admin .product-analysis .nova-dashboard-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (min-width: 46rem) {
+  body.nova-admin .product-analysis .nova-dashboard-filters {
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.2fr)) minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  }
+}
 body.nova-admin .product-analysis .nova-chart-filter-field > :is(input[type=date], .nova-datetime-trigger) {
   box-sizing: border-box;
   inline-size: 100%;
@@ -74,13 +107,35 @@ body.nova-admin .product-analysis .nova-chart-filter-field > input[type=date] {
 body.nova-admin .product-analysis .nova-chart-filter-field > input[aria-invalid=true] {
   border-color: var(--error-fg);
 }
-body.nova-admin #content .product-analysis .nova-dashboard-filters > a {
-  border-color: var(--border-color);
-  color: var(--body-fg);
-  text-decoration: none;
+body.nova-admin .product-analysis .nova-chart-filter-field > .nova-datetime-trigger {
+  gap: .375rem;
+  padding-block: .2em;
 }
 body.nova-admin .product-analysis .nova-chart-filter-field > .nova-datetime-trigger svg {
   flex: none;
+}
+/* Each desktop calendar follows its own trigger. Short screens retain the centered dialog. */
+@media (min-width: 48rem) and (min-height: 38rem) {
+  @supports (anchor-scope: --chart-date) and (position-area: block-end span-inline-end) {
+    .product-analysis .nova-chart-filter-field { anchor-scope: --chart-date; }
+    .product-analysis .nova-datetime-trigger { anchor-name: --chart-date; }
+    body.nova-admin .product-analysis .nova-datetime-dialog {
+      position-anchor: --chart-date;
+      inset: auto;
+      position-area: block-end span-inline-end;
+      place-self: start;
+      margin: .375rem 0;
+      inline-size: min(22rem, calc(100vw - 2rem));
+      max-block-size: calc(100dvh - 2rem);
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --chart-date-center;
+    }
+    body.nova-admin .product-analysis .nova-datetime-dialog::backdrop { background: rgb(15 23 42 / .16); }
+  }
+}
+@position-try --chart-date-center {
+  position-area: none;
+  inset: 0;
+  margin: auto;
 }
 body.nova-admin .product-analysis-panel {
   scroll-margin-block-start: 1rem;

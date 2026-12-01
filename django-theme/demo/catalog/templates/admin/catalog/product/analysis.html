@@ -5,8 +5,9 @@
   {{ block.super }}
   {% if nova_admin_active and filters.window %}
     <link rel="stylesheet" href="{% static 'admin/css/widgets.css' %}" {% project_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/form-controls.css' %}" {% project_nonce %}>
   {% endif %}
-  <link rel="stylesheet" href="{% static 'catalog/product-analysis.css' %}?v=2" {% project_nonce %}>
+  <link rel="stylesheet" href="{% static 'catalog/product-analysis.css' %}?v=3" {% project_nonce %}>
 {% endblock %}
 {% block extrahead %}
   {{ block.super }}

@@ -1,0 +1,41 @@
+{% load nova_tags %}
+{% if groups %}
+  <div class="nova-grouped-table" role="region" aria-label="{{ caption|force_escape }}" tabindex="0">
+    <table>
+      <caption>{{ caption|force_escape }}</caption>
+      <thead><tr>
+        <th scope="col">{{ row_heading|force_escape }}</th>
+        {% for column in columns %}<th scope="col" class="nova-grouped-table__number">{{ column|force_escape }}</th>{% endfor %}
+        {% if links_heading %}<th scope="col">{{ links_heading|force_escape }}</th>{% endif %}
+      </tr></thead>
+      {% for group in groups %}
+        <tbody>
+          <tr><th scope="rowgroup" colspan="{% if links_heading %}{{ columns|length|add:2 }}{% else %}{{ columns|length|add:1 }}{% endif %}">{{ group.label|force_escape }}</th></tr>
+          {% for row in group.rows %}
+            <tr>
+              <th scope="row">{{ row.label|force_escape }}</th>
+              {% for value in row.values %}<td class="nova-grouped-table__number">{{ value|force_escape }}</td>{% endfor %}
+              {% if links_heading %}
+                <td>{% for link in row.links %}{% with url=link.url|nova_workspace_url %}{% if url %}<a href="{{ url|force_escape }}">{{ link.label|force_escape }}</a>{% else %}{{ link.label|force_escape }}{% endif %}{% endwith %}{% if not forloop.last %} · {% endif %}{% empty %}—{% endfor %}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          {% if group.subtotal %}
+            <tr><th scope="row">{{ group.subtotal.label|force_escape }}</th>
+              {% for value in group.subtotal.values %}<td class="nova-grouped-table__number">{{ value|force_escape }}</td>{% endfor %}
+              {% if links_heading %}<td></td>{% endif %}
+            </tr>
+          {% endif %}
+        </tbody>
+      {% endfor %}
+      {% if total %}
+        <tfoot><tr><th scope="row">{{ total.label|force_escape }}</th>
+          {% for value in total.values %}<td class="nova-grouped-table__number">{{ value|force_escape }}</td>{% endfor %}
+          {% if links_heading %}<td></td>{% endif %}
+        </tr></tfoot>
+      {% endif %}
+    </table>
+  </div>
+{% elif empty_label %}
+  {% include "nova_admin/workspace_empty.html" with heading=empty_label only %}
+{% endif %}

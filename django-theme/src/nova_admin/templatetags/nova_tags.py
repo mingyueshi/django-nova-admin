@@ -204,6 +204,8 @@ def nova_navigation_groups(context):
                 assigned.add(member)
         if visible:
             result = {"label": label.strip(), "apps": visible}
+            if isinstance(group.get("model_groups"), dict):
+                result["model_groups"] = group["model_groups"]
             icon = group.get("icon")
             if isinstance(icon, str) and icon in icon_names():
                 result["icon"] = icon
@@ -217,3 +219,43 @@ def nova_navigation_groups(context):
     if remaining:
         groups.append({"label": pgettext("Nova Admin", "Other apps"), "apps": remaining})
     return groups
+
+
+@register.filter
+def nova_navigation_menus(group):
+    """Split an app's permitted rows into ordered menus, preserving unlisted models."""
+    definitions = group.get("model_groups", {})
+    menus = []
+    for app in group["apps"]:
+        groups = definitions.get(app["app_label"])
+        if not isinstance(groups, dict) or not groups:
+            menus.append(app)
+            continue
+        available = {model["object_name"].lower(): model for model in app["models"]
+                     if isinstance(model.get("object_name"), str)}
+        assigned = set()
+        for key, options in groups.items():
+            if (not isinstance(options, dict) or not isinstance(key, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", key)):
+                continue
+            label, names = options.get("label"), options.get("models")
+            if not isinstance(label, str) or not label.strip() or not isinstance(names, (list, tuple)):
+                continue
+            models = [available.pop(name) for name in names if isinstance(name, str) and name in available]
+            if models:
+                assigned.update(model["object_name"] for model in models)
+                menus.append({**app, "name": label.strip(), "models": models, "app_url": None,
+                              "nova_menu_key": f"{app['app_label']}/{key}"})
+        remaining = [model for model in app["models"] if model.get("object_name") not in assigned]
+        if remaining:
+            menus.append({**app, "models": remaining})
+    return menus
+
+
+@register.simple_tag(takes_context=True)
+def nova_dashboard_menus(context, app):
+    """Use the same section configuration for an application card or directory."""
+    if not context.get("nova_admin_navigation") or app.get("nova_menu_key"):
+        return [app]
+    groups = nova_navigation_groups({"available_apps": [app]})
+    return nova_navigation_menus(groups[0]) if groups else [app]

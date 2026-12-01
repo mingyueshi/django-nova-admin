@@ -1,0 +1,38 @@
+<section class="nova-workspace__panel">
+  <h2>{{ review.customer|default:review.member }} · {{ review.number }}</h2>
+  <p>审核时的业务资料</p>
+  <dl class="ops-facts">
+    <div>
+      <dt>账户余额</dt>
+      <dd>
+        {% if balance != None %}¥{{ balance }}{% else %}缺少账户记录{% endif %}
+      </dd>
+    </div>
+    <div>
+      <dt>库存物品</dt>
+      <dd>
+        {{ inventory }} 件
+      </dd>
+    </div>
+    <div>
+      <dt>未结订单</dt>
+      <dd>
+        {{ open_orders }} 笔
+      </dd>
+    </div>
+  </dl>
+  {% if review.order and perms.operations.view_ordercase or review.order and perms.operations.change_ordercase %}<a href="{% url 'operations:case' review.order_id %}">核对关联订单 {{ review.order.number }}</a>{% endif %}
+</section>
+{% if can_edit and review.status != "reviewed" %}
+  <section class="nova-workspace__panel">
+    <h2>登记处理意见</h2>
+    <form method="post" action="{% url 'operations:review' review.pk %}">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}
+      <button class="button nova-workspace__button nova-workspace__button--primary">记录审核结果</button>
+    </form>
+  </section>
+{% endif %}
+<section class="nova-workspace__panel">
+  <h2>审核记录</h2>
+  {% include "nova_admin/workspace_history.html" with events=review_events label="审核记录" empty_label="尚无审核意见。" only %}
+</section>

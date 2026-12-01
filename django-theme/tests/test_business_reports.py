@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
 
+from bs4 import BeautifulSoup
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.management import call_command
@@ -40,18 +41,20 @@ class BusinessReportTests(TestCase):
                           current.paid_amount, current.delivery_count), (80, 1, 1, 73, 1))
         response = self.show(self.month)
         self.assertContains(response, "华东门店组小计")
-        groups = {str(group): (rows, totals) for group, rows, totals in response.context["report_groups"]}
-        rows, totals = groups["华东门店组"]
-        self.assertEqual(totals, [2, "200.00", 2, 2, "109.50", 1, 0])
-        lake_links = dict(next(links for site, _, links in rows if site == self.lake))
+        table = BeautifulSoup(response.content, "html.parser").select_one(".nova-grouped-table table")
+        groups = {group.th.get_text(strip=True): group for group in table.select("tbody")}
+        east = groups["华东门店组"]
+        subtotal = [cell.get_text(strip=True) for cell in east.select("tr:last-child .nova-grouped-table__number")]
+        self.assertEqual(subtotal, ["2", "200.00", "2", "2", "109.50", "1", "0"])
+        lake_row = east.find("th", string=self.lake.name).parent
+        lake_links = {link.get_text(strip=True): link["href"] for link in lake_row.select("a")}
         expected = {"商城下单": "SO-R1004", "商城付款": "SO-R1002", "商城发货": "SO-R1002", "充值入账": "RC-R1004"}
         for label, number in expected.items():
             orders_page = self.client.get(lake_links[label])
             self.assertEqual(orders_page.status_code, 200)
             self.assertEqual([row.number for row in orders_page.context["cl"].result_list], [number])
-        unknown, _ = groups["未记录分组"]
-        _, _, links = next(row for row in unknown if row[0] == "未记录站点")
-        order_page = self.client.get(dict(links)["商城付款"])
+        unknown_row = groups["未记录分组"].find("th", string="未记录站点").parent
+        order_page = self.client.get(unknown_row.find("a", string="商城付款")["href"])
         self.assertTrue(all(order.site_id is None for order in order_page.context["cl"].result_list))
 
     def test_transfer_changes_new_orders_only_even_after_report_refresh(self):
@@ -109,6 +112,7 @@ class BusinessReportTests(TestCase):
         self.client.force_login(viewer)
         response = self.show(self.day)
         self.assertContains(response, "全部站点合计")
+        self.assertNotContains(response, "核对原单")
         self.assertNotContains(response, "site__id__exact=")
         self.assertEqual(self.client.get(add).status_code, 403)
         list_url = reverse("admin:operations_businessreport_changelist")

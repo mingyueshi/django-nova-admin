@@ -30,6 +30,8 @@ body.nova-admin .nova-dashboard-disclosure > summary .nova-icon { color: var(--b
 body.nova-admin .nova-dashboard-disclosure[open] > summary { border-end-start-radius: 0; border-end-end-radius: 0; }
 body.nova-admin .nova-dashboard-disclosure[open] > summary .nova-icon:last-child { transform: rotate(180deg); }
 body.nova-admin .nova-dashboard-disclosure > summary:is(:hover, :focus-visible) { background: var(--nova-hover); }
+body.nova-admin .nova-dashboard-app > details { border: 0; border-block-start: 1px solid var(--hairline-color); border-radius: 0; }
+body.nova-admin .nova-dashboard-app > details > summary { padding-block: .45rem; min-block-size: var(--nova-touch-min); box-sizing: border-box; font-size: .8125rem; }
 body.nova-admin .nova-dashboard-models { margin: 0; padding: 0; list-style: none; }
 body.nova-admin .nova-dashboard-model {
   display: flex;

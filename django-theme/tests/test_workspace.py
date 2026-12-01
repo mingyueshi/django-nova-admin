@@ -16,6 +16,52 @@ from nova_admin.preferences import SESSION_KEY
 
 
 class WorkspaceComponentTests(SimpleTestCase):
+    def test_queue_detail_preserves_detail_context_and_current_link(self):
+        template = "nova_admin/workspace_queue_detail.html"
+        label = mark_safe("<b>申请</b>")
+        context = {
+            "heading": "待审核", "detail_template": "nova_admin/workspace_details.html",
+            "details": [{"label": "已办理", "value": 0}],
+            "items": [{"label": label, "current": True, "url": "?page=2&pk=7"},
+                      {"label": "只读", "description": label, "url": "//example.com"}],
+            "empty_label": "暂无申请",
+        }
+        soup = BeautifulSoup(render_to_string(template, context), "html.parser")
+        self.assertEqual(soup.nav["aria-label"], "待审核")
+        self.assertEqual([a["href"] for a in soup.select("nav a")], ["?page=2&pk=7"])
+        self.assertEqual(soup.select_one('[aria-current="page"] span').text, label)
+        self.assertEqual(soup.small.text, label)
+        self.assertEqual(soup.dd.text, "0")
+        self.assertFalse(soup.select("b"))
+        empty = BeautifulSoup(render_to_string(template, {**context, "items": []}), "html.parser")
+        self.assertEqual(empty.nav.p.text, "暂无申请")
+        self.assertEqual(empty.dd.text, "0")
+
+    def test_grouped_table_column_counts_links_totals_and_empty_state(self):
+        template = "nova_admin/workspace_grouped_table.html"
+        label = mark_safe("<b>门店</b>")
+        row = {"label": label, "values": [0],
+               "links": [{"label": "原单", "url": "?site=2&count=0"},
+                         {"label": label, "url": "javascript:void(0)"}]}
+        group = {"label": "直营", "rows": [row], "subtotal": {"label": "小计", "values": [0]}}
+        context = {"caption": label, "row_heading": "站点", "columns": ["件数"], "groups": [group]}
+        simple = BeautifulSoup(render_to_string(template, context), "html.parser")
+        self.assertEqual(simple.select_one('[scope="rowgroup"]')["colspan"], "2")
+        self.assertFalse(simple.select("tfoot, a, b"))
+        self.assertEqual(simple.caption.text, label)
+        self.assertEqual(simple.select_one('tbody td').text, "0")
+        linked = BeautifulSoup(render_to_string(template, {
+            **context, "links_heading": "来源", "total": {"label": "合计", "values": [0]},
+        }), "html.parser")
+        self.assertEqual(linked.select_one('[scope="rowgroup"]')["colspan"], "3")
+        for selector in ("thead tr", "tbody tr:nth-child(2)", "tbody tr:last-child", "tfoot tr"):
+            self.assertEqual(len(linked.select_one(selector).find_all(["th", "td"])), 3)
+        self.assertEqual([a["href"] for a in linked.select("a")], ["?site=2&count=0"])
+        self.assertEqual(linked.tfoot.th.text, "合计")
+        self.assertFalse(linked.select("b"))
+        self.assertEqual(render_to_string(template).strip(), "")
+        self.assertIn("暂无订单", render_to_string(template, {"empty_label": "暂无订单"}))
+
     def test_plain_text_and_unknown_tone_do_not_become_markup(self):
         template = Template(
             '{% include "nova_admin/workspace_status.html" %}'

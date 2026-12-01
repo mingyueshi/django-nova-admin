@@ -1,0 +1,18 @@
+{% extends "admin/app_index.html" %}
+{% load static nova_tags %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  {% if nova_admin_active and nova_admin_navigation %}<link rel="stylesheet" href="{% static 'nova_admin/dashboard-disclosures.css' %}" {% nova_nonce %}>{% endif %}
+{% endblock %}
+{% block content_title %}
+  {% if nova_admin_active and nova_admin_navigation %}<h1>{{ app_list.0.name }}</h1>{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block content %}
+  {% if nova_admin_active and nova_admin_navigation %}
+    {% nova_dashboard_menus app_list.0 as menus %}
+    {% include "nova_admin/dashboard_apps.html" with app_list=menus %}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
