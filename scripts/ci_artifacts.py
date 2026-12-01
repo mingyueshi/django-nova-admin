@@ -130,8 +130,9 @@ def sdist_files(source):
                 continue
             if path.is_symlink():
                 raise ValueError('Symlink in sdist source')
-            if path.is_file() and path.suffix in allowed:
-                files[relative.as_posix()] = path.read_bytes()
+            name = relative.as_posix()
+            if path.is_file() and (path.suffix in allowed or name == 'demo/operations/static/operations/editor.js'):
+                files[name] = path.read_bytes()
     files.update({'src/' + name: data for name, data in runtime_files(source).items()})
     return files
 

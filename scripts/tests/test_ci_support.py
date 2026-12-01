@@ -597,6 +597,21 @@ class SdistTests(unittest.TestCase):
             files = self.fixture(root)
             self.assertEqual(artifacts.sdist_check(self.write(root, files), root)['source_files'], 7)
 
+    def test_operations_editor_is_the_only_demo_javascript_in_the_sdist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = self.fixture(root)
+            name = 'demo/operations/static/operations/editor.js'
+            editor = root / 'django-theme' / name
+            editor.parent.mkdir(parents=True)
+            editor.write_bytes(b'editor content')
+            editor.with_name('other.js').write_bytes(b'other content')
+            files[name] = editor.read_bytes()
+            artifacts.sdist_check(self.write(root, files), root)
+            files[name] = b'stale editor'
+            with self.assertRaisesRegex(ValueError, 'source/documentation'):
+                artifacts.sdist_check(self.write(root, files), root)
+
     def test_test_locale_catalogs_are_source_bound(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
