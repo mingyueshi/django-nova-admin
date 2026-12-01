@@ -163,9 +163,9 @@ class WorkflowWiringTests(unittest.TestCase):
 class FrontendContractTests(unittest.TestCase):
     def test_checkout_npm_test_sequence_matches_the_registered_contract(self):
         names = support.frontend_contract()
-        self.assertEqual(len(names), 21)
-        self.assertEqual(names[-7:], ['icons', 'analytics', 'chart-libraries', 'analysis-lab', 'shared-css', 'navigation', 'flows'])
-        self.assertEqual(support.FRONTEND_TOTAL, 1588)
+        self.assertEqual(len(names), 22)
+        self.assertEqual(names[-8:], ['icons', 'analytics', 'chart-libraries', 'analysis-lab', 'shared-css', 'navigation', 'flows', 'interactive-workbench'])
+        self.assertEqual(support.FRONTEND_TOTAL, 1589)
 
     def altered_package(self, mutation):
         with tempfile.TemporaryDirectory() as tmp:
@@ -179,6 +179,7 @@ class FrontendContractTests(unittest.TestCase):
     def test_missing_duplicate_reordered_and_unregistered_suite_commands_fail(self):
         changes = {
             'missing': lambda s: s.update(test=s['test'].replace(' && npm run test:icons', '')),
+            'missing-workbench': lambda s: s.update(test=s['test'].replace(' && npm run test:interactive-workbench', '')),
             'missing-users-data': lambda s: s.update(test=s['test'].replace(' && npm run test:users-data', '')),
             'duplicate': lambda s: s.update(test=s['test'] + ' && npm run test:icons'),
             'reordered': lambda s: s.update(test=s['test'].replace('npm run test:icons && npm run test:analytics', 'npm run test:analytics && npm run test:icons')),
@@ -218,6 +219,7 @@ TOTAL 63 analysis lab checks passed
 TOTAL 4 shared login CSS checks passed
 TOTAL 25 preview navigation scenarios passed
 TOTAL 78 flow demo checks passed
+TOTAL 1 interactive workbench integration scenario passed
 """
     GROUP_LOGS = {
         'frontend': FRONTEND_LOG,
@@ -264,17 +266,18 @@ TOTAL 78 flow demo checks passed
     def collect(self, root):
         return support.collect_node(root / 'logs', root / 'output', COMMIT, '24.21.0', '11.19.0')
 
-    def test_current_log_fixture_records_all_1588_checks_in_twenty_one_suites(self):
+    def test_current_log_fixture_records_all_1589_checks_in_twenty_two_suites(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.logs(root)
             result = self.collect(root)
-            self.assertEqual(result['frontend'], 1588)
+            self.assertEqual(result['frontend'], 1589)
             self.assertEqual(result['theme_js'], 324)
-            self.assertEqual(len(result['frontend_suites']), 21)
+            self.assertEqual(len(result['frontend_suites']), 22)
             self.assertEqual(result['frontend_suites']['users-data'], 62)
             self.assertEqual(result['frontend_suites']['palettes'], 248)
-            self.assertEqual(sum(result['frontend_suites'].values()), 1588)
+            self.assertEqual(result['frontend_suites']['interactive-workbench'], 1)
+            self.assertEqual(sum(result['frontend_suites'].values()), 1589)
             self.assertEqual(json.loads((root / 'output/report.json').read_text()), result)
 
     def test_every_frontend_suite_requires_exactly_one_success_summary(self):
@@ -312,7 +315,7 @@ TOTAL 78 flow demo checks passed
             self.assertFalse((root / 'output').exists())
 
     def test_same_total_cannot_hide_an_absent_suite(self):
-        # Omit the 248 palette checks but add those 248 to pagination: still 1588.
+        # Omit the 248 palette checks but add those 248 to pagination: still 1589.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             logs = self.logs(root)
@@ -457,7 +460,7 @@ TOTAL 78 flow demo checks passed
                 (logs / name).unlink()
             result = support.check_node_summaries(logs)
             self.assertEqual(result['kind'], 'node-suite-contract')
-            self.assertEqual(result['frontend'], 1588)
+            self.assertEqual(result['frontend'], 1589)
             self.assertIn('no install, runtime, step', result['boundary'])
             self.assertNotIn('commit', result)
             self.assertNotIn('node', result)

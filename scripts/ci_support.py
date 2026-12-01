@@ -38,6 +38,7 @@ FRONTEND_SUMMARIES = {
     'shared-css': 'TOTAL 4 shared login CSS checks passed',
     'navigation': 'TOTAL 25 preview navigation scenarios passed',
     'flows': 'TOTAL 78 flow demo checks passed',
+    'interactive-workbench': 'TOTAL 1 interactive workbench integration scenario passed',
 }
 FRONTEND_COUNTS = {name: int(summary.split()[1]) for name, summary in FRONTEND_SUMMARIES.items()}
 FRONTEND_TOTAL = sum(FRONTEND_COUNTS.values())
