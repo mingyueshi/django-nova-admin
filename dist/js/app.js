@@ -413,7 +413,7 @@ function overview() {
     intro(
       '工作概览',
       '欢迎回来，开始今天的工作吧。',
-      `<select id="period" class="date-select" aria-label="概览时间范围">${[7, 30, 90].map((n) => `<option value="${n}" ${n === state.period ? 'selected' : ''}>最近 ${n} 天</option>`).join('')}</select><a class="btn" href="#analytics">${icon('lucide:chart-column')}统计分析</a>${button('导出报告', 'report', '', 'download')}`,
+      `<a class="btn" href="./interactive/">${icon('grid')}新版交互演示</a><select id="period" class="date-select" aria-label="概览时间范围">${[7, 30, 90].map((n) => `<option value="${n}" ${n === state.period ? 'selected' : ''}>最近 ${n} 天</option>`).join('')}</select><a class="btn" href="#analytics">${icon('lucide:chart-column')}统计分析</a>${button('导出报告', 'report', '', 'download')}`,
     ) +
     `<section class="metrics" aria-label="关键指标">${[
       ['总用户数', m[0].toLocaleString(), '+12.8%', 'users'],

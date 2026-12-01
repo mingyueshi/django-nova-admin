@@ -1,0 +1,221 @@
+.nx-profile {
+  color: var(--nx-ink, #18253a);
+  min-width: 0;
+}
+.nx-profile [hidden] {
+  display: none !important;
+}
+.nx-profile .nx-profile-form {
+  margin: 0;
+}
+.nx-profile .nx-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  min-height: 20rem;
+  align-items: start;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.nx-profile .nx-profile-tabs {
+  display: grid;
+  gap: 0.35rem;
+  background: var(--nx-bg, #f3f6fa);
+  padding: 0.45rem;
+  border: 1px solid var(--nx-line, #dbe3ed);
+  border-radius: 0.8rem;
+}
+.nx-profile .nx-profile-tabs button {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--nx-muted, #53657b);
+  min-height: 2.6rem;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  text-align: start;
+  font-size: 0.925rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nx-profile .nx-profile-tabs button[aria-selected="true"] {
+  background: var(--nx-panel, #fff);
+  color: var(--nx-accent, #2458c6);
+  border-color: var(--nx-line, #dbe3ed);
+}
+.nx-profile .nx-profile-fields h3,
+.nx-profile .nx-profile-calendar h3 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+.nx-profile .nx-profile-fields p {
+  color: var(--nx-muted, #53657b);
+  margin: 0.35rem 0 1.1rem;
+  line-height: 1.6;
+}
+.nx-profile .nx-profile-fields label {
+  display: block;
+  max-width: 29rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+.nx-profile .nx-profile-fields input:not([type="checkbox"]),
+.nx-profile .nx-profile-fields select,
+.nx-profile .nx-profile-date-trigger {
+  display: block;
+  width: 100%;
+  max-width: 29rem;
+  margin-top: 0.3rem;
+  box-sizing: border-box;
+  border: 1px solid var(--nx-line, #dbe3ed);
+  border-radius: 0.5rem;
+  background: var(--nx-panel, #fff);
+  color: var(--nx-ink, #18253a);
+  min-height: 2.65rem;
+  padding: 0.5rem 0.72rem;
+  font: inherit;
+}
+.nx-profile .nx-profile-fields .nx-profile-check {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.nx-profile .nx-profile-check input {
+  accent-color: var(--nx-accent, #2458c6);
+  width: 1.12rem;
+  height: 1.12rem;
+  margin: 0;
+}
+.nx-profile .nx-profile-date-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: start;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.nx-profile .nx-profile-date-trigger svg {
+  flex: 0 0 auto;
+  color: var(--nx-accent, #2458c6);
+}
+.nx-profile .nx-profile-date-hint {
+  margin-inline-start: auto;
+  color: var(--nx-muted, #53657b);
+  font-size: 0.83rem;
+}
+.nx-profile .nx-profile-footer,
+.nx-profile .nx-profile-calendar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.nx-profile .nx-profile-footer {
+  padding: 0.85rem clamp(1rem, 3vw, 1.75rem);
+  border-top: 1px solid var(--nx-line, #dbe3ed);
+}
+.nx-profile .nx-profile-footer [role="status"] {
+  margin-inline-end: auto;
+  color: var(--nx-muted, #53657b);
+  font-size: 0.86rem;
+}
+.nx-profile .nx-profile-secondary,
+.nx-profile .nx-profile-primary,
+.nx-profile .nx-profile-calendar-heading button {
+  border: 1px solid var(--nx-line, #dbe3ed);
+  border-radius: 0.5rem;
+  background: var(--nx-panel, #fff);
+  color: var(--nx-ink, #18253a);
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nx-profile .nx-profile-primary {
+  background: #2458c6;
+  color: white;
+  border-color: #2458c6;
+}
+.nx-profile .nx-profile-calendar {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: min(5vw, 1.2rem);
+  box-sizing: border-box;
+  border: 1px solid var(--nx-line, #dbe3ed);
+  border-radius: 0.85rem;
+  background: var(--nx-panel, #fff);
+  color: var(--nx-ink, #18253a);
+  box-shadow: 0 1.25rem 3.5rem #0f172a40;
+}
+.nx-profile .nx-profile-calendar::backdrop {
+  background: #111d3666;
+}
+.nx-profile .nx-profile-calendar-heading {
+  margin: 0.85rem 0 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.nx-profile .nx-profile-calendar-heading button {
+  min-width: 2.5rem;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.nx-profile .nx-profile-calendar-grid {
+  display: grid;
+  gap: 0.2rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.nx-profile .nx-profile-weekday {
+  color: var(--nx-muted, #53657b);
+  text-align: center;
+  font-size: 0.78rem;
+  padding: 0.35rem 0;
+}
+.nx-profile .nx-profile-calendar-grid button {
+  min-height: 2.45rem;
+  padding: 0.18rem 0;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--nx-ink, #18253a);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.nx-profile .nx-profile-calendar-grid button:hover,
+.nx-profile .nx-profile-calendar-grid button[aria-pressed="true"] {
+  background: var(--nx-soft, #eaf1ff);
+  border-color: var(--nx-line, #dbe3ed);
+  color: var(--nx-accent, #2458c6);
+}
+.nx-profile .nx-profile-calendar-actions {
+  margin-top: 0.9rem;
+  justify-content: end;
+}
+.nx-profile :is(button, input, select):focus-visible {
+  outline: 2px solid var(--nx-accent, #2458c6);
+  outline-offset: 2px;
+}
+@media (max-width: 660px) {
+  .nx-profile .nx-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 0.9rem;
+  }
+  .nx-profile .nx-profile-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nx-profile .nx-profile-tabs button {
+    text-align: center;
+    font-size: 0.82rem;
+    padding-inline: 0.18rem;
+    min-height: 2.8rem;
+  }
+  .nx-profile .nx-profile-footer [role="status"] {
+    flex: 1 0 100%;
+  }
+}

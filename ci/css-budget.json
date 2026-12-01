@@ -298,6 +298,33 @@
         "bytes": 1623,
         "gzip_bytes": 598
       }
+    },
+    "dist/interactive-profile.css": {
+      "bytes": 5585,
+      "gzip_bytes": 1299,
+      "sha256": "cf28d07d6b82cda006c0673428a178faca8feaed8952b5e2d2d3eceb0c26c656",
+      "limits": {
+        "bytes": 6144,
+        "gzip_bytes": 1429
+      }
+    },
+    "dist/interactive-tree.css": {
+      "bytes": 7513,
+      "gzip_bytes": 1857,
+      "sha256": "7e379b26f4f053422a53dbaa9f91059ec0fdb953f2dd172eebf6ae3241ed6430",
+      "limits": {
+        "bytes": 8265,
+        "gzip_bytes": 2043
+      }
+    },
+    "dist/interactive-workbench.css": {
+      "bytes": 8474,
+      "gzip_bytes": 2459,
+      "sha256": "d1effc7dc8111f29342dd67ee3a87a138157d235fcb565cdf6815d4c09ed4393",
+      "limits": {
+        "bytes": 9117,
+        "gzip_bytes": 2653
+      }
     }
   }
 }

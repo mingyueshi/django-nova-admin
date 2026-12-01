@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="用合成数据体验 Nova 的商品列表、用户表单、日期选择和分类树。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>交互演示 · Nova Admin</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../interactive-workbench.css">
+  <link rel="stylesheet" href="../interactive-profile.css">
+  <link rel="stylesheet" href="../interactive-tree.css">
+</head>
+<body>
+  <a class="nx-skip" href="#nx-content">跳到操作区</a>
+  <header class="nx-header">
+    <a class="nx-brand" href="../" aria-label="返回 Nova 演示首页"><span>N</span> Nova Admin</a>
+    <div class="nx-header-actions">
+      <a class="nx-reference" href="../installed-scenes/">Django 安装包对照</a>
+      <button class="nx-button nx-quick" type="button" data-nx-quick><span>快速切换</span><kbd>Ctrl K</kbd></button>
+    </div>
+  </header>
+  <div class="nx-shell">
+    <aside class="nx-side">
+      <div class="nx-side-head">
+        <span>工作台</span>
+        <button class="nx-icon-button" type="button" data-nx-side aria-controls="nx-scenarios" aria-expanded="true" aria-label="收起侧栏"></button>
+      </div>
+      <nav id="nx-scenarios" aria-label="演示场景"></nav>
+      <p class="nx-side-note">合成数据 · 刷新重置</p>
+    </aside>
+    <main class="nx-main" id="nx-content" tabindex="-1">
+      <div class="nx-frame">
+        <div class="nx-context"><a href="../">演示首页</a><span aria-hidden="true">/</span>交互演示</div>
+        <section id="list" aria-labelledby="nx-list-title">
+          <header class="nx-heading"><h1 id="nx-list-title" tabindex="-1">商品列表</h1><p>搜索和筛选后，选中几条记录，试一次批量归档。</p></header>
+          <div data-nx-list></div>
+        </section>
+        <section id="profile" aria-labelledby="nx-profile-title" hidden>
+          <header class="nx-heading"><h1 id="nx-profile-title" tabindex="-1">用户表单</h1><p>跨分组编辑，在日期弹窗里应用或取消，再保存本次演示草稿。</p></header>
+          <div data-nx-profile></div>
+        </section>
+        <section id="tree" aria-labelledby="nx-tree-title" hidden>
+          <header class="nx-heading"><h1 id="nx-tree-title" tabindex="-1">分类树</h1><p>改名、调整位置或移动到其他分类下。改错了可以撤销。</p></header>
+          <div data-nx-tree></div>
+        </section>
+        <footer class="nx-footer"><span>交互仅在当前页面生效，不连接真实后台。</span><a href="../installed-scenes/">查看实际 Django 渲染</a></footer>
+      </div>
+    </main>
+  </div>
+  <dialog class="nx-dialog" data-nx-command aria-labelledby="nx-command-title">
+    <div class="nx-dialog-head"><h2 id="nx-command-title">切换演示</h2><button type="button" class="nx-icon-button" data-nx-command-close aria-label="关闭"></button></div>
+    <label class="nx-command-search">搜索场景<input data-nx-command-input type="search" placeholder="例如：日期、筛选、拖拽" autocomplete="off"></label>
+    <ul class="nx-command-results" data-nx-command-results></ul>
+    <p class="nx-dialog-hint">方向键选择 · Enter 打开 · Esc 关闭</p>
+  </dialog>
+  <noscript><p class="nx-nojs">交互演示需要 JavaScript。也可以直接查看 <a href="../installed-scenes/">Django 安装包对照</a>。</p></noscript>
+  <script type="module" src="../js/interactive-workbench.js"></script>
+</body>
+</html>
