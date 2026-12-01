@@ -1,5 +1,9 @@
 {% load admin_urls %}
   <ul class="object-tools">
+    {% url 'operations:catalogue' as catalogue_url %}
+    {% if catalogue_url and request.resolver_match.namespace == 'admin' %}
+      {% if perms.catalog.view_product or perms.catalog.change_product %}<li><a href="{{ catalogue_url }}">按分类选品</a></li>{% endif %}
+    {% endif %}
     <li><a href="{% url opts|admin_urlname:'changelist' %}?view=list">分类列表</a></li>
     {% if can_add_category %}<li><a class="addlink" href="{% url opts|admin_urlname:'add' %}">新增分类</a></li>{% endif %}
   </ul>

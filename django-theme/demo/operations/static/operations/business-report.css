@@ -1,0 +1,19 @@
+.ops-report-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ops-report-scroll table {
+  width: 100%;
+}
+.ops-report-scroll th,
+.ops-report-scroll td {
+  white-space: nowrap;
+}
+.ops-report-scroll th:not(:first-child):not(:last-child),
+.ops-report-scroll td:not(:last-child) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.ops-report-scroll th[scope="rowgroup"] {
+  background: var(--darkened-bg);
+}

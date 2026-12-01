@@ -1,0 +1,86 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  {% if plan %}
+    <div class="ops-grid">
+      <nav class="ops-list" aria-label="采集来源">
+        <h2>采集来源</h2>
+        {% for feed in feeds %}<a href="{% url 'operations:plan' feed.pk %}"
+                                  {% if feed == plan %}aria-current="true"{% endif %}>{{ feed.name }}<small>{{ feed.currency }} · {{ feed.interval }} 分钟</small>
+        </a>
+  {% endfor %}
+  </nav>
+  <div class="ops-stack">
+    <section class="nova-workspace__panel">
+      <h2>{{ plan.name }}</h2>
+      <dl class="ops-facts">
+        <div>
+          <dt>计划状态</dt>
+          <dd>
+            {% if plan.active %}运行中{% elif plan.tested %}已暂停 / 可启用{% else %}待试运行{% endif %}
+          </dd>
+        </div>
+        <div>
+          <dt>模拟间隔</dt>
+          <dd>
+            {{ plan.interval }} 分钟
+          </dd>
+        </div>
+        <div>
+          <dt>已执行周期</dt>
+          <dd>
+            {{ plan.cursor }}
+          </dd>
+        </div>
+      </dl>
+      {% if can_edit %}
+        <form method="post"
+              action="{% url 'operations:plan' plan.pk %}"
+              class="ops-actions">
+          {% csrf_token %}
+          <input type="hidden" name="revision" value="{{ plan.revision }}">
+          <button name="action" value="trial">试运行</button>
+          {% if plan.active %}
+            <button name="action" value="cycle">模拟下一周期</button>
+            <button name="action" value="pause">暂停</button>
+          {% elif plan.tested %}
+            <button name="action" value="resume">启用 / 恢复</button>
+          {% endif %}
+        </form>
+      {% endif %}
+      {% if perms.operations.view_sourceoffer or perms.operations.change_sourceoffer %}
+        <a href="{% url 'admin:operations_sourceoffer_changelist' %}?feed__id__exact={{ plan.pk }}">查看或维护来源报价</a>
+      {% endif %}
+    </section>
+    <section class="nova-workspace__panel">
+      <h2>运行回执</h2>
+      <div class="ops-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>批次</th>
+              <th>类型</th>
+              <th>进度</th>
+              <th>时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for run in runs %}
+              <tr>
+                <th>
+                  <a href="{% url 'operations:batch' run.pk %}">#{{ run.pk }}</a>
+                </th>
+                <td>{{ run.get_kind_display }}</td>
+                <td>{{ run.cursor }}</td>
+                <td>{{ run.created_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  </div>
+{% else %}
+  {% include "operations/empty.html" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "operations/base.html" %}
+{% load static project_admin %}
+{% block extrahead %}{{ block.super }}<script defer
+                                              src="{% static 'operations/editor.js' %}"
+                                              {% project_nonce %}></script>
+{% endblock %}
+{% block desk %}
+  {% if site %}
+    <div class="ops-grid">
+      {% include "operations/site_picker.html" with route="operations:site" %}
+      <div class="ops-stack">
+        <section class="nova-workspace__panel">
+          <h2>{{ site.name }} · 店铺外观</h2>
+          <form method="post"
+                action="{% url 'operations:site' site.pk %}"
+                data-ops-editor>
+            {% csrf_token %}
+            <input type="hidden" name="revision" value="{{ revision }}">
+            <fieldset {% if not can_edit %}disabled{% endif %}>
+              <legend>展示设置</legend>
+              {{ form.as_p }}
+            </fieldset>
+            {% include "operations/edit_actions.html" %}
+          </form>
+        </section>
+        <section class="nova-workspace__panel">
+          <h2>{% if preview %}未保存的店铺预览{% else %}当前店铺预览{% endif %}</h2>
+          <div class="ops-devices">
+            {% include "operations/storefront.html" with device="桌面" size="desktop" %}
+            {% include "operations/storefront.html" with device="手机" size="mobile" %}
+          </div>
+          <a href="{% url 'operations:setting' site.pk %}">查看本站定价配置</a>
+        </section>
+      </div>
+    </div>
+  {% else %}
+    {% include "operations/empty.html" %}
+  {% endif %}
+{% endblock %}

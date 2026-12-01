@@ -1,0 +1,49 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  <form method="get" action="{% url 'operations:cases' %}" class="ops-search">
+    <label>异常类型
+      <select name="issue">
+        <option value="">全部异常</option>
+        {% for key,label in choices %}<option value="{{ key }}"{% if issue == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>筛选</button>
+  </form>
+  {% if case %}
+    <div class="ops-grid">
+      <nav class="ops-list" aria-label="异常订单">
+        <h2>待核对订单</h2>
+        {% for row in queue %}
+          <a href="{% url 'operations:case' row.pk %}{% querystring %}"{% if row == case %} aria-current="true"{% endif %}>
+            {{ row.number }}<small>{{ row.get_issue_display }} · {% if row.sale_id %}{{ row.sale.product_name }}{% else %}{{ row.product|default:row.item }}{% endif %}</small>
+          </a>
+        {% endfor %}
+      </nav>
+      <section class="nova-workspace__panel">
+        <h2>{{ case.number }} · {% if case.sale_id %}{{ case.sale.product_name }}{% else %}{{ case.product|default:case.item }}{% endif %}</h2>
+        {% if case.sale_id %}
+          {% if perms.operations.view_saleorder or perms.operations.change_saleorder %}
+            <a href="{% url 'admin:operations_saleorder_change' case.sale_id %}">查看原商城订单 {{ case.sale.number }}</a>
+          {% endif %}
+        {% endif %}
+        <p>{{ case.customer|default:"会员待关联" }} · {{ case.get_issue_display }}{% if case.closed %} · 已结单{% endif %}</p>
+        <dl class="ops-facts">
+          <div><dt>订单金额</dt><dd>¥{{ case.amount }}</dd></div>
+          <div><dt>付款记录</dt><dd>{% if case.sale.debit %}会员余额已支付 ¥{{ case.sale.total }}{% else %}{{ payment.detail|default:"尚无付款回执" }}{% endif %}</dd></div>
+          <div><dt>库存回执</dt><dd>{{ stock.detail|default:"尚无库存回执" }}</dd></div>
+        </dl>
+        <h3>处理时间线</h3>
+        <ol class="ops-history">
+          {% if case.sale.debit %}
+            <li><time>{{ case.sale.debit.recorded_at|date:"m-d H:i" }}</time> {{ case.sale.debit.operator }} 已核实商城订单扣款</li>
+          {% endif %}
+          {% for entry in entries %}
+            <li><time>{{ entry.recorded_at|date:"m-d H:i" }}</time> {{ entry.detail }} {{ entry.reference }}</li>
+          {% empty %}<li>尚无业务流水。</li>{% endfor %}
+        </ol>
+      </section>
+    </div>
+  {% else %}
+    <p>当前队列没有匹配订单。</p>
+  {% endif %}
+{% endblock %}

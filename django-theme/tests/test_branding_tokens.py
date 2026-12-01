@@ -117,7 +117,7 @@ class BrandingRenderingTests(TestCase):
                 self.assertEqual(soup.select_one('.nova-brand-name').get_text(), name)
                 self.assertEqual(soup.select_one('.nova-brand-initial').get_text(), initial)
                 self.assertEqual(soup.select_one('.nova-brand-initial')['aria-hidden'], 'true')
-                self.assertEqual(soup.select_one('.nova-login-glyph').get_text(), initial)
+                self.assertEqual(soup.select_one('.nova-entry__monogram').get_text(), initial)
                 self.assertTrue(soup.title.get_text(strip=True).endswith(' | ' + name))
                 self.assertEqual(len(soup.select('#site-name')), 1)
                 self.assertEqual(len(soup.select('#login-form')), 1)
@@ -152,7 +152,7 @@ class BrandingRenderingTests(TestCase):
             with self.subTest(name=name), patch.object(admin.site._wrapped, 'site_header', name), patch.object(admin.site._wrapped, 'site_title', 'Different tab title'):
                 soup = BeautifulSoup(self.page().content, "html.parser")
                 self.assertEqual(soup.select_one('.nova-brand-initial').get_text(), initial)
-                self.assertEqual(soup.select_one('.nova-login-glyph').get_text(), initial)
+                self.assertEqual(soup.select_one('.nova-entry__monogram').get_text(), initial)
                 self.assertEqual(soup.select_one('.nova-brand-name').get_text(), name)
                 self.assertIn('Different tab title', soup.title.get_text())
         self.assertEqual(admin.site.site_header, original)
@@ -193,8 +193,9 @@ class BrandingRenderingTests(TestCase):
                 self.assertEqual(soup.select_one(".nova-brand-logo")["src"], "/static/project/brand.svg")
                 self.assertEqual(soup.select_one(".nova-brand-logo")["alt"], "Example brand")
                 self.assertEqual(soup.select_one('link[rel="icon"]')["href"], "/static/project/favicon.ico")
-                self.assertEqual(soup.select_one(".nova-login-background")["src"], "/static/project/login.webp")
-                self.assertEqual(soup.select_one(".nova-login-background")["alt"], "")
+                background = soup.select_one(".nova-entry__art img")
+                self.assertEqual(background["src"], "/static/project/login.webp")
+                self.assertEqual(background["alt"], "")
                 self.assertEqual(soup.select_one(".nova-brand-footer").get_text(), BRAND["footer"])
                 self.assertEqual(len(soup.select("#site-name")), 1)
                 self.assertEqual(len(soup.select("#login-form")), 1)
@@ -213,7 +214,7 @@ class BrandingRenderingTests(TestCase):
     def test_empty_settings_preserve_header_art_and_empty_footer(self):
         soup = BeautifulSoup(self.page().content, "html.parser")
         self.assertIsNotNone(soup.select_one("#site-name a"))
-        self.assertIsNotNone(soup.select_one(".nova-login-glyph"))
+        self.assertIsNotNone(soup.select_one(".nova-entry__monogram"))
         self.assertIsNone(soup.select_one(".nova-brand-logo, .nova-brand-footer"))
         self.assertEqual(soup.select_one("#footer").contents, [])
 
@@ -221,7 +222,7 @@ class BrandingRenderingTests(TestCase):
         for enabled, mode in ((True, "native"), (False, "dark")):
             with self.subTest(enabled=enabled, mode=mode), override_settings(NOVA_ADMIN_ENABLED=enabled):
                 response = self.page(mode)
-                for fragment in ("nova_admin/tokens.css", "project/brand.svg", "project/favicon.ico", "project/login.webp", BRAND["footer"], "nova-login-art"):
+                for fragment in ("nova_admin/tokens.css", "project/brand.svg", "project/favicon.ico", "project/login.webp", BRAND["footer"], "nova-entry__art"):
                     self.assertNotContains(response, fragment)
                 self.assertContains(response, 'id="login-form"')
                 self.assertContains(response, 'id="site-name"')

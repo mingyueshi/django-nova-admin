@@ -30,22 +30,22 @@ class LoginPresentationTests(TestCase):
     def test_chinese_brand_fields_and_focused_labels(self):
         with translation.override('zh-hans'):
             response = self.login_page()
+        self.assertTemplateUsed(response, 'nova_admin/login_brand.html', count=1)
         soup = BeautifulSoup(response.content, 'html.parser')
-        self.assertEqual(soup.select_one('#nova-login-title').get_text(), '登录')
+        self.assertEqual(soup.select_one('.nova-entry #nova-login-title').get_text(), '登录工作台')
         self.assertIsNone(soup.select_one('.nova-login-brand'))
         self.assertNotIn('让管理井然有序', soup.get_text())
-        self.assertIn('nova-login-visually-hidden', soup.select_one('#nova-login-title')['class'])
         self.assertEqual(soup.select_one('label[for="id_username"]').get_text(), '用户名：')
         self.assertEqual(soup.select_one('label[for="id_password"]').get_text(), '密码：')
         self.assertTrue(soup.select_one('[name="csrfmiddlewaretoken"]'))
         self.assertTrue(soup.select_one('[name="next"]'))
         self.assertEqual(soup.select_one('#id_password')['autocomplete'], 'current-password')
-        self.assertEqual(soup.select_one('.nova-login-art')['aria-hidden'], 'true')
+        self.assertEqual(soup.select_one('.nova-entry__art')['aria-hidden'], 'true')
 
     def test_english_is_not_replaced_by_chinese_brand(self):
         with translation.override('en'):
             response = self.login_page()
-        self.assertContains(response, '>Log in</h1>')
+        self.assertContains(response, '>Sign in to your workspace</h1>')
         self.assertNotContains(response, 'Everything in order.')
         self.assertNotContains(response, '欢迎回来')
 
@@ -61,14 +61,14 @@ class LoginPresentationTests(TestCase):
     def test_native_appearance_uses_native_content(self):
         response = self.login_page('native')
         self.assertContains(response, 'id="login-form"')
-        self.assertNotContains(response, 'nova-login-layout')
+        self.assertNotContains(response, 'nova-entry')
         self.assertNotContains(response, 'nova_admin/login.css')
 
     @override_settings(NOVA_ADMIN_ENABLED=False)
     def test_theme_disabled_uses_native_content(self):
         response = self.login_page()
         self.assertContains(response, 'id="login-form"')
-        self.assertNotContains(response, 'nova-login-layout')
+        self.assertNotContains(response, 'nova-entry')
         self.assertNotContains(response, 'nova_admin/login.css')
 
     def test_extra_visible_and_hidden_fields_survive_decorative_layout(self):
@@ -103,7 +103,6 @@ class LoginPresentationTests(TestCase):
         self.assertEqual(soup.select_one('#id_username')['value'], self.staff.username)
 
 
-@override_settings(NOVA_ADMIN_LOGIN_LAYOUT="workspace")
 class WorkspaceLoginTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -150,7 +149,9 @@ class WorkspaceLoginTests(TestCase):
         with override_settings(NOVA_ADMIN_ENABLED=False):
             self.assertNotContains(self.client.get(url), "workspace-login.css")
         with override_settings(NOVA_ADMIN_LOGIN_LAYOUT="default"):
-            self.assertNotContains(self.client.get(url), "workspace-login.css")
+            page = self.client.get(url)
+            self.assertNotContains(page, "workspace-login.css")
+            self.assertIsNotNone(BeautifulSoup(page.content, "html.parser").select_one(".nova-login-layout #login-form"))
         self.client.force_login(self.staff)
         self.assertNotContains(self.client.get(reverse("admin:index")), "workspace-login.css")
 

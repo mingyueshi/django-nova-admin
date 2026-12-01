@@ -1,0 +1,52 @@
+{% extends "operations/base.html" %}
+{% load static project_admin %}
+{% block extrahead %}
+  {{ block.super }}
+  <script defer src="{% static 'operations/editor.js' %}" {% project_nonce %}></script>
+{% endblock %}
+{% block desk %}
+  {% if site %}
+    <div class="ops-grid">
+      {% include "operations/site_picker.html" with route="operations:setting" %}
+      <div class="ops-stack">
+        <section class="nova-workspace__panel">
+          <h2>{{ site.name }}配置</h2>
+          <form method="post"
+                action="{% url 'operations:setting' site.pk %}"
+                data-ops-editor>
+            {% csrf_token %}
+            <input type="hidden" name="revision" value="{{ revision }}">
+            {% if form.errors %}
+              <div role="alert" class="errornote">请检查
+                {% for field in form %}
+                  {% if field.errors %}<a href="#{{ field.id_for_label }}">{{ field.label }}</a>{% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+            <fieldset {% if not can_edit %}disabled{% endif %}>
+              <legend>定价规则</legend>
+              <div class="ops-fields">
+                <div>{{ form.usd_rate.as_field_group }}</div>
+                <div>{{ form.markup.as_field_group }}</div>
+              </div>
+            </fieldset>
+            <fieldset {% if not can_edit %}disabled{% endif %}>
+              <legend>采样质量</legend>
+              {{ form.stale_hours.as_field_group }}
+            </fieldset>
+            {% include "operations/edit_actions.html" %}
+          </form>
+        </section>
+        {% if sample != None %}
+          <section class="nova-workspace__panel">
+            <h2>{% if preview %}预览测算{% else %}当前规则测算{% endif %}</h2>
+            <p>50 USD × {{ site.usd_rate }} ×（1 + {{ site.markup }}%）</p>
+            <strong class="ops-total">¥{{ sample|floatformat:2 }}</strong>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    {% include "operations/empty.html" %}
+  {% endif %}
+{% endblock %}

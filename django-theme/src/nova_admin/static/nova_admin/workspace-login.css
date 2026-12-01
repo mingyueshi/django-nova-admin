@@ -1,4 +1,4 @@
-/* Opt-in AdminSite login. The image and form share the available page width. */
+/* Workspace login. The image and form share the available page width. */
 body.nova-admin.login.nova-workspace-login {
   background: var(--nova-panel, var(--body-bg));
 }

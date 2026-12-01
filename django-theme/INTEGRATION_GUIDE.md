@@ -161,7 +161,7 @@ class ProductAdmin(ColumnPreferencesMixin, admin.ModelAdmin):
 
 ## 可选登录验证码（0.4.0）
 
-登录页的视觉增强自动随主题生效。0.5.0 延续桌面开放构图、手机无外层卡片；项目可覆盖 nova_admin/login_brand.html 定制桌面纯装饰，片段在900px及以下隐藏，不包含品牌宣传文案或认证控件。服务端验证码必须另外显式接入，不因添加主题而自动启用。核心安装、数据库和既有AdminSite注册不变；完整中文步骤、认证前置校验、同源刷新、回退与无障碍边界见CAPTCHA_INTEGRATION.md。已有MFA/SSO表单应保留自身逻辑，合并字段和clean守卫，不直接套用示例替换。
+登录页默认采用桌面双栏、手机单栏的工作页布局。项目可用 `NOVA_ADMIN_BRANDING["login_background"]` 配图，也可覆盖 `nova_admin/login_brand.html` 定制装饰区域。[工作页登录](WORKSPACES.md#工作页登录)说明布局和旧版切换设置。服务端验证码须显式接入，配置步骤见 [CAPTCHA_INTEGRATION.md](CAPTCHA_INTEGRATION.md)。已有 MFA/SSO 的项目应在自己的表单中合并验证码字段和校验逻辑。
 
 
 ## 0.5.0 呈现约定

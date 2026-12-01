@@ -1,0 +1,61 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  {% if app %}
+    <div class="ops-grid">
+      <nav class="ops-list" aria-label="选择应用">
+        <h2>接入应用</h2>
+        {% for row in apps %}<a href="{% url 'operations:app' row.pk %}"
+                                {% if row == app %}aria-current="true"{% endif %}>{{ row.name }}</a>{% endfor %}
+      </nav>
+      <div class="ops-stack">
+        <section class="nova-workspace__panel">
+          <h2>{{ app.name }}</h2>
+          <dl class="ops-facts">
+            <div>
+              <dt>授权范围</dt>
+              <dd>
+                {{ app.scope }}
+              </dd>
+            </div>
+            <div>
+              <dt>当前凭据</dt>
+              <dd>
+                {% if app.key_prefix %}<code>{{ app.key_prefix }}…</code>{% else %}未配置{% endif %}
+              </dd>
+            </div>
+          </dl>
+          {% if can_edit %}
+            <form method="post"
+                  action="{% url 'operations:app' app.pk %}"
+                  class="ops-actions">
+              {% csrf_token %}
+              <input type="hidden" name="revision" value="{{ app.revision }}">
+              {% if app.key_prefix %}
+                <button name="action" value="rotate">轮换样例凭据</button>
+                <button name="action" value="revoke">停用凭据</button>
+              {% else %}
+                <button name="action" value="issue">签发样例凭据</button>
+              {% endif %}
+              <label>待校验凭据 <input type="password" name="candidate" autocomplete="off" maxlength="128"></label>
+              <button name="action" value="check">校验凭据</button>
+            </form>
+          {% endif %}
+        </section>
+        <section class="nova-workspace__panel">
+          <h2>调用与操作记录</h2>
+          <ul class="ops-history">
+            {% for entry in app.logs.all %}
+              <li>
+                <time>{{ entry.recorded_at|date:"Y-m-d H:i" }}</time> {{ entry.result }} · {{ entry.operator }}
+              </li>
+            {% empty %}
+              <li>尚无操作记录。</li>
+            {% endfor %}
+          </ul>
+        </section>
+      </div>
+    </div>
+  {% else %}
+    {% include "operations/empty.html" %}
+  {% endif %}
+{% endblock %}

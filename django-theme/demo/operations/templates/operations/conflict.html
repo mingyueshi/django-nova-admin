@@ -1,0 +1,7 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  <section class="nova-workspace__panel">
+    <p role="alert">其他操作已经更新了这条记录。请重新载入当前记录，再核对变更。</p>
+    <a href="{{ request.path }}">重新载入</a>
+  </section>
+{% endblock %}

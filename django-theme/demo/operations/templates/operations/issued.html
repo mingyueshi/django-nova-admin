@@ -1,0 +1,16 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  <section class="nova-workspace__panel">
+    <h2>{{ app.name }}</h2>
+    <label>
+      一次性样例凭据
+      <input class="ops-secret"
+             readonly
+             value="{{ token }}"
+             autocomplete="off"
+             spellcheck="false">
+    </label>
+    <p>完整值仅在本次响应中展示，仅供本地演示。</p>
+    <a href="{% url 'operations:app' app.pk %}">返回应用</a>
+  </section>
+{% endblock %}

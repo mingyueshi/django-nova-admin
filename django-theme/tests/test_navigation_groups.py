@@ -22,6 +22,7 @@ from tests.test_navigation import navigation_markup
 GROUPS = [
     {"label": "业务管理", "apps": ["catalog"]},
     {"label": "系统管理", "apps": ["auth"]},
+    {"label": "业务运营", "apps": ["operations"]},
 ]
 
 
@@ -279,13 +280,15 @@ class NavigationGroupIntegrationTests(TestCase):
         elements = NavigationElements(markup)
         sections = elements.with_class("nova-nav-section")
         headings = elements.with_class("nova-nav-section-title")
-        self.assertEqual(len(sections), 2)
-        self.assertEqual(len(headings), 2)
+        self.assertEqual(len(sections), 3)
+        self.assertEqual(len(headings), 3)
         self.assertTrue(all(element["tag"] == "summary" for element in headings))
         self.assertIn("业务管理", markup)
         self.assertIn("系统管理", markup)
         app_groups = elements.with_class("nova-nav-group")
-        self.assertEqual(len(app_groups), 2)
+        self.assertEqual(len(app_groups), 3)
+        self.assertIn("业务运营", markup)
+        self.assertIn(reverse("admin:operations_ordercase_changelist"), markup)
         for app_group in app_groups:
             self.assertTrue(any(elements.has_class(parent, "nova-nav-section") for parent in app_group["ancestors"]))
         links = [element for element in elements.elements if element["attrs"].get("href") == self.list_url]

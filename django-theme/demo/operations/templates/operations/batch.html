@@ -1,0 +1,35 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  <section class="nova-workspace__panel">
+    <h2>{{ batch.feed.name }} · {{ batch.get_kind_display }}</h2>
+    <p>{{ batch.created_at|date:"Y-m-d H:i" }} · 进度 {{ batch.cursor }} · 批次 #{{ batch.pk }}</p>
+    <div class="ops-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>商品</th>
+            <th>报价（{{ batch.feed.currency }}）</th>
+            <th>采样时间</th>
+            <th>结果说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th>
+                <a href="{% url 'operations:prices' %}?sku={{ row.product.sku|urlencode }}">{{ row.product.name }}</a>
+              </th>
+              <td>{{ row.amount|default_if_none:"—" }}</td>
+              <td>{{ row.sampled_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ row.note|default:"已取得样例报价" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4">没有可查看的商品结果。</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div> <a href="{% url 'operations:plan' batch.feed_id %}">查看来源计划</a>
+  </section>
+{% endblock %}

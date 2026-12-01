@@ -4,6 +4,10 @@
   {% if show_product_workspace and workspace_url %}<li><a class="catalog-desk-button" href="{{ workspace_url }}">商品查询</a></li>{% endif %}
   {% if show_product_workspace or show_stock_import or show_product_board or show_product_recycle_bin %}
     {% if nova_admin_active %}<li><details class="nova-menu nova-task-menu"><summary class="catalog-desk-button">商品工具</summary><ul class="nova-menu__panel">{% endif %}
+    {% url 'operations:prices' as comparison_url %}
+    {% if show_product_workspace and comparison_url and request.resolver_match.namespace == 'admin' %}
+      {% if perms.operations.view_feed or perms.operations.change_feed %}<li><a href="{{ comparison_url }}">多来源比价</a></li>{% endif %}
+    {% endif %}
     {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'studio_draft' %}">表单演示</a></li>{% endif %}
     {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'checklist' %}">列表与批量操作</a></li>{% endif %}
     {% if show_stock_import %}<li><a href="{% url opts|admin_urlname:'import_upload' %}">导入库存 CSV</a></li>{% endif %}

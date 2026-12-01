@@ -10,6 +10,7 @@ admin.site.index_title = "工作台"
 admin.site.index_template = "project_admin/dashboard.html"
 
 urlpatterns = [
+    path("admin/operations/", include("operations.urls")),
     path("admin/_theme/", include(for_admin(admin.site))),
     path("admin/", admin.site.urls),
 ]

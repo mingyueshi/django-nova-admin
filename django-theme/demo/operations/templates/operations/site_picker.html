@@ -1,0 +1,7 @@
+<nav class="ops-list" aria-label="选择站点">
+  <h2>管理站点</h2>
+  {% for item in sites %}<a href="{% url route item.pk %}"
+                            {% if item == site %}aria-current="true"{% endif %}>{{ item.name }}<small>{{ item.domain }}</small>
+  </a>
+{% endfor %}
+</nav>

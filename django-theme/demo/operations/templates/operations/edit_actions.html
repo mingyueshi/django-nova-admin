@@ -1,0 +1,8 @@
+{% if can_edit %}
+  <div class="ops-actions">
+    <button name="action" value="preview">预览</button>
+    <button class="default" name="action" value="save">保存到本站</button>
+    <span data-edit-state
+          role="status">{% if form.errors %}修正后可保存{% elif preview %}预览尚未保存{% endif %}</span>
+  </div>
+{% endif %}

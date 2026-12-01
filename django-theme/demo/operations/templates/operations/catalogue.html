@@ -1,0 +1,74 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  <div class="ops-grid">
+    <nav class="ops-list ops-tree" aria-label="商品分类">
+      <h2>商品分类</h2>
+      <a href="{% querystring branch=None p=None %}"
+         {% if not selected %}aria-current="true"{% endif %}>全部分类</a>
+      <ul>
+        {% for row in rows %}
+          {% if row %}
+            <li>
+              <a href="{% querystring branch=row.category.pk p=None %}"
+                 {% if selected == row.category %}aria-current="true"{% endif %}>{{ row.category.name }}</a>{% if row.branch %}
+              <ul>
+          {% else %}
+            </li>
+          {% endif %}
+        {% else %}
+          </ul>
+          </li>
+        {% endif %}
+{% endfor %}
+</ul>
+</nav>
+<section class="nova-workspace__panel">
+  <h2>{{ selected.name|default:"全部商品" }} · {{ results.paginator.count }} 件</h2>
+  <form method="get" class="ops-search">
+    {% if selected %}<input type="hidden" name="branch" value="{{ selected.pk }}">{% endif %}<label>商品名或 SKU <input type="search" name="q" value="{{ q }}" maxlength="120">
+    </label>
+    <label>
+      上架状态
+      <select name="status">
+        <option value="">全部</option>{% for key,label in choices %}<option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>
+    <button>筛选</button>
+  </form>
+  <div class="ops-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>商品</th>
+          <th>SKU</th>
+          <th>售价</th>
+          <th>库存</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in results %}
+          <tr>
+            <th>
+              <a href="{% url 'admin:catalog_product_change' item.pk %}">{{ item.name }}</a>
+            </th>
+            <td>{{ item.sku }}</td>
+            <td>¥{{ item.price }}</td>
+            <td>{{ item.stock }}</td>
+            <td>{{ item.get_status_display }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">当前分类及下级没有匹配商品。</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if results.has_other_pages %}
+    <nav class="ops-actions" aria-label="商品分页">
+      {% if results.has_previous %}<a href="{% querystring p=results.previous_page_number %}">上一页</a>{% endif %}第 {{ results.number }} / {{ results.paginator.num_pages }} 页{% if results.has_next %}<a href="{% querystring p=results.next_page_number %}">下一页</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

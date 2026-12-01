@@ -1,7 +1,16 @@
-{# Desktop-only brand sculpture; purely decorative, never authentication content. #}
+{# Decorative login artwork. Hosts can override nova_login_art in either layout. #}
 {% load nova_tags %}
 {% block nova_login_art %}
-{% if nova_admin_branding.login_background_url %}
+{% if nova_admin_workspace_login %}
+<div class="nova-entry__art" aria-hidden="true">
+  {% if nova_admin_branding.login_background_url %}
+    <img src="{{ nova_admin_branding.login_background_url|force_escape }}" alt="" decoding="async">
+  {% else %}
+    {% nova_brand as brand %}
+    <span class="nova-entry__monogram">{{ brand.initial|force_escape }}</span>
+  {% endif %}
+</div>
+{% elif nova_admin_branding.login_background_url %}
 <div class="nova-login-art nova-login-art--image" aria-hidden="true"><img class="nova-login-background" src="{{ nova_admin_branding.login_background_url|force_escape }}" alt="" decoding="async"></div>
 {% else %}
 {% nova_brand as brand %}

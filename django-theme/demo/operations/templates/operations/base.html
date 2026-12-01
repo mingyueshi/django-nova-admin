@@ -1,0 +1,21 @@
+{% extends "nova_admin/workspace.html" %}
+{% load static project_admin %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'operations/desk.css' %}" {% project_nonce %}>
+{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">后台首页</a> › {% if perms.operations %}<a href="{% url 'admin:app_list' 'operations' %}">运营管理</a> › {% endif %}{{ title }}
+</div>
+{% endblock %}
+{% block workspace_summary %}
+  {% if section %}
+    {% include "nova_admin/workspace_section_nav.html" with sections=sections label="运营管理" only %}
+  {% endif %}
+{% endblock %}
+{% block workspace_body %}
+  <div class="ops-desk">
+    {% block desk %}{% endblock %}
+  </div>
+{% endblock %}

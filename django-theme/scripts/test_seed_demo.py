@@ -43,7 +43,7 @@ def snapshot():
 class SeedDemoTests(TestCase):
     def test_fresh_counts_images_relations_and_no_login_account(self):
         seed()
-        self.assertEqual([model.objects.count() for model in MODELS], [1, 2, 7, 14, 7, 7, 0])
+        self.assertEqual([model.objects.count() for model in MODELS], [3, 2, 11, 22, 11, 7, 0])
         self.assertEqual(set(Product.objects.values_list("image_key", flat=True)), {"", "0", "1", "2", "3", "4", "5"})
         self.assertEqual(set(MemberProfile.objects.values_list("avatar_key", flat=True)), {"", "0", "1", "2", "3", "4", "5"})
         self.assertEqual(set(NewsItem.objects.values_list("cover_key", flat=True)), {"", "0", "1", "2", "3", "4", "5"})

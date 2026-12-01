@@ -18,7 +18,7 @@
 .nova-pagination-controls input,
 .nova-pagination-controls button {
   box-sizing: border-box;
-  min-height: 30px;
+  min-height: max(var(--nova-control-min-height, 30px), var(--nova-touch-min, 0px));
   margin: 0;
   border: 1px solid var(--border-color, #ccc);
   border-radius: 6px;

@@ -1,0 +1,33 @@
+{% load static %}
+<figure class="ops-device ops-device--{{ size }}">
+  <figcaption>{{ device }} · {{ site.domain }}</figcaption>
+  <div class="ops-store ops-store--{{ site.theme }}">
+    <header>
+      <b>{{ site.name }}</b>
+      <span>系列目录</span>
+    </header>
+    {% if site.maintenance %}
+      <p>店铺维护中 · 暂停接单</p>
+    {% elif site.theme == 'forest' %}
+      <div class="ops-forest">
+        <strong>林间选物</strong>
+        <span>随身出行系列</span>
+        <div class="ops-forest-photo" role="img" aria-label="随行双肩包"></div>
+      </div>
+
+    {% else %}
+      <div class="ops-cover">
+        <img alt="" src="{% static 'catalog/brand/workspace-stair.webp' %}">
+        <strong>城市设计系列</strong>
+      </div>
+
+    {% endif %}
+    {% if not site.maintenance %}
+      <footer>
+        {% for listing in listings %}
+          <div>{{ listing.product.name }} · ¥{{ listing.product.price }}</div>
+        {% empty %}暂无可展示的商品。{% endfor %}
+      </footer>
+    {% endif %}
+  </div>
+</figure>

@@ -12,7 +12,7 @@ INSTALLED_APPS = [
     "nova_admin",  # Opt-in: must come BEFORE django.contrib.admin.
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "catalog",
+    "catalog", "operations",
 ]
 MIDDLEWARE = [
     "config.local_demo.LoopbackOnlyMiddleware",
@@ -57,6 +57,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 NOVA_ADMIN_ENABLED = True
 NOVA_ADMIN_DEFAULT_MODE = "light"
 NOVA_ADMIN_DEFAULT_PALETTE = "default"
+NOVA_ADMIN_BRANDING = {"login_background": "catalog/brand/workspace-stair.webp"}
 PROJECT_ADMIN_COMPACT = False
 
 # Optional grouped navigation uses native permission-filtered available_apps.
@@ -74,6 +75,7 @@ NOVA_ADMIN_NAV_ICONS = {
 }
 NOVA_ADMIN_NAV_GROUPS = [
     {"key": "business", "label": "业务管理", "apps": ["catalog"], "icon": "lucide:package"},
+    {"key": "operations", "label": "业务运营", "apps": ["operations"], "icon": "lucide:clipboard-list"},
     {"key": "system", "label": "系统管理", "apps": ["auth"], "icon": "lucide:shield-check"},
 ]
 

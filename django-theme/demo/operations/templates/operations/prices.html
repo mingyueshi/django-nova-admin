@@ -1,0 +1,81 @@
+{% extends "operations/base.html" %}
+{% block desk %}
+  <form method="get" class="ops-search">
+    <label>
+      商品名或 SKU
+      <input type="search"
+             name="q"
+             value="{{ q }}"
+             maxlength="120"
+             placeholder="如 Halo 或 KEYBOARD">
+    </label>
+    <label>折算站点
+      <select name="site">{% for item in sites %}<option value="{{ item.domain }}"{% if item == site %} selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>
+    </label>
+    <button>查询</button>
+    {% if q %}<a href="{% url 'operations:prices' %}">清除筛选</a>{% endif %}
+  </form>
+  {% if product %}
+    <div class="ops-grid">
+      <nav class="ops-list" aria-label="已采样商品">
+        <h2>已采样商品</h2>
+        {% for item in products %}
+          <a href="{% querystring sku=item.sku %}"
+             {% if item == product %}aria-current="true"{% endif %}>
+            <strong>{{ item.name }}</strong>
+            <small>{{ item.sku }}</small>
+          </a>
+        {% endfor %}
+      </nav>
+      <section class="nova-workspace__panel">
+        <h2>{{ product.name }}</h2>
+        <p>
+          站内售价 <strong>¥{{ product.price }}</strong> · {{ product.sku }}
+        </p>
+        <div class="ops-scroll">
+          <table class="ops-offers">
+            <caption>来源报价与站内售价对照</caption>
+            <thead>
+              <tr>
+                <th>来源 / 口径</th>
+                <th>原币报价</th>
+                <th>折合人民币</th>
+                <th>售价差额</th>
+                <th>采样时间</th>
+                <th>批次状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in offers %}
+                <tr>
+                  <th scope="row">
+                    {{ row.feed.name }}<small>{{ row.feed.metric }}</small>
+                  </th>
+                  <td data-label="原币报价">{% if row.quote.amount != None %}{{ row.quote.amount }} {{ row.feed.currency }}{% else %}—{% endif %}</td>
+                  <td data-label="折合人民币">{% if row.local != None %}¥{{ row.local|floatformat:2 }}{% else %}—{% endif %}</td>
+                  <td data-label="售价差额">
+                    {% if row.difference != None %}{% if row.difference > 0 %}+{% endif %}{{ row.difference|floatformat:2 }}{% elif row.local != None %}成交口径{% else %}—{% endif %}
+                  </td>
+                  <td data-label="采样时间">{{ row.quote.sampled_at|date:"m-d H:i"|default:"—" }}</td>
+                  <td data-label="批次状态">
+                    {% if row.quote %}<a href="{% url 'operations:batch' row.quote.batch_id %}">{{ row.state }} · #{{ row.quote.batch_id }}</a>{% else %}{{ row.state }}{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if site %}
+          <p class="ops-muted">
+            {{ site.name }}换算 · 1 USD = {{ site.usd_rate }} CNY。采样比批次早 {{ site.stale_hours }} 小时及以上标记为滞后。
+          </p>
+        {% endif %}
+      </section>
+    </div>
+  {% elif q %}
+    <p>没有匹配的采样商品。<a href="{% url 'operations:prices' %}">查看全部</a>
+    </p>
+  {% else %}
+    {% include "operations/empty.html" %}
+  {% endif %}
+{% endblock %}

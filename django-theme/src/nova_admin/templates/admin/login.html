@@ -12,14 +12,7 @@
 {% block header %}
   {% if nova_admin_workspace_login %}
     <div class="nova-entry__cover{% if nova_admin_branding.login_background_url %} nova-entry__cover--photo{% endif %}">
-      <div class="nova-entry__art" aria-hidden="true">
-        {% if nova_admin_branding.login_background_url %}
-          <img src="{{ nova_admin_branding.login_background_url|force_escape }}" alt="" decoding="async">
-        {% else %}
-          {% nova_brand as brand %}
-          <span class="nova-entry__monogram">{{ brand.initial|force_escape }}</span>
-        {% endif %}
-      </div>
+      {% include "nova_admin/login_brand.html" %}
       {{ block.super }}
     </div>
   {% else %}

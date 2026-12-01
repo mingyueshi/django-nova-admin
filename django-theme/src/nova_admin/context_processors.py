@@ -81,7 +81,7 @@ def theme(request):
             enabled and mode != "native" and getattr(settings, "NOVA_ADMIN_DASHBOARD_LAYOUT", "") == "workspace"
         ),
         "nova_admin_workspace_login": (
-            enabled and mode != "native" and getattr(settings, "NOVA_ADMIN_LOGIN_LAYOUT", "") == "workspace"
+            enabled and mode != "native" and getattr(settings, "NOVA_ADMIN_LOGIN_LAYOUT", "workspace") == "workspace"
         ),
         "nova_admin_mode": mode,
         "nova_admin_contrast": selected_contrast(request),

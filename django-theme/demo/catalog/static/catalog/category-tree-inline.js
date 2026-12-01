@@ -17,6 +17,7 @@
     let busy = false;
     let drag;
     let latestMove;
+    let noticeTimer;
 
     const branchOf = node => node.querySelector(':scope > details');
     const nameOf = node => node.querySelector(':scope > .category-inline-row > .category-inline-name').textContent;
@@ -158,23 +159,40 @@
         syncRows.get(parent)?.();
     }
 
+    function hideNotice() {
+        clearTimeout(noticeTimer);
+        notice.hidden = true;
+        latestMove = null;
+    }
+
+    function scheduleNoticeDismissal() {
+        clearTimeout(noticeTimer);
+        if (notice.hidden || notice.hasAttribute('data-error') || undoButton.disabled) return;
+        noticeTimer = setTimeout(() => {
+            if (!notice.matches(':hover, :focus-within')) hideNotice();
+        }, 6000);
+    }
+
     function showNotice(text, error = false) {
         notice.toggleAttribute('data-error', error);
         noticeMessage.textContent = text;
         undoButton.hidden = !latestMove.token;
         notice.hidden = false;
         announce(text);
+        scheduleNoticeDismissal();
     }
 
+    notice.addEventListener('pointerleave', scheduleNoticeDismissal);
+    notice.addEventListener('focusout', scheduleNoticeDismissal);
     dismissButton.addEventListener('click', () => {
         latestMove.grip.focus({ preventScroll: true });
-        latestMove = null;
-        notice.hidden = true;
+        hideNotice();
     });
 
     undoButton.addEventListener('click', async () => {
         if (busy || drag || !latestMove?.token) return;
         const { source, grip, token } = latestMove;
+        clearTimeout(noticeTimer);
         undoButton.disabled = dismissButton.disabled = true;
         const result = await update(source, { action: 'undo', token }, (message, status) => {
             if ([400, 403, 404, 409].includes(status)) latestMove.token = null;

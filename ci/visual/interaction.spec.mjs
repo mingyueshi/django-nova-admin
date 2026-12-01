@@ -699,6 +699,35 @@ test('category tree names, sibling order and parent changes can be saved on the 
   await page.reload();
   await expect(children).toHaveText(['子分类', '分类乙']);
   await expect(page).toHaveURL(/\/admin\/catalog\/category\/tree\/$/);
+
+  const notice = page.locator('[data-tree-notice]');
+  const undo = notice.getByRole('button', { name: '撤销' });
+  await page.clock.install();
+  await dropAtEdge(grip, nested, 'before');
+  await expect(undo).toBeVisible();
+  await page.clock.fastForward(4000);
+  await grip.press('ArrowDown');
+  await expect(children).toHaveText(['子分类', '分类乙']);
+  await page.clock.fastForward(3000);
+  await expect(undo).toBeVisible();
+  await undo.hover();
+  await page.clock.fastForward(6500);
+  await expect(undo).toBeVisible();
+  await undo.focus();
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(6500);
+  await expect(undo).toBeFocused();
+  await undo.press('Enter');
+  await expect(children).toHaveText(['分类乙', '子分类']);
+  await expect(notice).toContainText('已撤销移动');
+  await page.clock.fastForward(6500);
+  await expect(notice).toBeHidden();
+
+  await dropAtEdge(grip, nested, 'after');
+  await expect(undo).toBeVisible();
+  await page.clock.fastForward(6500);
+  await expect(notice).toBeHidden();
+  await expect(children).toHaveText(['子分类', '分类乙']);
 });
 
 test('category drag scrolls at a distance-based speed without moving the pointer', async ({ page }) => {
