@@ -8,6 +8,7 @@ from pathlib import Path
 from django import template
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.admin.utils import get_fields_from_path
 from django.contrib.admin.views.main import ALL_VAR, ERROR_FLAG, IS_FACETS_VAR, ORDER_VAR, PAGE_VAR, SEARCH_VAR
 from django.middleware.csrf import get_token
 from django.template.loader_tags import BLOCK_CONTEXT_KEY
@@ -21,6 +22,12 @@ from nova_admin.charts import validate_category_snapshot, validate_daily_snapsho
 from nova_admin.icons import icon_names
 
 register = template.Library()
+
+
+@register.simple_tag
+def nova_date_hierarchy_label(cl):
+    """Read the configured field label, including related paths on Django 5.2."""
+    return get_fields_from_path(cl.model, cl.date_hierarchy)[-1].verbose_name
 
 
 @register.simple_tag

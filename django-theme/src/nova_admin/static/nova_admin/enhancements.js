@@ -71,7 +71,51 @@
     }
 
     const refreshScrollbars = [];
-    const filter = changelist.querySelector('#changelist-filter');
+    let filter = changelist.querySelector('#changelist-filter');
+    // Move only the opt-in native date navigation, never a host's whole
+    // date_hierarchy block (which can also contain business forms). Preserve
+    // the actual link nodes and their native query strings on both Django DOMs.
+    const dates = changelist.querySelector('[data-nova-date-hierarchy]');
+    const dateHeading = dates?.querySelector('#nova-date-hierarchy-heading');
+    const dateLinks = dates?.querySelector('.toplinks');
+    const onlyChildren = (parent, allowed) => parent && [...parent.childNodes].every(node =>
+        allowed.includes(node) || node.nodeType === 8 || (node.nodeType === 3 && !node.textContent.trim()));
+    const dateBox = dateLinks?.parentElement?.classList.contains('xfull') ? dateLinks.parentElement : dateLinks;
+    const nativeChoices = dateLinks && [...dateLinks.children].every(node =>
+        node.matches('a[href], #date-hierarchy-label') || (dateLinks.tagName === 'UL' && node.tagName === 'LI'
+            && [...node.children].every(child => child.matches('a[href]'))));
+    const nativeDates = dates && nativeChoices && dateHeading && onlyChildren(dates, [dateHeading, dateBox])
+        && (dateBox === dateLinks || onlyChildren(dateBox, [dateLinks]))
+        && !dates.closest('form') && !dates.querySelector('form, input, select, textarea, button');
+    // Do not hide a host's extra messages, forms or custom date template.
+    if (nativeDates && onlyChildren(dateLinks, [dates.querySelector('#date-hierarchy-label')])) dates.hidden = true;
+    if (nativeDates && dateLinks.querySelector('a[href]')) {
+        if (!filter) {
+            filter = document.createElement('aside');
+            filter.id = 'changelist-filter';
+            filter.setAttribute('aria-labelledby', 'changelist-filter-header');
+            const heading = document.createElement('h2');
+            heading.id = 'changelist-filter-header';
+            heading.textContent = label('novaFilters', 'Filter');
+            filter.append(heading);
+            changelist.append(filter);
+            changelist.classList.add('filtered');
+        }
+        const nativeLabel = dates.querySelector('#date-hierarchy-label');
+        if (nativeLabel && dateHeading) nativeLabel.textContent = dateHeading.textContent;
+        // A selected day is native plain text, not a link. Keep its text node
+        // and give it the same inset as the surrounding choices.
+        [...dateLinks.childNodes].forEach(node => {
+            if (node.nodeType === 3 && node.textContent.trim()) {
+                const current = document.createElement('span');
+                current.className = 'nova-date-current';
+                current.setAttribute('aria-current', 'date');
+                node.replaceWith(current);
+                current.append(node);
+            }
+        });
+        filter.append(dates);
+    }
     let controls = changelist.querySelector('[data-nova-print-tool]');
     if (!controls && filter) {
         controls = document.createElement('div');

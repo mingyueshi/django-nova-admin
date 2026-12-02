@@ -23,7 +23,8 @@ run('Form values and label semantics are unchanged', {}, d => {assert.equal(d.qu
 function changelist({structure = 'external', body = 'nova-admin', filter = true, table = true, toolbar = true, print = false,
     evaluate = true, saved = null, storageFails = false, writeFails = false,
     resizeObserver = true, rtl = false, resultId = '', viewport = 320, width = 1000,
-    filterGroups = 0, active = false, editable = false, desktop = true} = {}) {
+    filterGroups = 0, active = false, editable = false, desktop = true,
+    dateHierarchy = false, dateExtension = ''} = {}) {
     const groups = Array.from({length: filterGroups}, (_, index) => `<details data-filter-title="${index ? 'Category' : 'Status'}" ${index ? '' : 'open'}>
         <summary>By ${index ? 'category' : 'status'}</summary><ul>
         <li><a href="?q=kept&category=2&o=-1">All</a></li>
@@ -40,10 +41,26 @@ function changelist({structure = 'external', body = 'nova-admin', filter = true,
     const form = `<form id="changelist-form" method="post"><input name="csrfmiddlewaretoken" value="synthetic">${management}<select name="action"><option value="publish">Publish</option><option value="archive">Archive</option></select>${actionButton}${table ? `<div class="results" ${resultId ? `id="${resultId}"` : ''} style="direction:${rtl ? 'rtl' : 'ltr'}"><table><tbody><tr><td><input type="checkbox" name="_selected_action" value="3" checked></td><td>${fields}</td></tr></tbody></table></div>` : ''}<button type="submit" name="_save" value="Save">Save</button></form>`;
     const printTool = print ? '<div class="nova-changelist-controls" data-nova-print-tool hidden><button type="button" data-nova-print hidden>Print current page</button></div>' : '';
     const searchMarkup = (toolbar ? `<div id="toolbar">${search}</div>` : search) + printTool;
+    const dateQuery = '?q=kept%20%26%20search&amp;o=-1.2&amp;_facets=True&amp;tag=one&amp;tag=two&amp;category=2&amp;status=active';
+    const dateChoices = dateHierarchy === 'empty' ? '' : dateHierarchy === 'current' ? '<span>2026 年 12 月</span>' : [
+        `<a href="${dateQuery}">全部日期</a>`,
+        `<a href="${dateQuery}&amp;starts_on__year=2026">2026 年</a>`,
+        `<a href="${dateQuery}&amp;starts_on__year=2026&amp;starts_on__month=12">12 月</a>`,
+    ].map(link => dateHierarchy === 'legacy' ? `<li>${link}</li>` : link).join('\n');
+    const dateLinks = dateHierarchy === 'legacy' ? `<div class="xfull"><ul class="toplinks">${dateChoices}</ul></div>`
+        : `<nav class="toplinks"${structure === 'internal' ? ' aria-labelledby="date-hierarchy-label"' : ''}>
+            ${structure === 'internal' ? '<span id="date-hierarchy-label">Filter by 专题开始日期</span>' : ''}
+            ${dateChoices}
+        </nav>`;
+    const dateMarkup = dateHierarchy ? `<section class="nova-date-hierarchy" data-nova-date-hierarchy aria-labelledby="nova-date-hierarchy-heading">
+        <h3 id="nova-date-hierarchy-heading">专题开始日期</h3>
+        <!-- Native date navigation; whitespace and comments are permitted. -->
+        ${dateLinks}
+    </section>` : '';
     const inner = structure === 'internal'
-        ? `<div class="changelist-form-container">${filterHtml}<div>${searchMarkup}${form}</div></div>`
-        : `<div class="changelist-form-container">${searchMarkup}${form}</div>${filterHtml}`;
-    const dom = new JSDOM(`<body class="${body}"><script data-nova-search-placeholder="Search records…" data-nova-show-filters="显示过滤器" data-nova-hide-filters="隐藏过滤器" data-nova-scroll-table="横向滚动表格" data-nova-scroll-left="向左滚动表格" data-nova-scroll-right="向右滚动表格"></script><div id="changelist" class="module filtered">${active ? '<span data-nova-workbench-active hidden>已应用</span>' : ''}${inner}</div></body>`, {runScripts:'outside-only', url:'https://admin.example.test/admin/catalog/product/?q=kept'});
+        ? `<div class="changelist-form-container">${filterHtml}<div>${searchMarkup}${dateMarkup}${dateExtension}${form}</div></div>`
+        : `<div class="changelist-form-container">${searchMarkup}${dateMarkup}${dateExtension}${form}</div>${filterHtml}`;
+    const dom = new JSDOM(`<body class="${body}"><script data-nova-search-placeholder="Search records…" data-nova-filters="筛选" data-nova-show-filters="显示过滤器" data-nova-hide-filters="隐藏过滤器" data-nova-scroll-table="横向滚动表格" data-nova-scroll-left="向左滚动表格" data-nova-scroll-right="向右滚动表格"></script><div id="changelist" class="module${filter ? ' filtered' : ''}">${active ? '<span data-nova-workbench-active hidden>已应用</span>' : ''}${inner}</div></body>`, {runScripts:'outside-only', url:'https://admin.example.test/admin/catalog/product/?q=kept'});
     const {window: w} = dom;
     const d = w.document;
     w.matchMedia = media => ({media, matches: desktop, addEventListener() {}, removeEventListener() {}});
@@ -282,6 +299,270 @@ for (const structure of ['external', 'internal']) {
         }
     }
 }
+// The date_hierarchy block may be extended with independent business forms.
+// Only the explicit, control-free native navigation may join the filter.
+const dateExport = `<form id="date-export" method="post" action="/admin/catalog/product/export/">
+    <input type="hidden" name="csrfmiddlewaretoken" value="export-synthetic">
+    <textarea name="export_note">Initial note</textarea>
+    <button type="submit" name="_export_csv" value="1">Export CSV</button>
+</form><input name="export_extra" form="date-export" value="external owner">`;
+for (const structure of ['external', 'internal']) {
+    for (const filter of [false, true]) {
+        for (const workbench of [false, true]) {
+            checkList(`${structure}, ${filter ? 'existing' : 'date-only'} sidebar, ${workbench ? 'workbench' : 'default'}: native date links move without changing GET or independent POST contracts`, {
+                structure, filter, body: `nova-admin${workbench ? ' nova-list-workbench' : ''}`,
+                dateHierarchy: true, dateExtension: dateExport, editable: true, evaluate: false,
+            }, f => {
+                const dates = query(f, '[data-nova-date-hierarchy]');
+                const dateParent = dates.parentNode;
+                const remainingSiblings = [...dateParent.childNodes].filter(node => node !== dates);
+                const originalFilter = query(f, '#changelist-filter');
+                const filterPosition = originalFilter && [originalFilter.parentNode, originalFilter.previousElementSibling, originalFilter.nextElementSibling];
+                const filterChildren = originalFilter && [...originalFilter.childNodes];
+                const navigation = dates.querySelector('.toplinks');
+                const links = [...navigation.querySelectorAll('a')];
+                const linkMarkup = links.map(link => link.outerHTML);
+                const clickedBeforeEnhancement = [];
+                for (const link of links) link.addEventListener('click', () => clickedBeforeEnhancement.push(link));
+                const forms = [...f.d.forms];
+                const formParents = forms.map(form => form.parentNode);
+                const controls = [...f.d.querySelectorAll('input, select, textarea, button')];
+                const owners = controls.map(control => control.form);
+                const parents = controls.map(control => control.parentNode);
+                query(f, '#searchbar').value = 'unsaved & search';
+                query(f, '[name="form-0-stock"]').value = '31';
+                query(f, '[name="form-0-featured"]').checked = false;
+                query(f, '[name="action"]').value = 'archive';
+                query(f, '[name="export_note"]').value = 'unsaved export & note';
+                const payloads = forms.map(form => contents(f.w, form));
+                f.w.eval(script);
+                const sidebar = query(f, '#changelist-filter');
+                assert.equal(dates.parentNode, sidebar);
+                assert.equal(sidebar.lastElementChild, dates);
+                assert.equal(dates.querySelector('.toplinks'), navigation);
+                assert.equal(dates.hidden, false);
+                assert.deepEqual([...dateParent.childNodes], remainingSiblings);
+                if (originalFilter) {
+                    assert.equal(sidebar, originalFilter);
+                    assert.deepEqual([sidebar.parentNode, sidebar.previousElementSibling, sidebar.nextElementSibling], filterPosition);
+                    assert.deepEqual([...sidebar.childNodes], [...filterChildren, dates]);
+                } else {
+                    assert.equal(sidebar.tagName, 'ASIDE');
+                    assert.equal(sidebar.parentNode, query(f, '#changelist'));
+                    assert.equal(query(f, '#changelist').lastElementChild, sidebar);
+                    assert.equal(f.d.getElementById(sidebar.getAttribute('aria-labelledby')).textContent, '筛选');
+                    assert.equal(query(f, '#changelist').classList.contains('filtered'), true);
+                }
+                assert.equal(f.d.getElementById(dates.getAttribute('aria-labelledby')).textContent, '专题开始日期');
+                if (structure === 'internal') {
+                    assert.equal(navigation.getAttribute('aria-labelledby'), 'date-hierarchy-label');
+                    assert.equal(query(f, '#date-hierarchy-label').textContent, '专题开始日期');
+                } else assert.equal(query(f, '#date-hierarchy-label'), null);
+                assert.deepEqual([...navigation.querySelectorAll('a')], links);
+                assert.deepEqual(links.map(link => link.outerHTML), linkMarkup);
+                for (const [index, link] of links.entries()) {
+                    const params = new URL(link.href).searchParams;
+                    assert.equal(params.get('q'), 'kept & search');
+                    assert.equal(params.get('o'), '-1.2');
+                    assert.equal(params.get('_facets'), 'True');
+                    assert.deepEqual(params.getAll('tag'), ['one', 'two']);
+                    assert.equal(params.get('category'), '2');
+                    assert.equal(params.get('status'), 'active');
+                    assert.equal(params.get('starts_on__year'), index ? '2026' : null);
+                    assert.equal(params.get('starts_on__month'), index === 2 ? '12' : null);
+                }
+                const clicked = [];
+                const observeNavigation = event => {
+                    if (!links.includes(event.target)) return;
+                    clicked.push({node: event.target, href: event.target.href, intercepted: event.defaultPrevented});
+                    event.preventDefault(); // Keep jsdom local after observing the native click.
+                };
+                f.w.addEventListener('click', observeNavigation);
+                links.forEach(link => link.click());
+                f.w.removeEventListener('click', observeNavigation);
+                assert.deepEqual(clicked, links.map(link => ({node: link, href: link.href, intercepted: false})));
+                assert.deepEqual(clickedBeforeEnhancement, links);
+                assert.deepEqual([...f.d.forms], forms);
+                assert.deepEqual(forms.map(form => form.parentNode), formParents);
+                assert.deepEqual(forms.map(form => contents(f.w, form)), payloads);
+                assert.deepEqual(controls.map(control => control.form), owners);
+                assert.deepEqual(controls.map(control => control.parentNode), parents);
+                assert.equal(query(f, '#date-export').closest('#changelist-filter'), null);
+                assert.equal(query(f, '[name="export_extra"]').form, query(f, '#date-export'));
+                assert.equal(query(f, 'form form'), null);
+                for (const [formId, buttonName] of [['date-export', '_export_csv'], ['changelist-form', '_save']]) {
+                    const form = f.d.getElementById(formId);
+                    const submissions = [];
+                    form.addEventListener('submit', event => {
+                        event.preventDefault();
+                        submissions.push(new Map(new f.w.FormData(form, event.submitter)));
+                    });
+                    query(f, `button[name="${buttonName}"]`).click();
+                    assert.equal(submissions.length, 1);
+                    const [payload] = submissions;
+                    if (formId === 'date-export') {
+                        assert.equal(form.method, 'post');
+                        assert.equal(form.getAttribute('action'), '/admin/catalog/product/export/');
+                        assert.deepEqual([...payload], [['csrfmiddlewaretoken', 'export-synthetic'], ['export_note', 'unsaved export & note'], ['_export_csv', '1'], ['export_extra', 'external owner']]);
+                    } else {
+                        assert.equal(payload.get('_save'), 'Save');
+                        assert.equal(payload.get('form-0-stock'), '31');
+                        assert.equal(payload.get('form-TOTAL_FORMS'), '1');
+                        assert.equal(payload.get('action'), 'archive');
+                        assert.equal(payload.get('csrfmiddlewaretoken'), 'synthetic');
+                        assert.equal(payload.has('form-0-featured'), false);
+                        assert.equal(payload.has('export_note'), false);
+                    }
+                    assert.equal(payload.has('q'), false);
+                }
+                assert.deepEqual(contents(f.w, query(f, '#changelist-search')), [['q', 'unsaved & search'], ['category', '2']]);
+                assert.equal(f.w.location.search, '?q=kept');
+                f.w.eval(script);
+                assert.equal(f.d.querySelectorAll('#changelist-filter').length, 1);
+                assert.equal(f.d.querySelectorAll('[data-nova-date-hierarchy]').length, 1);
+                assert.equal(f.d.querySelectorAll('.nova-filter-toggle').length, 1);
+                assert.equal(sidebar.lastElementChild, dates);
+            });
+        }
+        for (const dateHierarchy of ['empty', 'current']) {
+            checkList(`${structure}, ${filter ? 'existing' : 'no'} filter: ${dateHierarchy} dates create no sidebar or date toggle`, {
+                structure, filter, dateHierarchy, evaluate: false,
+            }, f => {
+                const dates = query(f, '[data-nova-date-hierarchy]');
+                const position = [dates.parentNode, dates.previousElementSibling, dates.nextElementSibling];
+                const markup = dates.innerHTML;
+                const sidebar = query(f, '#changelist-filter');
+                const children = sidebar && [...sidebar.childNodes];
+                f.w.eval(script);
+                assert.deepEqual([dates.parentNode, dates.previousElementSibling, dates.nextElementSibling], position);
+                assert.equal(dates.innerHTML, markup);
+                assert.equal(dates.hidden, dateHierarchy === 'empty');
+                assert.equal(query(f, '#changelist-filter'), sidebar);
+                if (sidebar) assert.deepEqual([...sidebar.childNodes], children);
+                assert.equal(f.d.querySelectorAll('.nova-filter-toggle').length, filter ? 1 : 0);
+                assert.equal(query(f, '#changelist').classList.contains('filtered'), filter);
+            });
+        }
+        for (const fallback of ['native', 'nojs']) {
+            checkList(`${structure}, ${filter ? 'existing' : 'no'} filter: ${fallback} leaves date navigation and export form untouched`, {
+                structure, filter, dateHierarchy: true, dateExtension: dateExport,
+                body: fallback === 'native' ? 'nova-list-workbench' : 'nova-admin nova-list-workbench',
+                evaluate: fallback !== 'nojs',
+            }, f => {
+                assert.equal(f.d.body.innerHTML, f.before);
+                assert.equal(query(f, '[data-nova-date-hierarchy]').closest('#changelist-filter'), null);
+                assert.equal(query(f, '.nova-filter-toggle'), null);
+                assert.equal(query(f, '[name="export_note"]').form, query(f, '#date-export'));
+                if (structure === 'internal') assert.equal(query(f, '#date-hierarchy-label').textContent, 'Filter by 专题开始日期');
+            });
+        }
+    }
+    checkList(`${structure}: selected day remains the original non-interactive text node`, {
+        structure, filter: false, dateHierarchy: true, evaluate: false,
+    }, f => {
+        const navigation = query(f, '.toplinks');
+        const currentText = f.d.createTextNode(' 2026 年 12 月 3 日 ');
+        navigation.lastElementChild.replaceWith(currentText);
+        const links = [...navigation.querySelectorAll('a')];
+        const hrefs = links.map(link => link.getAttribute('href'));
+        f.w.eval(script);
+        const current = navigation.querySelector('.nova-date-current');
+        assert.equal(current.tagName, 'SPAN');
+        assert.equal(current.getAttribute('aria-current'), 'date');
+        assert.equal(current.firstChild, currentText);
+        assert.equal(current.textContent, ' 2026 年 12 月 3 日 ');
+        assert.equal(current.hasAttribute('href'), false);
+        assert.equal(current.hasAttribute('tabindex'), false);
+        assert.equal(current.closest('a, button'), null);
+        assert.equal(current.querySelector('a, button'), null);
+        assert.deepEqual([...navigation.querySelectorAll('a')], links);
+        assert.deepEqual(links.map(link => link.getAttribute('href')), hrefs);
+        assert.equal(navigation.closest('#changelist-filter'), query(f, '#changelist-filter'));
+        f.w.eval(script);
+        assert.equal(navigation.querySelectorAll('.nova-date-current').length, 1);
+        assert.equal(current.firstChild, currentText);
+    });
+    checkList(`${structure}: date-only sidebar restores saved collapse, Escape focus and model-scoped preference`, {
+        structure, filter: false, dateHierarchy: true, saved: '1',
+    }, f => {
+        const sidebar = query(f, '#changelist-filter');
+        const toggle = query(f, '.nova-filter-toggle');
+        const link = query(f, '.toplinks a');
+        const otherKey = 'nova.changelist.filters:/admin/catalog/tag/';
+        f.w.sessionStorage.setItem(otherKey, '0');
+        assert.equal(sidebar.hidden, true);
+        assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(toggle.closest('form'), null);
+        toggle.click();
+        link.focus();
+        const escape = new f.w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true});
+        link.dispatchEvent(escape);
+        assert.equal(escape.defaultPrevented, true);
+        assert.equal(sidebar.hidden, true);
+        assert.equal(f.d.activeElement, toggle);
+        assert.equal(f.w.sessionStorage.getItem(f.storageKey), '1');
+        assert.equal(f.w.sessionStorage.getItem(otherKey), '0');
+        toggle.click();
+        assert.equal(sidebar.hidden, false);
+        assert.equal(f.w.sessionStorage.getItem(f.storageKey), '0');
+        link.focus();
+        toggle.click();
+        assert.equal(f.d.activeElement, toggle);
+        f.w.eval(script);
+        assert.equal(query(f, '#changelist-filter'), sidebar);
+        assert.equal(f.d.querySelectorAll('.nova-filter-toggle').length, 1);
+    });
+}
+for (const filter of [false, true]) {
+    checkList(`Legacy xfull date list with ${filter ? 'existing' : 'no'} filter preserves its wrapper and links`, {
+        filter, dateHierarchy: 'legacy', evaluate: false,
+    }, f => {
+        const dates = query(f, '[data-nova-date-hierarchy]');
+        const box = dates.querySelector('.xfull');
+        const original = dates.innerHTML;
+        const links = [...dates.querySelectorAll('a')];
+        f.w.eval(script);
+        assert.equal(dates.parentNode, query(f, '#changelist-filter'));
+        assert.equal(dates.querySelector('.xfull'), box);
+        assert.equal(dates.innerHTML, original);
+        assert.deepEqual([...dates.querySelectorAll('a')], links);
+    });
+}
+const dateHostCases = [
+    ['extra message beside date links', true, dates => dates.insertAdjacentHTML('beforeend', '<p>Export requires approval.</p>')],
+    ['extra message inside native navigation', true, dates => dates.querySelector('.toplinks').insertAdjacentHTML('beforeend', '<p>Host calendar instructions remain here.</p>')],
+    ['extra message without date links', 'empty', dates => dates.insertAdjacentHTML('beforeend', '<p>No matching dates; export is still available.</p>')],
+    ['custom navigation without links', 'empty', dates => dates.querySelector('.toplinks').insertAdjacentHTML('beforeend', '<strong>No dates in this workspace.</strong>')],
+    ['custom wrapper without native navigation', true, dates => {dates.querySelector('.toplinks').remove(); dates.insertAdjacentHTML('beforeend', '<p>Host calendar unavailable.</p>');}],
+    ['business form inside wrapper', true, dates => dates.insertAdjacentHTML('beforeend', '<form id="host-date-form" method="post"><input name="host_note" value="unsaved host note"><button name="export" value="1">Export</button></form>')],
+    ['control inside native navigation', true, dates => dates.querySelector('.toplinks').insertAdjacentHTML('beforeend', '<input name="host_date" value="2026" form="changelist-form">')],
+    ['wrapper owned by a business form', true, dates => {const form = dates.ownerDocument.createElement('form'); form.id = 'host-date-form'; form.method = 'post'; dates.before(form); form.append(dates); form.insertAdjacentHTML('beforeend', '<input name="host_note" value="unsaved host note">');}],
+];
+for (const structure of ['external', 'internal']) {
+    for (const [name, dateHierarchy, customize] of dateHostCases) {
+        checkList(`${structure}: ${name} is neither moved nor hidden`, {
+            structure, filter: false, dateHierarchy, evaluate: false,
+        }, f => {
+            const dates = query(f, '[data-nova-date-hierarchy]');
+            customize(dates);
+            const position = [dates.parentNode, dates.previousElementSibling, dates.nextElementSibling];
+            const markup = dates.outerHTML;
+            const forms = [...f.d.forms];
+            const payloads = forms.map(form => contents(f.w, form));
+            const controls = [...f.d.querySelectorAll('input, select, textarea, button')];
+            const owners = controls.map(control => control.form);
+            f.w.eval(script);
+            assert.deepEqual([dates.parentNode, dates.previousElementSibling, dates.nextElementSibling], position);
+            assert.equal(dates.outerHTML, markup);
+            assert.equal(dates.hidden, false);
+            assert.equal(query(f, '#changelist-filter, .nova-filter-toggle'), null);
+            assert.deepEqual([...f.d.forms], forms);
+            assert.deepEqual(forms.map(form => contents(f.w, form)), payloads);
+            assert.deepEqual(controls.map(control => control.form), owners);
+        });
+    }
+}
+
 checkList('No JavaScript leaves the original filter visible', {evaluate:false}, f => {
     assert.equal(query(f, '#changelist-filter').hidden, false);
     assert.equal(query(f, '.nova-filter-toggle'), null);

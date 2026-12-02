@@ -282,12 +282,12 @@
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/list-controls.css": {
-      "bytes": 7083,
-      "gzip_bytes": 1839,
-      "sha256": "7be3ff2dbaff2202c0aeb3cb746eca428788c06cdad5eb9a9c6294c64d2ce414",
+      "bytes": 9252,
+      "gzip_bytes": 2290,
+      "sha256": "a903ae05e263dc540b73afb1ee22fec32d355cf37e4000158658340e14302f20",
       "limits": {
-        "bytes": 7792,
-        "gzip_bytes": 2023
+        "bytes": 10178,
+        "gzip_bytes": 2519
       }
     },
     "django-theme/src/nova_admin/static/nova_admin/list-selection.css": {

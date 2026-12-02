@@ -24,6 +24,23 @@ body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container { 
 body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container > div { width: 100%; max-width: 100%; }
 body.nova-admin #changelist.nova-filters-collapsed .changelist-form-container:has(> #changelist-filter) > div { max-width: 100%; }
 body.nova-admin #changelist.nova-filters-collapsed :is(.results, #toolbar, .xfull) { width: auto; }
+/* Keep Django's year/month/day links intact, with one field heading and a
+   separate parent link. Without JavaScript the same navigation stays in place. */
+body.nova-admin .nova-date-hierarchy { margin-block: 0 16px; }
+body.nova-admin #changelist-filter .nova-date-hierarchy { margin: 0; padding: 16px; border-block-start: 1px solid var(--hairline-color); }
+body.nova-admin #changelist-filter > h2:has(+ .nova-date-hierarchy) { margin-block-end: 0; }
+body.nova-admin #changelist-filter > h2 + .nova-date-hierarchy { border-block-start: 0; }
+body.nova-admin .nova-date-hierarchy #nova-date-hierarchy-heading { margin: 0 0 10px; padding: 0; color: var(--body-loud-color); font-size: 13px; font-weight: 600; }
+body.nova-admin #changelist .nova-date-hierarchy :is(.xfull, .toplinks) { width: auto; margin: 0; padding: 0; background: transparent; border: 0; }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks { display: flex; flex-direction: column; align-items: stretch; gap: 4px; line-height: 1.5; font-weight: 400; }
+body.nova-admin .nova-date-hierarchy #date-hierarchy-label { display: none; }
+body.nova-admin #changelist-filter .nova-date-hierarchy .toplinks li { float: none; margin: 0; padding: 0; }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks :is(a, .nova-date-current) { display: block; box-sizing: border-box; min-height: var(--nova-touch-min, 36px); padding: 7px 10px; border-radius: var(--nova-small-radius, 6px); white-space: normal; overflow-wrap: anywhere; font-weight: 400; color: var(--body-fg); text-decoration: none; }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks a:hover { background: var(--nova-hover); }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks :is(.date-back, .date-back a) { font-weight: 600; color: var(--body-quiet-color); }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks .date-back { margin-block-end: 6px; }
+body.nova-admin #changelist .nova-date-hierarchy .toplinks .nova-date-current { background: var(--selected-bg); font-weight: 600; }
 body.nova-admin .nova-results-scroll-tools {
   display: flex;
   position: sticky;
