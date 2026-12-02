@@ -1,8 +1,8 @@
-# Nova Django Admin Theme 0.6.4
+# Nova Django Admin Theme 0.6.5
 
-`0.6.4` 增加可复用的按钮、Django BoundField、表单网格和样式入口，供自定义后台工作页使用；商品工具新增“基础控件”会话演练，并在审批详情、价格查询、资金确认三类业务页接入。接口和安全边界见[基础控件](BASIC_COMPONENTS.md)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.4_2026-12-03.md)（该记录不随 sdist 分发）。
+`0.6.5` 统一模型列表和自定义列表的桌面右侧筛选区，手机使用可折叠单列布局；保留原生筛选链接、计数、清除、排序、分页、批量操作、表单归属及原生外观回退。商品查询、核对清单、价格查询、运营商品目录、异常队列及商品分析均已接入，价格金额保持完整并在报价表内局部横滚。共享接入方式见[工作页与右侧筛选](WORKSPACES.md#自定义列表的右侧筛选)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.5_2026-12-03.md)（该记录不随 sdist 分发）。
 
-本版没有新增运行时依赖、组件 JavaScript 或模型迁移。升级后请重新收集静态资源；wheel 仍不含 Demo。`0.6.3` 的账户精度、分发修复和关联业务演示保持，只有从更早版本升级源码 Demo 才涉及该版新增迁移。历史范围见[变更记录](CHANGELOG.md)和[关联业务演示](DEMO_WORKFLOWS.md)。
+沿用 `0.6.4` 的可复用按钮、Django BoundField、表单网格和真实“基础控件”会话演练，接口和安全边界见[基础控件](BASIC_COMPONENTS.md)。本版没有新增运行时依赖或模型迁移。升级后请重新收集静态资源并更新缓存；wheel 仍不含 Demo。`0.6.3` 的账户精度、分发修复和关联业务演示保持，只有从更早版本升级源码 Demo 才涉及该版新增迁移。历史范围见[变更记录](CHANGELOG.md)和[关联业务演示](DEMO_WORKFLOWS.md)。
 
 既有的可选品牌/令牌/导航扩展、自检与上游漂移工具继续保留；核心仍无额外依赖。可选 Axes 登录桥接只在项目显式选择 security extra 与对应登录表单后启用。入口见 [BRANDING.md](BRANDING.md)、[NAVIGATION_EXTENSIONS.md](NAVIGATION_EXTENSIONS.md)、[UPSTREAM_DRIFT.md](UPSTREAM_DRIFT.md)。维护范围与既有测试记录分别见 [COMPATIBILITY.md](COMPATIBILITY.md) 和 [TEST_REPORT.md](TEST_REPORT.md)，本版实际结果以页首发布说明为准。
 
@@ -12,7 +12,7 @@
 
 # Nova · 原生 Django Admin 可逆主题
 
-Nova 0.6.4 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
+Nova 0.6.5 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
 
 ## 覆盖范围与边界
 

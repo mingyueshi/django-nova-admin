@@ -1,8 +1,8 @@
 # NOVA Admin
 
-版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.4** · 状态更新：2026-12-03
+版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.5** · 状态更新：2026-12-03
 
-当前主题新增可复用按钮、Django 字段与表单网格，提供真实会话演练并接入三类业务页。使用方法见[基础控件](django-theme/BASIC_COMPONENTS.md)，发行范围与验证记录见 [0.6.4 发布说明](docs/RELEASE_0.6.4_2026-12-03.md)。[本地五件发行产物](releases/django-theme/0.6.4/)已生成并通过独立 wheel 验收，固定源码与文件摘要见[最终证据](docs/RELEASE_0.6.4_EVIDENCE.json)。
+当前主题统一模型列表及自定义列表的桌面右侧筛选区，手机保留可折叠单列布局，并沿用可复用按钮、Django 字段与表单网格。使用方法见[工作页与右侧筛选](django-theme/WORKSPACES.md#自定义列表的右侧筛选)和[基础控件](django-theme/BASIC_COMPONENTS.md)，发行范围与验证记录见 [0.6.5 发布说明](docs/RELEASE_0.6.5_2026-12-03.md)。本地交付目录为 [releases/django-theme/0.6.5/](releases/django-theme/0.6.5/)；构建源码、包摘要与最终 wheel 验收将在发行说明中按实际结果绑定。历史 [0.6.4 五件产物](releases/django-theme/0.6.4/)及其[验收记录](docs/RELEASE_0.6.4_EVIDENCE.json)保持原样。
 
 现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；2026-10-26 的仓库与未提交候选历史状态见下节。
 
@@ -262,7 +262,13 @@ npm run check:login-css
 
 这不是把前端分页连接到生产后端。原生项目级分页示例、允许值和接入边界见主题指南。
 
-## 0.6.4 主题本地发行
+## 0.6.5 主题本地发行
+
+本版统一模型列表与六类自定义列表的右侧筛选区，保留原生查询、计数、清除、排序、分页、批量操作和表单归属；窄屏使用可折叠单列，价格金额保持完整并局部横滚。沿用 0.6.4 的基础控件，没有新增运行时依赖或模型迁移。使用方式见[工作页](django-theme/WORKSPACES.md)，发行记录见 [0.6.5 发布说明](docs/RELEASE_0.6.5_2026-12-03.md)，固定交付目录为 `releases/django-theme/0.6.5/`。
+
+本轮功能源码已完成 158 项后端定向测试、三引擎列表布局与流程自测、总控独立 26 组页面布局及 3 组价格宽度复验；最终锁定 Linux quick 43/43 通过。仅更新批准的 8 张列表截图，其他 304 张保持不变，并保留之前的字形差异记录；没有运行 full 配色矩阵。本版构建来源及最终 wheel 安装验收按实际完成结果记入发行说明，不复用旧版包验收结论。
+
+## 0.6.4 历史主题本地发行
 
 本版将按钮、Django BoundField、表单网格和样式入口作为可安装主题 API，新增商品工具“基础控件”的真实 GET/POST 会话演练，并在审批详情、价格查询、资金确认页复用。没有新增运行时依赖或模型迁移；预览版本保持 1.8.0。使用合同见[基础控件](django-theme/BASIC_COMPONENTS.md)，验证与升级说明见 [0.6.4 发布说明](docs/RELEASE_0.6.4_2026-12-03.md)。wheel、sdist、静态归档及摘要的固定目录为 `releases/django-theme/0.6.4/`；本地发行不表示已创建公开 Release、上传 PyPI 或部署下游。
 
