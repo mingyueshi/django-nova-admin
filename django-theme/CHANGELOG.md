@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.3 · 2026-12-02
+
+- 修复 Demo SQLite 会员余额的小数误差：付款、充值及兑换在数据库条件检查和原子写入时统一按两位小数处理，兼容旧算法遗留误差，保留事务、幂等和额度上限。
+- 修复 sdist 漏装五个 catalog Demo JS，分发清单与回归检查同步；wheel 仍不包含 Demo。
+- Demo 增加保留原始证据的回执追加确认、全额退款/退货及不可变流水，按原订单分组统计退款和净收；销售退款不撤销来源于充值的佣金。
+- 增加可重复配置的只读/操作/审批角色及关联商品专题，覆盖 StackedInline、GenericInline、filter_vertical、date_hierarchy、save_as、真实 popup 保存和跨页批量操作；新增隔离浏览器工具与可选规模种子、查询预算。
+- 沿用 0.6.2 已发布的按内容自适应侧栏与空结果布局，纳入截至 `732358b` 的后续视觉基线更新和错误页截图滚动稳定化；该提交未修改主题运行时的自动滚动行为。
+- 主题无新增模型迁移；源码 Demo 新增 `catalog/0014_native_collection_variants` 和 `operations/0009_payment_confirmations_and_sale_refunds`。安装主题后运行宿主的 `collectstatic` 与缓存更新流程；只有使用源码 Demo 才需执行其 `migrate`。本次为本地发行，不表示已上传 PyPI、创建 GitHub Release 或部署。
+
 ## 0.6.2 · 2026-12-02
 
 - 桌面侧栏根据站点名和菜单内容调整宽度，超长标题可悬停查看全名。

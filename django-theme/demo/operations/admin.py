@@ -16,11 +16,12 @@ from django.utils import timezone
 from catalog.models import Product
 from catalog.navigation import positive_id
 from .common import StaleEdit
+from .finance_admin import ReceiptConfirmationMixin, SaleRefundMixin
 from .models import (Application, ApplicationEvent, BalanceEntry, Batch, DemoSite, Feed, Holding, MemberAccount,
                      OrderCase, OrderEntry, PaymentChannel, PaymentReceipt, Quote, Review, ReviewDecision,
                      SaleDelivery, SaleOrder, SiteProduct, SourceOffer, TopUp, Voucher, VoucherBatch, VoucherRedemption)
 from .models import AgentMovement, Commission, PayoutReceipt, Promoter, Referral, Withdrawal
-from .models import BusinessReport, ReportLine, SiteGroup
+from .models import BusinessReport, PaymentReceiptEvent, ReportLine, SaleRefund, SiteGroup
 from .reports import EVENTS, METRICS, event_window, refresh_report, report_bounds
 from .payments import BalanceLimit, reconcile_receipt
 from .promotions import PromotionError, record_payout, review_withdrawal, settle_commission, submit_withdrawal
@@ -306,6 +307,21 @@ class ReceiptInline(admin.TabularInline):
         return False
 
 
+class ReceiptEventInline(admin.TabularInline):
+    model = PaymentReceiptEvent
+    fields = ("recorded_at", "evidence_reference", "channel", "amount", "note", "result", "operator")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+    show_change_link = True
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(TopUp)
 class TopUpAdmin(FinancialRecordAdmin):
     list_display = ("number", "site", "account", "channel", "amount", "created_at", "credited_at")
@@ -341,7 +357,7 @@ class TopUpAdmin(FinancialRecordAdmin):
 
 
 @admin.register(PaymentReceipt)
-class PaymentReceiptAdmin(FinancialRecordAdmin):
+class PaymentReceiptAdmin(ReceiptConfirmationMixin, FinancialRecordAdmin):
     list_display = ("reference", "order", "channel", "amount", "confirmed", "result", "operator")
     list_select_related = ("channel", "order")
     list_filter = ("result", "channel", "confirmed")
@@ -349,6 +365,10 @@ class PaymentReceiptAdmin(FinancialRecordAdmin):
     raw_id_fields = ("order",)
     readonly_fields = ("received_at", "result", "processed_at", "operator")
     actions = ("reconcile",)
+    inlines = (ReceiptEventInline,)
+
+    def get_inlines(self, request, obj=None):
+        return self.inlines if obj else ()
 
     def has_reconcile_permission(self, request):
         return request.user.has_perm("operations.reconcile_paymentreceipt")
@@ -371,13 +391,21 @@ class PaymentReceiptAdmin(FinancialRecordAdmin):
             self.message_user(request, f"{limits} 笔将超出账户余额上限，仍待核对。", level=messages.WARNING)
 
 
+@admin.register(PaymentReceiptEvent)
+class PaymentReceiptEventAdmin(HistoryAdmin):
+    list_display = ("receipt", "evidence_reference", "channel", "amount", "result", "operator", "recorded_at")
+    list_select_related = ("receipt", "channel")
+    list_filter = ("result", "channel")
+    search_fields = ("receipt__reference", "receipt__order__number", "evidence_reference", "note", "operator")
+
+
 @admin.register(BalanceEntry)
 class BalanceEntryAdmin(HistoryAdmin):
-    list_display = ("recorded_at", "account", "reason", "difference", "before", "after", "receipt", "sale", "operator")
-    list_select_related = ("account__customer", "receipt", "sale")
+    list_display = ("recorded_at", "account", "reason", "difference", "before", "after", "receipt", "sale", "refund", "operator")
+    list_select_related = ("account__customer", "receipt", "sale", "refund__order")
     list_filter = ("reason", "recorded_at")
     search_fields = ("account__customer__name", "account__customer__member_code",
-                     "receipt__reference", "receipt__order__number", "sale__number",
+                     "receipt__reference", "receipt__order__number", "sale__number", "refund__order__number",
                      "redemption__voucher__batch__number", "redemption__voucher__code", "operator")
 
     @admin.display(description="变动金额（元）")
@@ -412,30 +440,37 @@ class SaleCaseInline(SaleEvidenceInline):
     fields = ("number", "issue", "closed")
 
 
+class SaleRefundInline(SaleEvidenceInline):
+    model = SaleRefund
+    fields = ("recorded_at", "kind", "amount", "quantity", "reason", "operator")
+
+
 class SaleProductChoice(forms.ModelChoiceField):
     def label_from_instance(self, product):
         return f"{product.name} · {product.sku} · ¥{product.price} · 可售 {product.stock} 件"
 
 
 @admin.register(SaleOrder)
-class SaleOrderAdmin(FinancialRecordAdmin):
+class SaleOrderAdmin(SaleRefundMixin, FinancialRecordAdmin):
     list_display = ("number", "site", "account", "product_name", "quantity", "unit_price", "total", "state", "created_at")
     list_select_related = ("account__customer", "site")
     list_filter = ("site", "site_group", "state")
     search_fields = ("number", "sku", "product_name", "account__customer__name", "account__customer__member_code")
     actions = ("pay", "dispatch", "cancel")
-    inlines = (SalePaymentInline, SaleDeliveryInline, SaleCaseInline)
+    inlines = (SalePaymentInline, SaleDeliveryInline, SaleCaseInline, SaleRefundInline)
 
     def lookup_allowed(self, lookup, value, request):
         if lookup in {"debit__recorded_at__gte", "debit__recorded_at__lt",
-                      "delivery__recorded_at__gte", "delivery__recorded_at__lt"}:
+                      "delivery__recorded_at__gte", "delivery__recorded_at__lt",
+                      "refund__recorded_at__gte", "refund__recorded_at__lt", "refund__kind"}:
             return True
         return super().lookup_allowed(lookup, value, request)
 
     def get_readonly_fields(self, request, obj=None):
         if obj:
-            return ("site_group", "product_name", "sku", "unit_price", "total", "state", "created_at", "cancelled_at", "cancelled_by")
-        return ()
+            return (*super().get_readonly_fields(request, obj), "site_group", "product_name", "sku", "unit_price",
+                    "total", "state", "created_at", "cancelled_at", "cancelled_by")
+        return super().get_readonly_fields(request, obj)
 
     def get_inlines(self, request, obj=None):
         return self.inlines if obj else ()
@@ -485,6 +520,20 @@ class SaleDeliveryAdmin(HistoryAdmin):
     list_display = ("order", "stock_before", "stock_after", "held_before", "held_after", "operator", "recorded_at")
     list_select_related = ("order",)
     search_fields = ("order__number", "order__sku", "order__account__customer__member_code", "operator")
+
+
+class RefundBalanceInline(SaleEvidenceInline):
+    model = BalanceEntry
+    fields = ("recorded_at", "before", "after", "reason", "operator")
+
+
+@admin.register(SaleRefund)
+class SaleRefundAdmin(HistoryAdmin):
+    list_display = ("order", "kind", "amount", "quantity", "reason", "operator", "recorded_at")
+    list_select_related = ("order",)
+    list_filter = ("kind", "recorded_at")
+    search_fields = ("order__number", "order__sku", "order__account__customer__member_code", "reason", "operator")
+    inlines = (RefundBalanceInline,)
 
 
 @admin.register(VoucherBatch)
@@ -819,14 +868,15 @@ def report_values(record):
 
 @admin.register(BusinessReport)
 class BusinessReportAdmin(FinancialRecordAdmin):
-    list_display = ("__str__", "topup_total", "sales_total", "generated_at", "generated_by")
+    list_display = ("__str__", "topup_total", "sales_total", "refund_total", "net_sales_total", "generated_at", "generated_by")
     list_filter = ("period",)
     readonly_fields = ("generated_at", "generated_by")
     actions = ("refresh",)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
-            credited=Sum("lines__topup_amount", default=0), paid=Sum("lines__paid_amount", default=0))
+            credited=Sum("lines__topup_amount", default=0), paid=Sum("lines__paid_amount", default=0),
+            refunded=Sum("lines__refund_amount", default=0), net=Sum("lines__net_sales_amount", default=0))
 
     @admin.display(description="充值入账（元）", ordering="credited")
     def topup_total(self, obj):
@@ -835,6 +885,14 @@ class BusinessReportAdmin(FinancialRecordAdmin):
     @admin.display(description="商城实付（元）", ordering="paid")
     def sales_total(self, obj):
         return f"{obj.paid:.2f}"
+
+    @admin.display(description="商城退款（元）", ordering="refunded")
+    def refund_total(self, obj):
+        return f"{obj.refunded:.2f}"
+
+    @admin.display(description="商城净收（元）", ordering="net")
+    def net_sales_total(self, obj):
+        return f"{obj.net:.2f}"
 
     def has_refresh_permission(self, request):
         return request.user.has_perm("operations.refresh_businessreport")
@@ -889,7 +947,8 @@ class BusinessReportAdmin(FinancialRecordAdmin):
                     links = []
                     for event in events:
                         if values[event.count]:
-                            date_filters = {key: stamp.isoformat() for key, stamp in event_window(event, bounds).items()}
+                            date_filters = {key: value.isoformat() if hasattr(value, "isoformat") else value
+                                            for key, value in event_window(event, bounds).items()}
                             url = reverse(f"admin:operations_{event.model._meta.model_name}_changelist",
                                           query={**scope, **date_filters})
                             links.append({"label": event.label, "url": url})

@@ -120,7 +120,7 @@ def sdist_files(source):
     files = {p.name: p.read_bytes() for p in base.glob('*.md') if p.is_file() and not p.is_symlink()}
     for name in ('pyproject.toml', 'MANIFEST.in', 'LICENSE', 'requirements-test.txt'):
         files[name] = (base / name).read_bytes()
-    suffixes = {'demo': {'.py', '.html', '.css', '.webp', '.svg', '.json', '.po', '.mo', '.txt'},
+    suffixes = {'demo': {'.py', '.html', '.css', '.js', '.webp', '.svg', '.json', '.po', '.mo', '.txt'},
                 'tests': {'.py', '.json'}, 'tests/locale': {'.po', '.mo'},
                 'scripts': {'.py', '.sh', '.mjs', '.json'}}
     for folder, allowed in suffixes.items():
@@ -131,7 +131,7 @@ def sdist_files(source):
             if path.is_symlink():
                 raise ValueError('Symlink in sdist source')
             name = relative.as_posix()
-            if path.is_file() and (path.suffix in allowed or name == 'demo/operations/static/operations/editor.js'):
+            if path.is_file() and path.suffix in allowed:
                 files[name] = path.read_bytes()
     files.update({'src/' + name: data for name, data in runtime_files(source).items()})
     return files

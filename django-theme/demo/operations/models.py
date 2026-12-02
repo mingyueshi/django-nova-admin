@@ -316,7 +316,8 @@ class PaymentReceipt(models.Model):
     class Meta:
         verbose_name = verbose_name_plural = "支付回执"
         ordering = ["-received_at", "-pk"]
-        permissions = [("reconcile_paymentreceipt", "可核对支付回执并入账")]
+        permissions = [("reconcile_paymentreceipt", "可核对支付回执并入账"),
+                       ("confirm_paymentreceipt", "可追加渠道确认凭据并入账")]
         constraints = [
             models.UniqueConstraint(fields=["channel", "reference"], name="ops_receipt_channel_ref"),
             models.UniqueConstraint(fields=["order"], condition=models.Q(result="credited"), name="ops_one_credit_per_order"),
@@ -327,6 +328,32 @@ class PaymentReceipt(models.Model):
         return self.reference
 
 
+class PaymentReceiptEvent(models.Model):
+    """The channel's later confirmation supplements, rather than replaces, its first evidence."""
+
+    receipt = models.OneToOneField(PaymentReceipt, verbose_name="原支付回执", related_name="confirmation",
+                                  on_delete=models.PROTECT)
+    channel = models.ForeignKey(PaymentChannel, verbose_name="确认渠道", on_delete=models.PROTECT)
+    amount = models.DecimalField("确认实收金额（元）", max_digits=10, decimal_places=2)
+    evidence_reference = models.CharField("补充凭据编号", max_length=80)
+    note = models.CharField("确认或更正说明", max_length=200)
+    previous_result = models.CharField("追加前核对结果", max_length=16, choices=PaymentReceipt.Result.choices)
+    previous_processed_at = models.DateTimeField("原核对时间", null=True)
+    previous_operator = models.CharField("原核对人", max_length=150, blank=True)
+    result = models.CharField("本次核对结果", max_length=16, choices=PaymentReceipt.Result.choices)
+    operator = models.CharField("确认人", max_length=150)
+    recorded_at = models.DateTimeField("追加时间", default=timezone.now)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "回执确认事件"
+        ordering = ["-recorded_at", "-pk"]
+        default_permissions = ("view",)
+        constraints = [models.CheckConstraint(condition=models.Q(amount__gt=0), name="ops_confirmation_positive")]
+
+    def __str__(self):
+        return f"{self.receipt} · {self.evidence_reference}"
+
+
 class BalanceEntry(models.Model):
     account = models.ForeignKey(MemberAccount, verbose_name="会员账户", related_name="balance_entries", on_delete=models.PROTECT)
     receipt = models.OneToOneField(PaymentReceipt, verbose_name="支付回执", null=True, blank=True, on_delete=models.PROTECT)
@@ -334,6 +361,8 @@ class BalanceEntry(models.Model):
                                 related_name="debit", on_delete=models.PROTECT)
     redemption = models.OneToOneField("VoucherRedemption", verbose_name="兑换记录", null=True, blank=True,
                                       related_name="credit", on_delete=models.PROTECT)
+    refund = models.OneToOneField("SaleRefund", verbose_name="销售退款回执", null=True, blank=True,
+                                 related_name="credit", on_delete=models.PROTECT)
     before = models.DecimalField("变更前余额", max_digits=10, decimal_places=2)
     after = models.DecimalField("变更后余额", max_digits=10, decimal_places=2)
     reason = models.CharField("变更原因", max_length=100)
@@ -346,7 +375,10 @@ class BalanceEntry(models.Model):
         constraints = [models.CheckConstraint(
             condition=~(models.Q(receipt__isnull=False, sale__isnull=False) |
                         models.Q(receipt__isnull=False, redemption__isnull=False) |
-                        models.Q(sale__isnull=False, redemption__isnull=False)),
+                        models.Q(sale__isnull=False, redemption__isnull=False) |
+                        (models.Q(refund__isnull=False) & (
+                            models.Q(receipt__isnull=False) | models.Q(sale__isnull=False) |
+                            models.Q(redemption__isnull=False)))),
             name="ops_balance_single_origin")]
 
     def __str__(self):
@@ -359,6 +391,8 @@ class SaleOrder(SiteOrder):
         PAID = "paid", "已付款待发货"
         DELIVERED = "delivered", "已发货"
         CANCELLED = "cancelled", "已取消"
+        REFUNDED = "refunded", "未发货已退款"
+        RETURNED = "returned", "已退货退款"
 
     number = models.CharField("商城单号", max_length=40, unique=True)
     account = models.ForeignKey(MemberAccount, verbose_name="付款账户", on_delete=models.PROTECT)
@@ -377,7 +411,7 @@ class SaleOrder(SiteOrder):
         verbose_name = verbose_name_plural = "商城订单"
         ordering = ["-created_at", "-pk"]
         permissions = [("pay_saleorder", "可从会员余额支付商城订单"), ("deliver_saleorder", "可发放商城订单商品"),
-                       ("cancel_saleorder", "可取消未付款商城订单")]
+                       ("cancel_saleorder", "可取消未付款商城订单"), ("refund_saleorder", "可办理销售全额退款与退货")]
         constraints = [models.CheckConstraint(condition=models.Q(quantity__gt=0, unit_price__gt=0, total__gt=0),
                                               name="ops_sale_positive")]
 
@@ -419,6 +453,43 @@ class SaleDelivery(models.Model):
 
     def __str__(self):
         return str(self.order)
+
+
+class SaleRefund(models.Model):
+    class Kind(models.TextChoices):
+        REFUND = "refund", "未发货退款"
+        RETURN = "return", "退货退款"
+
+    order = models.OneToOneField(SaleOrder, verbose_name="原商城订单", related_name="refund", on_delete=models.PROTECT)
+    kind = models.CharField("退款类型", max_length=8, choices=Kind.choices)
+    amount = models.DecimalField("退回会员余额（元）", max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField("退回商品数量", default=0)
+    stock_before = models.PositiveIntegerField("退货前商品库存", null=True)
+    stock_after = models.PositiveIntegerField("退货后商品库存", null=True)
+    held_before = models.PositiveIntegerField("退货前会员持有量", null=True)
+    held_after = models.PositiveIntegerField("退货后会员持有量", null=True)
+    reason = models.CharField("退款原因", max_length=200)
+    operator = models.CharField("经办人", max_length=150)
+    recorded_at = models.DateTimeField("退款时间", default=timezone.now)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "销售退款与退货回执"
+        ordering = ["-recorded_at", "-pk"]
+        default_permissions = ("view",)
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="ops_refund_positive"),
+            models.CheckConstraint(condition=(
+                models.Q(kind="refund", quantity=0, stock_before__isnull=True, stock_after__isnull=True,
+                         held_before__isnull=True, held_after__isnull=True) |
+                models.Q(kind="return", quantity__gt=0, stock_before__isnull=False, stock_after__isnull=False,
+                         held_before__isnull=False, held_after__isnull=False,
+                         stock_after=models.F("stock_before") + models.F("quantity"),
+                         held_before=models.F("held_after") + models.F("quantity"))
+            ), name="ops_refund_stock_evidence"),
+        ]
+
+    def __str__(self):
+        return f"{self.order} · {self.get_kind_display()}"
 
 
 class VoucherBatch(Versioned):
@@ -629,6 +700,10 @@ class ReportLine(models.Model):
     paid_amount = models.DecimalField("商城实付（元）", max_digits=18, decimal_places=2, default=0)
     delivery_count = models.PositiveIntegerField("发货单数", default=0)
     cancel_count = models.PositiveIntegerField("取消单数", default=0)
+    refund_count = models.PositiveIntegerField("退款笔数", default=0)
+    refund_amount = models.DecimalField("商城退款（元）", max_digits=18, decimal_places=2, default=0)
+    return_count = models.PositiveIntegerField("退货入库单数", default=0)
+    net_sales_amount = models.DecimalField("商城净收（元）", max_digits=18, decimal_places=2, default=0)
 
     class Meta:
         verbose_name = verbose_name_plural = "分站经营明细"

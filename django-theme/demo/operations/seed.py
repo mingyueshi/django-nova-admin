@@ -12,6 +12,7 @@ from .models import PayoutReceipt, Promoter, Referral, Withdrawal
 from .payments import reconcile_receipt
 from .promotions import record_payout, review_withdrawal, settle_commission, submit_withdrawal
 from .sales import deliver_order, pay_order
+from .seed_finance import seed_finance
 from .vouchers import issue_batch, redeem_voucher
 
 
@@ -93,6 +94,7 @@ def seed_operations(products):
         completed.decisions.create(operator="运营值班员", result="完成核对", note="退款已到账，账户余额和持有量已结清。")
 
     seed_payments(members[0].operations_account)
+    seed_finance()
 
 
 def seed_payments(existing_account):

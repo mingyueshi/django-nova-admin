@@ -10,6 +10,7 @@
     <div><dt>订单金额</dt><dd>¥{{ case.amount }}</dd></div>
     <div><dt>付款记录</dt><dd>{% if case.sale.debit %}会员余额已支付 ¥{{ case.sale.total }}{% else %}{{ payment.detail|default:"尚无付款回执" }}{% endif %}</dd></div>
     <div><dt>库存回执</dt><dd>{{ stock.detail|default:"尚无库存回执" }}</dd></div>
+    {% if case.sale.refund %}<div><dt>退款回执</dt><dd>{{ case.sale.refund.get_kind_display }} ¥{{ case.sale.refund.amount }}{% if perms.operations.view_salerefund %} · <a href="{% url 'admin:operations_salerefund_change' case.sale.refund.pk %}">查看退款流水</a>{% endif %}</dd></div>{% endif %}
   </dl>
   <h3>处理时间线</h3>
   <ol class="ops-history">

@@ -1,6 +1,6 @@
-# Nova Django Admin Theme 0.6.2
+# Nova Django Admin Theme 0.6.3
 
-`0.6.2` 根据站点名和菜单文字调整展开侧栏宽度，并区分空表与筛选无匹配。使用工作台的项目可以保留自己的空态操作与分页控件。升级后请重新收集静态资源，并核对宿主的侧栏宽度与列表模板覆盖。详见[变更记录](CHANGELOG.md)。
+`0.6.3` 修复 Demo SQLite 账户余额的存量精度误差及源码包遗漏 Demo JS，补齐收款确认、退款/退货、三角色和原生 Admin 变体的关联演示。保留 `0.6.2` 的按内容自适应侧栏与空结果布局，并纳入后续视觉基线稳定化。升级后请重新收集静态资源；wheel 不含 Demo，只有运行源码 Demo 才需要应用其新增迁移。详见[变更记录](CHANGELOG.md)和[关联业务演示](DEMO_WORKFLOWS.md)。
 
 本轮增加可选品牌/令牌/导航扩展、自检与上游漂移工具；核心仍无额外依赖。新的 Axes 登录桥接只在项目显式选择 security extra 与对应登录表单后启用。入口见 [BRANDING.md](BRANDING.md)、[NAVIGATION_EXTENSIONS.md](NAVIGATION_EXTENSIONS.md)、[UPSTREAM_DRIFT.md](UPSTREAM_DRIFT.md)。维护范围与本轮实际验证分别见 [COMPATIBILITY.md](COMPATIBILITY.md) 和 [TEST_REPORT.md](TEST_REPORT.md)。
 
@@ -10,10 +10,11 @@
 
 # Nova · 原生 Django Admin 可逆主题
 
-Nova 0.6.2 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
+Nova 0.6.3 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
 
 ## 覆盖范围与边界
 
+- 关联演示包含回执追加确认、销售全额退款/退货、三角色权限、商品专题原生内联和popup，以及真实跨页批量操作验收；隔离启动与复验见 [关联业务演示](DEMO_WORKFLOWS.md)。
 - 站点首页保留应用、模型与最近操作。Demo 的商品总数、已上架、草稿和零库存指标按用户权限展示，点击可打开对应列表。[首页 KPI 接入](INTEGRATION_GUIDE.md#首页-kpi)
 - 商品列表「商品工具」中的「表单演示」可体验陈列草稿、逐行费用测算与方案预览。商品只读账号也可在自己的登录会话保存演示方案。[表单与复用片段](WORKSPACES.md#陈列方案表单)
 - 商品列表「商品工具」中的「列表与批量操作」可按真实 ID 定位商品，跨页勾选并更新会话核对状态，再从批次回执核对具体 ID。[商品核对清单](WORKSPACES.md#查询与批量操作)

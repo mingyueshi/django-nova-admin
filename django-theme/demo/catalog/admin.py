@@ -425,3 +425,7 @@ class NewsItemAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMed
     search_help_text = "搜索新闻标题"
     list_filter = ["section", "status"]
     list_per_page = 20
+
+
+# Register the separate native admin form variants after the shared models.
+from . import collection_admin  # noqa: E402, F401

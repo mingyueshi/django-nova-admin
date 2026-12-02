@@ -314,3 +314,7 @@ class ProductReviewEntry(models.Model):
         default_permissions = ()
         constraints = [models.UniqueConstraint(fields=["batch", "product"], name="catalog_review_batch_product")]
         indexes = [models.Index(fields=["session", "site", "product", "-id"], name="catalog_review_latest")]
+
+
+# Keep the native form variants separate from the product workflow models.
+from .collection_models import CollectionStage, ContentNote, ProductCollection  # noqa: E402, F401

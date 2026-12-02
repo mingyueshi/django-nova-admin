@@ -45,7 +45,7 @@ class BusinessReportTests(TestCase):
         groups = {group.th.get_text(strip=True): group for group in table.select("tbody")}
         east = groups["华东门店组"]
         subtotal = [cell.get_text(strip=True) for cell in east.select("tr:last-child .nova-grouped-table__number")]
-        self.assertEqual(subtotal, ["2", "200.00", "2", "2", "109.50", "1", "0"])
+        self.assertEqual(subtotal, ["2", "200.00", "2", "2", "109.50", "1", "0", "0", "0.00", "0", "109.50"])
         lake_row = east.find("th", string=self.lake.name).parent
         lake_links = {link.get_text(strip=True): link["href"] for link in lake_row.select("a")}
         expected = {"商城下单": "SO-R1004", "商城付款": "SO-R1002", "商城发货": "SO-R1002", "充值入账": "RC-R1004"}

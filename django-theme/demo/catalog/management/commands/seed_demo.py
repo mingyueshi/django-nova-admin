@@ -3,6 +3,8 @@
 Product SKU, member code, category/tag slug and reserved news IDs identify seed
 records. News has no unique slug, so IDs 900001..900007 are reserved by this
 helper. Existing records at those IDs are preserved, including edited titles.
+ProductCollection IDs 910001..910002 similarly identify the native form plans;
+their existing selections, stages and notes are never restored or overwritten.
 No authentication users, passwords or permissions are created or changed.
 """
 from datetime import date
@@ -15,6 +17,7 @@ from django.db import connections, transaction
 from operations.seed import seed_operations, seed_promotions, seed_sales, seed_vouchers
 from operations.seed_reports import seed_reports
 from catalog.models import Category, MemberProfile, NewsItem, Product, ProductVariant, Tag
+from catalog.seed_collections import seed_collections
 
 PRODUCTS = (
     ("KEYBOARD", "Halo 无线键盘", "399.00", "0"),
@@ -124,5 +127,6 @@ class Command(BaseCommand):
                 seed_promotions(new_referral_customer)
             if new_report_product and new_report_customer:
                 seed_reports(new_report_product, new_report_customer)
+            counts.update(seed_collections())
         self.stdout.write(self.style.SUCCESS("Synthetic local demo records added: " + ", ".join(f"{key}={value}" for key, value in counts.items())))
         self.stdout.write("Existing records preserved. No login account created; use createsuperuser separately.")

@@ -597,20 +597,49 @@ class SdistTests(unittest.TestCase):
             files = self.fixture(root)
             self.assertEqual(artifacts.sdist_check(self.write(root, files), root)['source_files'], 7)
 
-    def test_operations_editor_is_the_only_demo_javascript_in_the_sdist(self):
+    def test_demo_javascript_is_source_bound(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             files = self.fixture(root)
-            name = 'demo/operations/static/operations/editor.js'
-            editor = root / 'django-theme' / name
-            editor.parent.mkdir(parents=True)
-            editor.write_bytes(b'editor content')
-            editor.with_name('other.js').write_bytes(b'other content')
-            files[name] = editor.read_bytes()
+            names = [
+                'demo/operations/static/operations/editor.js',
+                *('demo/catalog/static/catalog/' + name + '.js' for name in (
+                    'category-tree-inline', 'form-studio', 'batch-task',
+                    'product-tag-rules', 'product-list',
+                )),
+                'demo/another_app/static/another_app/future.js',
+            ]
+            for name in names:
+                path = root / 'django-theme' / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(('// ' + name).encode())
+                files[name] = path.read_bytes()
             artifacts.sdist_check(self.write(root, files), root)
-            files[name] = b'stale editor'
-            with self.assertRaisesRegex(ValueError, 'source/documentation'):
-                artifacts.sdist_check(self.write(root, files), root)
+            for name in names:
+                for change in ('missing', 'changed'):
+                    with self.subTest(name=name, change=change):
+                        members = files.copy()
+                        if change == 'missing':
+                            del members[name]
+                        else:
+                            members[name] = b'// stale script'
+                        with self.assertRaisesRegex(ValueError, 'source/documentation'):
+                            artifacts.sdist_check(self.write(root, members), root)
+
+    def test_demo_unrelated_file_types_are_not_distributed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = self.fixture(root)
+            for name in ('demo/.env', 'demo/db.sqlite3', 'demo/static/editor.js.map',
+                         'demo/static/private.zip', 'demo/static/editor.js.bak'):
+                with self.subTest(name=name):
+                    path = root / 'django-theme' / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b'not part of source')
+                    self.assertNotIn(name, artifacts.sdist_files(root))
+                    artifacts.sdist_check(self.write(root, files), root)
+                    with self.assertRaises(ValueError):
+                        artifacts.sdist_check(self.write(root, {**files, name: path.read_bytes()}), root)
 
     def test_test_locale_catalogs_are_source_bound(self):
         with tempfile.TemporaryDirectory() as tmp:

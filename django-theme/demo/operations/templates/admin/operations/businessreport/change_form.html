@@ -12,7 +12,7 @@
     <section class="module">
       {% if not report_groups %}<h2>按下单时分组及站点汇总</h2>{% endif %}
       {% include "nova_admin/workspace_grouped_table.html" with caption="按下单时分组及站点汇总" row_heading="站点" columns=metric_labels groups=report_groups total=report_total links_heading=report_links_heading empty_label="所选期间没有充值入账或商城订单活动。" only %}
-      {% if report_groups %}<p class="help">金额按各自入账或付款时间统计。{% if report_links_heading %}核对链接显示该期间的最新原单，{% endif %}重算可更新报表。</p>{% endif %}
+      {% if report_groups %}<p class="help">充值、付款和退款分别按各自记账时间统计，归属原下单时分组。商城净收为期间实付减退款，可因跨期退款为负数；退货入库单数包含在退款笔数内。充值返佣不因销售退款撤销。{% if report_links_heading %}核对链接显示该期间的最新原单，{% endif %}重算可更新报表。</p>{% endif %}
     </section>
   {% endif %}
 {% endblock %}

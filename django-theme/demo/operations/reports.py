@@ -1,12 +1,12 @@
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
 from django.db import transaction
 from django.db.models import Count, F, Sum
 from django.utils import timezone
 
-from .models import BusinessReport, ReportLine, SaleOrder, TopUp
+from .models import BusinessReport, ReportLine, SaleOrder, SaleRefund, TopUp
 
 
 @dataclass(frozen=True)
@@ -17,6 +17,7 @@ class Event:
     count: str
     amount: str = ""
     amount_source: object = None
+    conditions: dict = field(default_factory=dict)
 
 
 EVENTS = (
@@ -25,8 +26,10 @@ EVENTS = (
     Event("商城付款", SaleOrder, "debit__recorded_at", "paid_count", "paid_amount", F("debit__before") - F("debit__after")),
     Event("商城发货", SaleOrder, "delivery__recorded_at", "delivery_count"),
     Event("商城取消", SaleOrder, "cancelled_at", "cancel_count"),
+    Event("商城退款", SaleOrder, "refund__recorded_at", "refund_count", "refund_amount", "refund__amount"),
+    Event("退货入库", SaleOrder, "refund__recorded_at", "return_count", conditions={"refund__kind": SaleRefund.Kind.RETURN}),
 )
-METRICS = tuple(field for event in EVENTS for field in (event.count, event.amount) if field)
+METRICS = (*tuple(field for event in EVENTS for field in (event.count, event.amount) if field), "net_sales_amount")
 
 
 def report_bounds(report):
@@ -41,12 +44,12 @@ def report_bounds(report):
 
 def event_window(event, bounds):
     start, end = bounds
-    return {event.timestamp + "__gte": start, event.timestamp + "__lt": end}
+    return {event.timestamp + "__gte": start, event.timestamp + "__lt": end, **event.conditions}
 
 
 @transaction.atomic
 def refresh_report(pk, operator):
-    # First acquire the write lock. All five aggregates see the same SQLite posting state.
+    # First acquire the write lock. All aggregates see the same SQLite posting state.
     BusinessReport.objects.filter(pk=pk).update(generated_at=timezone.now(), generated_by=operator)
     report = BusinessReport.objects.get(pk=pk)
     bounds = report_bounds(report)
@@ -61,6 +64,7 @@ def refresh_report(pk, operator):
             rows[group.pop("site_id"), group.pop("site_group_id")].update(group)
     retained = []
     for (site_id, group_id), values in rows.items():
+        values["net_sales_amount"] = values.get("paid_amount", 0) - values.get("refund_amount", 0)
         line, _ = ReportLine.objects.update_or_create(
             report=report, site_id=site_id, site_group_id=group_id,
             defaults={metric: values.get(metric, 0) for metric in METRICS})

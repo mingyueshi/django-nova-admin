@@ -1,12 +1,12 @@
 # NOVA Admin
 
-版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.2** · 状态更新：2026-12-02
+版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.3** · 状态更新：2026-12-02
 
-现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；当前仓库与未提交候选的状态见下节。
+现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；2026-10-26 的仓库与未提交候选历史状态见下节。
 
-## 当前状态（2026-10-26）
+## 历史状态（2026-10-26）
 
-本地 `main` 的 HEAD 为 `df48494`，该提交仅新增诊断复核文档；产品基线为 `c6e3484`。用户数据校验与转义修复是工作区中已独立验收、尚未提交的六文件候选，没有推送或触发该候选的线上 CI。
+当时本地 `main` 的 HEAD 为 `df48494`，该提交仅新增诊断复核文档；当时产品基线为 `c6e3484`。用户数据校验与转义修复在当时是工作区中已独立验收、尚未提交的六文件候选，没有推送或触发该候选的线上 CI。
 
 | 验证层次 | 已核验范围与证据 |
 |---|---|
@@ -15,7 +15,7 @@
 | 本地容器与音频 · 2026-10-24 | T2 已完成 Docker/PostgreSQL 的双站业务、权限、验证码并发/回滚和持久化恢复验收；T3 已完成 Flite/SoX 正常生成、浏览器原生控件播放，以及后续过期、超时和资源清理边界验收。分阶段范围与保留的异常记录见 [T2/T3/T4 进度](docs/DIAGNOSTIC_PROGRESS.md)。这些环境已停止，历史记录不充当当前源码重跑结果。 |
 | 真机与未覆盖边界 | T4 仅接受用户在真实 iPhone Safari / VoiceOver 上回报的**无 CAPTCHA core 登录与导航最小操作范围**，不是全站无障碍认证。人工音频听辨按用户决定跳过，仍未验收；可选验证码真机流程、其他设备/读屏组合、旧 admin-honeypot，以及当前候选的发行与生产部署均未验收。 |
 
-最新问题和处理依据见 [2026-10-26 诊断报告](docs/DIAGNOSIS_2026-10-26.md)、[诊断复核](docs/DIAGNOSIS_2026-10-26_REVIEW.md) 和 [用户数据独立验收](docs/USER_DATA_VALIDATION_ACCEPTANCE_2026-10-26.md)。历史源码/安装测试保留在 [主题测试报告](django-theme/TEST_REPORT.md)，各文档中的日期、SHA 和执行范围分别有效。
+该阶段历史问题和处理依据见 [2026-10-26 诊断报告](docs/DIAGNOSIS_2026-10-26.md)、[诊断复核](docs/DIAGNOSIS_2026-10-26_REVIEW.md) 和 [用户数据独立验收](docs/USER_DATA_VALIDATION_ACCEPTANCE_2026-10-26.md)。历史源码/安装测试保留在 [主题测试报告](django-theme/TEST_REPORT.md)，各文档中的日期、SHA 和执行范围分别有效。
 
 完整文档目录见 [文档索引](docs/README.md)。专题指南、规划与历史验收记录集中在 `docs/`；可独立发行的主题文档仍在 `django-theme/`。
 
@@ -259,6 +259,10 @@ npm run check:login-css
 - 新访客的商品和新闻各有24条合成记录，复用合法本地图片。已保存的浏览器修改继续保留，若想查看完整新种子，可自行使用“恢复演示初始状态”
 
 这不是把前端分页连接到生产后端。原生项目级分页示例、允许值和接入边界见主题指南。
+
+## 0.6.3 主题本地发布包
+
+本轮修复 Demo SQLite 金额精度及源码包 Demo JS 遗漏，增加收款确认、退款/退货、三角色和原生 Admin 变体的关联演示；沿用 0.6.2 的侧栏与空结果布局，并纳入后续视觉基线稳定化。发布入口为 [0.6.3 发行目录](releases/django-theme/0.6.3/)，包清单、固定源码提交与最终 SHA-256 由该目录绑定；功能范围、验证结果及升级步骤见 [0.6.3 发布说明](docs/RELEASE_0.6.3_2026-12-02.md)。这是本地发行包，不表示已创建 GitHub Release、上传 PyPI 或部署下游。
 
 ## 0.6.2 主题发布包
 

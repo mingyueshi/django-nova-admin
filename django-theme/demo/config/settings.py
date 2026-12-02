@@ -77,8 +77,8 @@ NOVA_ADMIN_NAV_GROUPS = [
     {"key": "business", "label": "业务管理", "apps": ["catalog"], "icon": "lucide:package"},
     {"key": "operations", "label": "运营管理", "apps": ["operations"], "icon": "lucide:clipboard-list",
      "model_groups": {"operations": {
-         "orders": {"label": "订单与履约", "models": ["saleorder", "saledelivery", "ordercase", "orderentry"]},
-         "payments": {"label": "充值与支付", "models": ["topup", "paymentreceipt", "balanceentry", "paymentchannel"]},
+         "orders": {"label": "订单与履约", "models": ["saleorder", "saledelivery", "salerefund", "ordercase", "orderentry"]},
+         "payments": {"label": "充值与支付", "models": ["topup", "paymentreceipt", "paymentreceiptevent", "balanceentry", "paymentchannel"]},
          "members": {"label": "会员与审核", "models": ["memberaccount", "holding", "review", "reviewdecision"]},
          "vouchers": {"label": "兑换码管理", "models": ["voucherbatch", "voucher", "voucherredemption"]},
          "promotion": {"label": "推广与结算",

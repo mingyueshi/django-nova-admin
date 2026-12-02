@@ -10,7 +10,7 @@ from .models import OrderCase, Review, ReviewDecision
 
 @admin_page("cases")
 def cases(request, pk=None):
-    orders = OrderCase.objects.select_related("product", "customer", "sale__debit").order_by("number")
+    orders = OrderCase.objects.select_related("product", "customer", "sale__debit", "sale__refund").order_by("number")
     queue = orders.filter(closed=False)
     issue = request.GET.get("issue", "")
     if issue:
