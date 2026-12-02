@@ -1,7 +1,10 @@
 {% extends "operations/base.html" %}
 {% block desk %}
-  <div class="ops-grid">
-    <nav class="ops-list ops-tree" aria-label="商品分类">
+<div{% if nova_admin_active %} class="nova-workspace__list-layout"{% endif %}>
+  <details{% if nova_admin_active %} class="nova-workspace__panel nova-workspace__filter-sidebar"{% endif %} open>
+    <summary>筛选</summary>
+    <div{% if nova_admin_active %} class="nova-workspace__filter-content"{% endif %}>
+    <nav class="ops-list ops-tree" aria-label="商品分类"{% if nova_admin_active %} tabindex="0"{% endif %}>
       <h2>商品分类</h2>
       <a href="{% querystring branch=None p=None %}"
          {% if not selected %}aria-current="true"{% endif %}>全部分类</a>
@@ -22,8 +25,6 @@
 {% endfor %}
 </ul>
 </nav>
-<section class="nova-workspace__panel">
-  <h2>{{ selected.name|default:"全部商品" }} · {{ results.paginator.count }} 件</h2>
   <form method="get" class="ops-search">
     {% if selected %}<input type="hidden" name="branch" value="{{ selected.pk }}">{% endif %}<label>商品名或 SKU <input type="search" name="q" value="{{ q }}" maxlength="120">
     </label>
@@ -34,6 +35,11 @@
     </label>
     <button class="button nova-workspace__button nova-workspace__button--primary">筛选</button>
   </form>
+    </div>
+  </details>
+  <div{% if nova_admin_active %} class="nova-workspace__list-main"{% endif %}>
+<section class="nova-workspace__panel">
+  <h2>{{ selected.name|default:"全部商品" }} · {{ results.paginator.count }} 件</h2>
   <div class="ops-scroll">
     <table>
       <thead>
@@ -70,5 +76,6 @@
     </nav>
   {% endif %}
 </section>
+  </div>
 </div>
 {% endblock %}

@@ -1,12 +1,19 @@
 {% extends "operations/base.html" %}
 {% load nova_components %}
 {% block desk %}
+<div{% if nova_admin_active %} class="nova-workspace__list-layout"{% endif %}>
+  <details{% if nova_admin_active %} class="nova-workspace__panel nova-workspace__filter-sidebar"{% endif %} open>
+    <summary>筛选</summary>
+    <div{% if nova_admin_active %} class="nova-workspace__filter-content"{% endif %}>
   <form method="get" class="nova-workspace__filters ops-search">
     {% nova_field filter_form.q %}
     {% nova_field filter_form.site %}
     {% nova_button "查询" variant="primary" type="submit" %}
     {% if q %}{% url 'operations:prices' as clear_url %}{% nova_button "清除筛选" href=clear_url %}{% endif %}
   </form>
+    </div>
+  </details>
+  <div{% if nova_admin_active %} class="nova-workspace__list-main"{% endif %}>
   {% if product %}
     <div class="ops-grid">
       <nav class="ops-list" aria-label="已采样商品">
@@ -24,7 +31,7 @@
         <p>
           站内售价 <strong>¥{{ product.price }}</strong> · {{ product.sku }}
         </p>
-        <div class="ops-scroll">
+        <div class="ops-scroll" tabindex="0" role="region" aria-label="来源报价与站内售价对照">
           <table class="ops-offers">
             <caption>来源报价与站内售价对照</caption>
             <thead>
@@ -70,4 +77,6 @@
   {% else %}
     {% include "operations/empty.html" %}
   {% endif %}
+  </div>
+</div>
 {% endblock %}

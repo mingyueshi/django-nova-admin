@@ -413,9 +413,9 @@ body.nova-admin .nova-workspace__selection {
 .nova-workspace__selection [data-clear-selection] { border: 0; background: transparent; color: var(--link-fg); cursor: pointer; }
 .nova-workspace__selection [hidden] { display: none; }
 
-/* A native details tray is usable without scripts and never narrows results. */
-body.nova-admin .nova-workspace__filter-tray { padding: 0; }
-body.nova-admin .nova-workspace__filter-tray > summary {
+/* Native details remain usable without scripts; list filters share one sidebar. */
+body.nova-admin :is(.nova-workspace__filter-tray, .nova-workspace__filter-sidebar) { padding: 0; }
+body.nova-admin :is(.nova-workspace__filter-tray, .nova-workspace__filter-sidebar) > summary {
   box-sizing: border-box;
   display: list-item;
   cursor: pointer;
@@ -425,14 +425,14 @@ body.nova-admin .nova-workspace__filter-tray > summary {
   font-weight: 650;
   line-height: 1.5;
 }
-body.nova-admin .nova-workspace__filter-tray > summary:focus-visible {
+body.nova-admin :is(.nova-workspace__filter-tray, .nova-workspace__filter-sidebar) > summary:focus-visible {
   outline: 2px solid var(--link-fg);
   outline-offset: -3px;
 }
-body.nova-admin .nova-workspace__filter-tray[open] > summary { border-block-end: 1px solid var(--nw-border); }
+body.nova-admin :is(.nova-workspace__filter-tray, .nova-workspace__filter-sidebar)[open] > summary { border-block-end: 1px solid var(--nw-border); }
 body.nova-admin .nova-workspace__filter-content { padding: var(--nw-inset); }
 @media (max-width: 767px) {
-  body.nova-admin .nova-workspace__filter-tray > summary { min-block-size: 44px; }
+  body.nova-admin :is(.nova-workspace__filter-tray, .nova-workspace__filter-sidebar) > summary { min-block-size: 44px; }
 }
 
 body.nova-admin .nova-workspace__queue-detail {
@@ -470,4 +470,45 @@ body.nova-admin .nova-workspace__detail { display: grid; gap: var(--nw-gap); }
   body.nova-admin .nova-workspace__queue-detail { grid-template-columns: minmax(0, 1fr); }
   body.nova-admin .nova-workspace__queue-items { max-block-size: 16rem; overflow-y: auto; }
   body.nova-admin .nova-workspace__queue-items a:focus-visible { outline-offset: -3px; }
+}
+
+/* Opt-in list layout: existing GET forms keep their own controls and targets. */
+body.nova-admin .nova-workspace__list-layout {
+  --nw-gap: calc(16px * var(--nova-spacing, 1));
+  --nw-inset: calc(20px * var(--nova-spacing, 1));
+  --nw-border: var(--hairline-color, var(--border-color));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+  grid-template-areas: "results filters";
+  align-items: start;
+  gap: var(--nw-gap);
+  min-inline-size: 0;
+}
+body.nova-admin .nova-workspace__list-main {
+  grid-area: results;
+  display: grid;
+  gap: var(--nw-gap, 1rem);
+  min-inline-size: 0;
+}
+body.nova-admin .nova-workspace__list-layout > .nova-workspace__filter-sidebar {
+  grid-area: filters;
+  min-inline-size: 0;
+  margin: 0;
+}
+body.nova-admin .nova-workspace__filter-sidebar .nova-workspace__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+body.nova-admin .nova-workspace__filter-sidebar :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+@media (max-width: 1024px) {
+  body.nova-admin .nova-workspace__list-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "filters" "results";
+  }
 }

@@ -109,8 +109,6 @@ body.nova-admin .nova-results-scrollbar:focus-visible { outline: 2px solid var(-
 .nova-list-options .nova-menu__panel > * { display: block; margin: 0; padding: .5rem; }
 .nova-list-options .nova-menu__panel summary { cursor: pointer; color: var(--body-fg); }
 body.nova-admin .nova-list-options .nova-columns li { gap: .4rem; }
-.nova-quick-filter { display: flex; gap: .5rem; align-items: center; color: var(--body-quiet-color); }
-.nova-quick-filter[hidden] { display: none; }
 #changelist-search { position: relative; }
 #changelist-search #searchbar_helptext.visually-hidden { inset-inline-start: 0; inset-block-start: 0; }
 @media (min-width: 1025px) {

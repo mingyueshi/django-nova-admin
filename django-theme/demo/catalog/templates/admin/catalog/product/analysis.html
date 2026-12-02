@@ -3,11 +3,12 @@
 
 {% block extrastyle %}
   {{ block.super }}
+  {% include "nova_admin/components/assets.html" %}
   {% if nova_admin_active and filters.window %}
     <link rel="stylesheet" href="{% static 'admin/css/widgets.css' %}" {% project_nonce %}>
     <link rel="stylesheet" href="{% static 'nova_admin/form-controls.css' %}" {% project_nonce %}>
   {% endif %}
-  <link rel="stylesheet" href="{% static 'catalog/product-analysis.css' %}?v=3" {% project_nonce %}>
+  <link rel="stylesheet" href="{% static 'catalog/product-analysis.css' %}?v=4" {% project_nonce %}>
 {% endblock %}
 {% block extrahead %}
   {{ block.super }}
@@ -29,8 +30,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="product-analysis">
-  {% if filters.window %}{% include "project_admin/product_chart_filters.html" with days=filters.days dashboard_filters=True %}{% endif %}
+<div class="product-analysis{% if nova_admin_active %} nova-workspace__list-layout{% endif %}">
+  <div class="product-analysis-main{% if nova_admin_active %} nova-workspace__list-main{% endif %}">
   {% if filters.dates_error %}
     <p class="errornote" id="product-dates-error" role="alert">{{ filters.dates_error }}</p>
   {% elif filters.invalid_range %}
@@ -103,6 +104,18 @@
       {% endif %}
     {% endif %}
   </section>
+  {% endif %}
+  </div>
+  {% if filters.window %}
+    <details class="product-analysis-filters{% if nova_admin_active %} nova-workspace__panel nova-workspace__filter-sidebar{% endif %}" open>
+      <summary>筛选</summary>
+      <div{% if nova_admin_active %} class="nova-workspace__filter-content"{% endif %}>
+        {% include "project_admin/product_chart_filters.html" with days=filters.days dashboard_filters=True %}
+        {% if not detail_error and tag_rows != None %}
+          {% include "admin/catalog/product/analysis_tag_filters.html" %}
+        {% endif %}
+      </div>
+    </details>
   {% endif %}
 </div>
 {% endblock %}

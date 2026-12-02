@@ -426,7 +426,7 @@ body.nova-admin #result_list tbody th { font-weight: 550; }
 body.nova-admin #result_list tbody th a { color: var(--body-loud-color); }
 body.nova-admin #result_list tbody td { color: var(--body-quiet-color); }
 body.nova-admin #result_list input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
-body.nova-admin #changelist-filter { flex: 0 0 220px; margin: 0; }
+body.nova-admin #changelist-filter { flex: 0 0 220px; order: 1; box-sizing: border-box; min-inline-size: 0; margin: 0; }
 body.nova-admin #changelist-filter h2 { padding: var(--nova-section-padding); font-size: 13px; }
 body.nova-admin #changelist-filter h3,
 body.nova-admin #changelist-filter details > summary { padding: 14px 18px 8px; font-size: 12px; color: var(--body-quiet-color); }
@@ -572,21 +572,28 @@ body.nova-admin :is(a,button,input,select,textarea,summary):focus-visible { outl
    Replace only that outer desktop arrangement, retaining the native modules. */
 body.nova-admin.dashboard #content { width: auto; margin-inline-end: 0; }
 body.nova-admin.dashboard #content-related { margin-inline-end: 0; }
-/* In 6.1 the list filter moved inside the form container; 5.2/6.0 keep it
-   alongside. Match that structure, without rewriting either template. */
-body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) { gap: 24px; }
-body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) > div { max-width: calc(100% - 244px); }
+/* Keep the native filter at the inline end in both structures: alongside the
+   form container in 5.2/6.0, inside it in 6.1. Flex sizing also releases the
+   main column when filters are hidden, including in popup changelists. */
+body.nova-admin #changelist:has(> #changelist-filter),
+body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) { display: flex; align-items: flex-start; gap: 24px; }
+body.nova-admin #changelist:has(> #changelist-filter) > .changelist-form-container,
+body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) > div { flex: 1 1 0; order: 0; min-width: 0; max-width: 100%; }
 /* The form draws the rounded surface, including when an empty list contains
    only this footer. Nested backgrounds and borders must not cover its corners. */
-body.nova-admin #changelist .changelist-footer { border: 0; padding: 0; background: transparent; border-radius: 0 0 var(--nova-radius) var(--nova-radius); }
+body.nova-admin #changelist .changelist-footer { flex-wrap: wrap; border: 0; padding: 0; background: transparent; border-radius: 0 0 var(--nova-radius) var(--nova-radius); }
+body.nova-admin #changelist .changelist-footer > input[type="submit"] { margin: var(--nova-section-padding); }
 body.nova-admin #changelist .changelist-footer .paginator { padding: var(--nova-section-padding); border: 0; background: transparent; }
 @media (max-width: 1100px) {
+  body.nova-admin #changelist:has(> #changelist-filter),
   body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) { gap: 16px; }
-  body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) > div { max-width: calc(100% - 206px); }
 }
 @media (max-width: 767px) {
-  body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) { display: flex; flex-direction: column; gap: 18px; }
-  body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) > div { max-width: 100%; width: 100%; }
+  body.nova-admin #changelist:has(> #changelist-filter),
+  body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) { flex-direction: column; gap: 18px; }
+  body.nova-admin #changelist:has(> #changelist-filter) > .changelist-form-container,
+  body.nova-admin #changelist .changelist-form-container:has(> #changelist-filter) > div { flex-basis: auto; width: 100%; }
+  body.nova-admin #changelist-filter { order: 0; }
 }
 
 /* Optional third level: configured section → native application → model.

@@ -100,7 +100,7 @@ class ChangelistSortingTests(TestCase):
                             followed = self.client.get(self.url + link['href'])
                             self.assertEqual(followed.status_code, 200)
                             self.assertEqual(followed.context['cl'].result_count, 2)
-                self.assertEqual(bool(soup.select('script[src$="nova_admin/enhancements.js"]')), mode != 'native')
+                self.assertEqual(bool(soup.select('script[src*="nova_admin/enhancements.js"]')), mode != 'native')
 
     def test_non_sortable_image_and_checkbox_have_no_sort_controls(self):
         _, soup = self.page()
@@ -120,5 +120,5 @@ class ChangelistSortingTests(TestCase):
     @override_settings(NOVA_ADMIN_ENABLED=False)
     def test_theme_disabled_does_not_load_enhancement(self):
         _, soup = self.page({'o': '4'})
-        self.assertFalse(soup.select('script[src$="nova_admin/enhancements.js"]'))
+        self.assertFalse(soup.select('script[src*="nova_admin/enhancements.js"]'))
         self.assertIsNotNone(soup.select_one('.column-price .toggle'))

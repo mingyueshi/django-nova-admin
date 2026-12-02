@@ -32,10 +32,10 @@ class ProductTagRankingTests(ProductAnalysisTestCase):
 
     def ranking(self, page):
         return [(row.th.get_text(strip=True), int(row.td.get_text()))
-                for row in page.select("#product-tag-ranking tbody tr")]
+                for row in page.select("#product-tag-results tbody tr")]
 
     def tag_url(self, page, url, key):
-        for a in page.select("#product-tag-ranking tbody a"):
+        for a in page.select("#product-tag-results tbody a"):
             if parse_qs(urlsplit(a["href"]).query)["chart_tag"] == [str(key)]:
                 return urljoin(url, a["href"])
         self.fail(f"Missing tag link for {key}")
@@ -107,7 +107,7 @@ class ProductTagRankingTests(ProductAnalysisTestCase):
             selected = self.tag_url(direct_page, direct, self.popular.pk)
             page = self.open_page(selected)
             self.assertEqual(self.ranking(page), expected)
-            self.assertEqual(page.select_one('#product-tag-ranking [aria-current="true"]').string, "人气")
+            self.assertEqual(page.select_one('#product-tag-results [aria-current="true"]').string, "人气")
             self.assertEqual(page.select_one('#product-chart-filters [name=chart_tag]')["value"], str(self.popular.pk))
             self.assertEqual(page.select_one('#product-chart-filters [name=chart_category]')["value"], f"direct-{self.root.pk}")
             daily, status = [json.loads(n.string) for n in page.select('.product-analysis-charts [type="application/json"]')]

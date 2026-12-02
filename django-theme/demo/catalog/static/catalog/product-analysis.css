@@ -1,4 +1,5 @@
 .product-analysis,
+.product-analysis-main,
 .product-analysis-charts,
 .product-analysis-rankings {
   display: grid;
@@ -20,7 +21,7 @@
   width: 100%;
 }
 #product-category-ranking td,
-#product-tag-ranking td {
+#product-tag-results td {
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
@@ -57,7 +58,6 @@ body.nova-admin .product-analysis :is(.nova-chart-filters, .nova-chart-card, .er
 body.nova-admin .product-analysis .nova-chart-card {
   background: var(--nova-panel);
 }
-body.nova-admin .product-analysis { container-type: inline-size; }
 body.nova-admin .product-analysis .nova-dashboard-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -78,17 +78,14 @@ body.nova-admin .product-analysis .nova-dashboard-filters > button { justify-con
   justify-content: end;
   gap: .5rem 1rem;
 }
-@container (20rem <= width < 30rem) {
-  body.nova-admin .product-analysis .nova-dashboard-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .product-analysis .nova-dashboard-filters > :is(label:first-of-type, button[type=submit]) { grid-column: 1 / -1; }
+body.nova-admin .product-analysis-filters .nova-dashboard-filters {
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
-@container (min-width: 30rem) {
-  body.nova-admin .product-analysis .nova-dashboard-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@container (min-width: 46rem) {
-  body.nova-admin .product-analysis .nova-dashboard-filters {
-    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.2fr)) minmax(0, 1.1fr) minmax(0, 1fr) auto;
-  }
+body.nova-admin .product-analysis-filters > .nova-workspace__filter-content {
+  display: grid;
+  gap: 1rem;
 }
 body.nova-admin .product-analysis .nova-chart-filter-field > :is(input[type=date], .nova-datetime-trigger) {
   box-sizing: border-box;

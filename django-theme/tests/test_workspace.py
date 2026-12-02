@@ -176,7 +176,7 @@ class WorkspaceDemoTests(TestCase):
         self.assertEqual(len(lookup.select("h1")), 1)
         self.assertIsNotNone(lookup.select_one(".nova-workspace__filter-tray[open] form[method=get]"))
         initial_lookup = self.parse(self.client.get(self.lookup))
-        self.assertIsNotNone(initial_lookup.select_one(".nova-workspace__filter-tray:not([open]) > summary"))
+        self.assertIsNotNone(initial_lookup.select_one(".nova-workspace__filter-sidebar[open] > summary"))
         self.assertEqual(len(lookup.select(".nova-workspace__table tbody tr")), 12)
         self.assertEqual(lookup.select_one('[role="region"]')["tabindex"], "0")
         self.assertEqual(lookup.select_one("tbody .nova-workspace__status")["data-tone"], "success")

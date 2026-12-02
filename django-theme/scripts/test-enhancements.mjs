@@ -22,18 +22,31 @@ run('Form values and label semantics are unchanged', {}, d => {assert.equal(d.qu
 
 function changelist({structure = 'external', body = 'nova-admin', filter = true, table = true, toolbar = true, print = false,
     evaluate = true, saved = null, storageFails = false, writeFails = false,
-    resizeObserver = true, rtl = false, resultId = '', viewport = 320, width = 1000} = {}) {
-    const filterHtml = filter ? `<${structure === 'internal' ? 'search' : 'nav'} id="changelist-filter"><h2>Filters</h2><a href="?q=kept&status=active">Active</a><form id="filter-choice" method="get"><input name="status" value="active"></form></${structure === 'internal' ? 'search' : 'nav'}>` : '';
+    resizeObserver = true, rtl = false, resultId = '', viewport = 320, width = 1000,
+    filterGroups = 0, active = false, editable = false, desktop = true} = {}) {
+    const groups = Array.from({length: filterGroups}, (_, index) => `<details data-filter-title="${index ? 'Category' : 'Status'}" ${index ? '' : 'open'}>
+        <summary>By ${index ? 'category' : 'status'}</summary><ul>
+        <li><a href="?q=kept&category=2&o=-1">All</a></li>
+        <li class="selected"><a href="?q=kept&category=2&status=active&o=-1">Active (3)</a></li>
+        <li><a href="?q=kept&category=2&status=draft&o=-1">Draft (2)</a></li></ul></details>`).join('');
+    const filterLinks = filterGroups ? `<div id="changelist-filter-extra-actions"><h3><a class="viewlink" href="?q=kept&category=2&status=active&o=-1&_facets=True">Show counts</a></h3>
+        <h3><a class="hidelink" href="?q=kept&category=2&status=active&o=-1">Hide counts</a></h3>
+        <h3><a data-test-clear href="?q=kept&o=-1">Clear all filters</a></h3></div>` : '';
+    const filterHtml = filter ? `<${structure === 'internal' ? 'search' : 'nav'} id="changelist-filter"><h2>Filters</h2><a href="?q=kept&status=active">Active</a>${filterLinks}${groups}<form id="filter-choice" method="get"><input name="status" value="active"></form></${structure === 'internal' ? 'search' : 'nav'}>` : '';
     const search = '<form id="changelist-search" method="get"><label for="searchbar">Search</label><input id="searchbar" name="q" value="kept"><input type="hidden" name="category" value="2"></form>';
-    const form = `<form id="changelist-form" method="post"><input name="csrfmiddlewaretoken" value="synthetic"><select name="action"><option value="publish">Publish</option></select>${table ? `<div class="results" ${resultId ? `id="${resultId}"` : ''} style="direction:${rtl ? 'rtl' : 'ltr'}"><table><tbody><tr><td><input type="checkbox" name="_selected_action" value="3" checked></td><td>Record</td></tr></tbody></table></div>` : ''}<button type="submit" name="_save">Save</button></form>`;
+    const management = editable ? '<input type="hidden" name="form-TOTAL_FORMS" value="1"><input type="hidden" name="form-INITIAL_FORMS" value="1"><input type="hidden" name="form-MAX_NUM_FORMS" value="1000">' : '';
+    const fields = editable ? '<input type="hidden" name="form-0-id" value="3"><input type="number" name="form-0-stock" value="7"><input type="checkbox" name="form-0-featured" checked>' : 'Record';
+    const actionButton = editable ? '<button type="submit" name="index" value="0">Go</button>' : '';
+    const form = `<form id="changelist-form" method="post"><input name="csrfmiddlewaretoken" value="synthetic">${management}<select name="action"><option value="publish">Publish</option><option value="archive">Archive</option></select>${actionButton}${table ? `<div class="results" ${resultId ? `id="${resultId}"` : ''} style="direction:${rtl ? 'rtl' : 'ltr'}"><table><tbody><tr><td><input type="checkbox" name="_selected_action" value="3" checked></td><td>${fields}</td></tr></tbody></table></div>` : ''}<button type="submit" name="_save" value="Save">Save</button></form>`;
     const printTool = print ? '<div class="nova-changelist-controls" data-nova-print-tool hidden><button type="button" data-nova-print hidden>Print current page</button></div>' : '';
     const searchMarkup = (toolbar ? `<div id="toolbar">${search}</div>` : search) + printTool;
     const inner = structure === 'internal'
         ? `<div class="changelist-form-container">${filterHtml}<div>${searchMarkup}${form}</div></div>`
         : `<div class="changelist-form-container">${searchMarkup}${form}</div>${filterHtml}`;
-    const dom = new JSDOM(`<body class="${body}"><script data-nova-search-placeholder="Search records…" data-nova-show-filters="显示过滤器" data-nova-hide-filters="隐藏过滤器" data-nova-scroll-table="横向滚动表格" data-nova-scroll-left="向左滚动表格" data-nova-scroll-right="向右滚动表格"></script><div id="changelist" class="module filtered">${inner}</div></body>`, {runScripts:'outside-only', url:'https://admin.example.test/admin/catalog/product/?q=kept'});
+    const dom = new JSDOM(`<body class="${body}"><script data-nova-search-placeholder="Search records…" data-nova-show-filters="显示过滤器" data-nova-hide-filters="隐藏过滤器" data-nova-scroll-table="横向滚动表格" data-nova-scroll-left="向左滚动表格" data-nova-scroll-right="向右滚动表格"></script><div id="changelist" class="module filtered">${active ? '<span data-nova-workbench-active hidden>已应用</span>' : ''}${inner}</div></body>`, {runScripts:'outside-only', url:'https://admin.example.test/admin/catalog/product/?q=kept'});
     const {window: w} = dom;
     const d = w.document;
+    w.matchMedia = media => ({media, matches: desktop, addEventListener() {}, removeEventListener() {}});
     const sizes = {viewport, width, collapsedViewport: viewport};
     const viewportSize = () => d.querySelector('#changelist').classList.contains('nova-filters-collapsed') ? sizes.collapsedViewport : sizes.viewport;
     Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', {configurable:true, get() {
@@ -109,6 +122,165 @@ for (const structure of ['external', 'internal']) {
         assert.equal(link.href, destination);
         assert.equal(f.w.location.search, '?q=kept');
     });
+}
+
+// Django 5.2/6.0 and 6.1 place the native filter in different containers.
+// Both layouts must keep that node and every existing form owner intact.
+for (const structure of ['external', 'internal']) {
+    for (const workbench of [false, true]) {
+        for (const filterGroups of [1, 2]) {
+            const body = `nova-admin${workbench ? ' nova-list-workbench' : ''}`;
+            const options = {structure, body, filterGroups, active: workbench, editable: true, evaluate: false};
+            const label = `${structure}, ${workbench ? 'workbench' : 'default'}, ${filterGroups} filter groups`;
+            checkList(`${label}: desktop enhancement preserves sidebar DOM, native links and unsaved forms`, options, f => {
+                const filter = query(f, '#changelist-filter');
+                const position = [filter.parentNode, filter.previousElementSibling, filter.nextElementSibling];
+                const details = [...filter.querySelectorAll('details')];
+                const detailState = details.map(group => group.open);
+                const links = [...filter.querySelectorAll('a')];
+                const linkMarkup = links.map(link => link.outerHTML);
+                const forms = [...f.d.forms];
+                const formParents = forms.map(form => form.parentNode);
+                const controls = [...f.d.querySelectorAll('form input, form select, form button')];
+                const owners = controls.map(control => control.form);
+                const parents = controls.map(control => control.parentNode);
+                query(f, '#searchbar').value = 'unsaved search';
+                query(f, '[name="form-0-stock"]').value = '31';
+                query(f, '[name="form-0-featured"]').checked = false;
+                query(f, '[name="action"]').value = 'archive';
+                const payloads = forms.map(form => contents(f.w, form));
+                f.w.eval(script);
+                const toggle = query(f, '.nova-filter-toggle');
+                assert.equal(filter.hidden, false, 'native sidebar starts expanded without a saved preference');
+                assert.equal(query(f, '.nova-filter-band'), null);
+                assert.equal(query(f, '.nova-quick-filter'), null, 'single groups stay in the original sidebar too');
+                assert.equal(filter.closest('#toolbar'), null);
+                assert.equal(toggle.closest('form'), null);
+                assert.equal(toggle.parentElement.parentElement, query(f, '#toolbar'));
+                assert.equal(toggle.classList.contains('nova-filter-toggle--active'), workbench);
+                assert.equal(toggle.textContent, `隐藏过滤器${workbench ? ' · 已应用' : ''}`);
+                toggle.click();
+                assert.equal(filter.hidden, true);
+                assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+                assert.equal(f.w.sessionStorage.getItem(f.storageKey), '1');
+                assert.equal(toggle.textContent, `显示过滤器${workbench ? ' · 已应用' : ''}`);
+                toggle.click();
+                assert.equal(f.w.sessionStorage.getItem(f.storageKey), '0');
+                assert.deepEqual([filter.parentNode, filter.previousElementSibling, filter.nextElementSibling], position);
+                assert.deepEqual([...f.d.forms], forms);
+                assert.deepEqual(forms.map(form => form.parentNode), formParents);
+                assert.equal(f.d.querySelector('form form'), null);
+                assert.deepEqual(controls.map(control => control.form), owners);
+                assert.deepEqual(controls.map(control => control.parentNode), parents);
+                assert.deepEqual(forms.map(form => contents(f.w, form)), payloads);
+                assert.deepEqual(details.map(group => group.open), detailState);
+                assert.deepEqual([...filter.querySelectorAll('a')], links);
+                assert.deepEqual(links.map(link => link.outerHTML), linkMarkup);
+                assert.equal(query(f, '[data-test-clear]').getAttribute('href'), '?q=kept&o=-1');
+                assert.equal(query(f, '#changelist-filter .viewlink').getAttribute('href'), '?q=kept&category=2&status=active&o=-1&_facets=True');
+                assert.equal(query(f, '#changelist-filter .hidelink').getAttribute('href'), '?q=kept&category=2&status=active&o=-1');
+                const clickedLinks = [];
+                const observeNavigation = event => {
+                    if (!links.includes(event.target)) return;
+                    clickedLinks.push({href: event.target.href, intercepted: event.defaultPrevented});
+                    event.preventDefault(); // Observe the native destination without navigating jsdom.
+                };
+                f.d.addEventListener('click', observeNavigation);
+                for (const link of links) link.click();
+                f.d.removeEventListener('click', observeNavigation);
+                assert.deepEqual(clickedLinks, links.map(link => ({href: link.href, intercepted: false})));
+
+                const business = query(f, '#changelist-form');
+                const submissions = [];
+                business.addEventListener('submit', event => {
+                    event.preventDefault();
+                    submissions.push({submitter: event.submitter.name, data: [...new f.w.FormData(business, event.submitter)]});
+                });
+                query(f, 'button[name="index"]').click();
+                query(f, 'button[name="_save"]').click();
+                assert.deepEqual(submissions.map(item => item.submitter), ['index', '_save']);
+                for (const [index, submission] of submissions.entries()) {
+                    const payload = new Map(submission.data);
+                    assert.equal(payload.get('csrfmiddlewaretoken'), 'synthetic');
+                    assert.equal(payload.get('action'), 'archive');
+                    assert.equal(payload.get('_selected_action'), '3');
+                    assert.equal(payload.get('form-TOTAL_FORMS'), '1');
+                    assert.equal(payload.get('form-INITIAL_FORMS'), '1');
+                    assert.equal(payload.get('form-0-id'), '3');
+                    assert.equal(payload.get('form-0-stock'), '31');
+                    assert.equal(payload.has('form-0-featured'), false);
+                    assert.equal(payload.has('q'), false);
+                    assert.equal(payload.has('status'), false);
+                    assert.equal(payload.get(index ? '_save' : 'index'), index ? 'Save' : '0');
+                    assert.equal(payload.has(index ? 'index' : '_save'), false);
+                }
+                assert.deepEqual(contents(f.w, query(f, '#changelist-search')), [['q', 'unsaved search'], ['category', '2']]);
+                assert.equal(f.w.location.search, '?q=kept');
+            });
+            checkList(`${label}: saved collapse and Escape keep focus and model-scoped preference`, {...options, evaluate: true, saved: '1'}, f => {
+                const filter = query(f, '#changelist-filter');
+                const toggle = query(f, '.nova-filter-toggle');
+                const otherKey = 'nova.changelist.filters:/admin/catalog/tag/';
+                f.w.sessionStorage.setItem(otherKey, '0');
+                assert.equal(filter.hidden, true);
+                assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+                toggle.click();
+                query(f, '#filter-choice input').focus();
+                const event = new f.w.KeyboardEvent('keydown', {key: 'Escape', cancelable: true, bubbles: true});
+                f.d.activeElement.dispatchEvent(event);
+                assert.equal(event.defaultPrevented, true);
+                assert.equal(filter.hidden, true);
+                assert.equal(f.d.activeElement, toggle);
+                assert.equal(f.w.sessionStorage.getItem(f.storageKey), '1');
+                assert.equal(f.w.sessionStorage.getItem(otherKey), '0');
+                toggle.click();
+                const outside = new f.w.KeyboardEvent('keydown', {key: 'Escape', cancelable: true, bubbles: true});
+                query(f, '#searchbar').dispatchEvent(outside);
+                assert.equal(outside.defaultPrevented, false);
+                assert.equal(filter.hidden, false);
+                f.w.eval(script);
+                assert.equal(f.d.querySelectorAll('.nova-filter-toggle').length, 1);
+                assert.equal(f.d.querySelectorAll('#changelist-filter').length, 1);
+            });
+        }
+    }
+    for (const filterGroups of [1, 2]) {
+        checkList(`${structure}, ${filterGroups} filter groups: workbench creates only the missing toolbar`, {
+            structure, filterGroups, body: 'nova-admin nova-list-workbench', toolbar: false, evaluate: false,
+        }, f => {
+            const filter = query(f, '#changelist-filter');
+            const position = [filter.parentNode, filter.previousElementSibling, filter.nextElementSibling];
+            const forms = [...f.d.forms];
+            const payloads = forms.map(form => contents(f.w, form));
+            f.w.eval(script);
+            const toolbar = query(f, '#toolbar');
+            const toggle = query(f, '.nova-filter-toggle');
+            assert.equal(toolbar.nextElementSibling, query(f, '#changelist-form'));
+            assert.equal(toolbar.querySelector('.nova-changelist-controls'), toggle.parentElement);
+            assert.equal(toggle.closest('form'), null);
+            assert.equal(toggle.classList.contains('nova-filter-toggle--active'), false);
+            assert.equal(toggle.textContent, '隐藏过滤器');
+            assert.equal(filter.hidden, false);
+            assert.deepEqual([filter.parentNode, filter.previousElementSibling, filter.nextElementSibling], position);
+            assert.deepEqual([...f.d.forms], forms);
+            assert.deepEqual(forms.map(form => contents(f.w, form)), payloads);
+            assert.equal(query(f, '.nova-filter-band, .nova-quick-filter'), null);
+            assert.equal(f.d.querySelector('form form'), null);
+        });
+        for (const fallback of ['native', 'nojs']) {
+            checkList(`${structure}, ${filterGroups} filter groups: ${fallback} keeps original sidebar and forms`, {
+                structure, filterGroups, active: true, editable: true, saved: '1',
+                body: fallback === 'native' ? 'nova-list-workbench' : 'nova-admin nova-list-workbench',
+                evaluate: fallback !== 'nojs',
+            }, f => {
+                assert.equal(f.d.body.innerHTML, f.before);
+                assert.equal(query(f, '#changelist-filter').hidden, false);
+                assert.equal(query(f, '.nova-filter-toggle, .nova-filter-band, .nova-quick-filter'), null);
+                assert.equal(query(f, '[name="form-0-stock"]').form, query(f, '#changelist-form'));
+                assert.equal(f.d.querySelector('form form'), null);
+            });
+        }
+    }
 }
 checkList('No JavaScript leaves the original filter visible', {evaluate:false}, f => {
     assert.equal(query(f, '#changelist-filter').hidden, false);

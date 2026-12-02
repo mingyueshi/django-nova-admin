@@ -1,5 +1,9 @@
 {% extends "operations/base.html" %}
 {% block desk %}
+<div{% if nova_admin_active %} class="nova-workspace__list-layout"{% endif %}>
+  <details{% if nova_admin_active %} class="nova-workspace__panel nova-workspace__filter-sidebar"{% endif %} open>
+    <summary>筛选</summary>
+    <div{% if nova_admin_active %} class="nova-workspace__filter-content"{% endif %}>
   <form method="get" action="{% url 'operations:cases' %}" class="ops-search">
     <label>异常类型
       <select name="issue">
@@ -9,9 +13,14 @@
     </label>
     <button class="button nova-workspace__button nova-workspace__button--primary">筛选</button>
   </form>
+    </div>
+  </details>
+  <div{% if nova_admin_active %} class="nova-workspace__list-main"{% endif %}>
   {% if case %}
     {% include "nova_admin/workspace_queue_detail.html" with heading="待核对订单" items=case_items empty_label="当前队列没有匹配订单。" detail_template="operations/case_detail.html" %}
   {% else %}
     <p>当前队列没有匹配订单。</p>
   {% endif %}
+  </div>
+</div>
 {% endblock %}

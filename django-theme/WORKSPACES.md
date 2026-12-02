@@ -230,16 +230,37 @@ python demo/manage.py runserver 127.0.0.1:8127
 可用 `nova_list_count` 定制计数，尤其是有上限或不计算全量的日志/流水视图。
 不要把当前可见结果数写成全站记录总数。
 
-启用 JavaScript 后，筛选在工具栏下展开，即使模型没有搜索框也能用。
+桌面筛选统一位于列表右侧（RTL 使用对应逻辑末端），单组筛选也保留原生面板。
+启用 JavaScript 后可在工具栏折叠筛选，即使模型没有搜索框也能用；折叠状态按页面路径记忆。
 Django 本身的搜索、筛选 URL、行选择、POST、分页及权限不变。滤镜若原本
 就在某个表单内，保留其表单归属，不挪动。禁用 JavaScript 时 Django 原始
 筛选仍可用。裸 `ModelAdmin` 不需要引入商品 Demo；自有标题和自定模板
 若不继承上述区块，需逐页接入，不会自动被工作台覆盖。
 
-## 自定义工作页的顶部筛选
+## 自定义列表的右侧筛选
 
 设置 `workspace_has_filters=True` 与 `workspace_filters_collapsible=True`，
 在原 `workspace_filters` 区块提供 GET 表单。已有条件或校验错误时，传入
 `workspace_filters_open=True`，保证条件与错误可见。此区域使用
-原生 HTML disclosure，不依赖 JavaScript；关闭 Nova 时直接展示原表单。
+原生 HTML disclosure，不依赖 JavaScript；桌面与结果分列，1024px 及以下改为可折叠单列。
+关闭 Nova 时直接展示原表单。建议默认传 `workspace_filters_open=True`。
+
+不使用该骨架的自定义列表可加载 `nova_admin/components/assets.html`，并复用以下结构。
+侧栏中的 GET 表单、内容区中的 POST 表单保持独立；分页仍放结果区。
+
+```django
+<div class="nova-workspace__list-layout">
+  <details class="nova-workspace__panel nova-workspace__filter-sidebar" open>
+    <summary>筛选</summary>
+    <div class="nova-workspace__filter-content">
+      {% include "nova_admin/workspace_filters.html" with form=filter_form %}
+    </div>
+  </details>
+  <div class="nova-workspace__list-main">…结果、分页和业务操作…</div>
+</div>
+```
+
+商品查询、核对清单、价格查询、运营商品目录（含分类导航）、异常队列和商品分析
+均使用此布局。分析页的图表查询和标签组合查询位于同一筛选区；首页仪表盘、
+编辑/确认/审批详情表单，以及分页控件不因此移动。
 自定义页面的业务流、状态机、权限与写入仍由宿主负责。

@@ -85,7 +85,8 @@ body.nova-admin.nova-list-workbench #content .object-tools :is(a, summary):focus
   outline-color: var(--link-fg);
 }
 
-body.nova-list-workbench #changelist.nova-filter-band {
+/* The main surface follows the native form container; the filter stays aside. */
+body.nova-list-workbench #changelist :is(.changelist-form-container, .changelist-form-container > div):has(> #changelist-form) {
   box-sizing: border-box;
   background: var(--nova-panel);
   border: 1px solid var(--hairline-color);
@@ -101,7 +102,7 @@ body.nova-list-workbench #changelist.nova-filter-band {
   font-variant-numeric: tabular-nums;
   font-size: .75rem;
 }
-body.nova-admin.nova-list-workbench #changelist.nova-filter-band #toolbar {
+body.nova-admin.nova-list-workbench #changelist #toolbar {
   --nova-list-tool-height: var(--desk-height);
   --nova-list-tool-radius: var(--desk-radius);
   margin: 0;
@@ -126,25 +127,13 @@ body.nova-admin.nova-list-workbench #changelist #toolbar input[type=submit] {
 }
 body.nova-list-workbench #changelist #toolbar #searchbar::placeholder { color: var(--body-quiet-color); opacity: 1; }
 body.nova-list-workbench #changelist #toolbar #changelist-search > div { gap: 6px; }
-body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:not([hidden]) {
-  margin: 0;
-  border: 0;
-  border-block-end: 1px solid var(--hairline-color);
-  border-radius: 0;
-  background: color-mix(in srgb, var(--nova-panel) 70%, var(--darkened-bg));
-  padding: 0 var(--desk-inset) 10px;
-}
-body.nova-list-workbench #changelist.nova-filter-band #changelist-filter :is(h2, #changelist-filter-extra-actions h3) { background: transparent; }
-body.nova-list-workbench #changelist.nova-filter-band #changelist-filter > details:only-of-type > summary {
-  padding-block: .45rem;
-}
-body.nova-list-workbench #changelist.nova-filter-band #changelist-form {
+body.nova-list-workbench #changelist #changelist-form {
   margin: 0;
   border: 0;
   border-radius: 0 0 14px 14px;
   box-shadow: none;
 }
-body.nova-list-workbench #changelist.nova-filter-band #changelist-form .actions { border-radius: 0; }
+body.nova-list-workbench #changelist #changelist-form .actions { border-radius: 0; }
 body.nova-list-workbench #changelist-form .actions button { box-shadow: none; }
 @media (max-width: 767px) {
   body.nova-list-workbench #content { --desk-height: 44px; }
@@ -154,7 +143,7 @@ body.nova-list-workbench #changelist-form .actions button { box-shadow: none; }
 }
 
 @media (min-width: 1025px) {
-  body.nova-admin.nova-list-workbench #changelist.nova-filter-band #toolbar { align-items: flex-start; }
+  body.nova-admin.nova-list-workbench #changelist #toolbar { align-items: flex-start; }
   body.nova-list-workbench #changelist #toolbar #changelist-search > div {
     gap: .375rem 0;
   }
@@ -171,40 +160,5 @@ body.nova-list-workbench #changelist-form .actions button { box-shadow: none; }
   body.nova-list-workbench #changelist #toolbar :is(.nova-filter-toggle, .nova-list-options > summary) {
     inline-size: 10.5rem;
     justify-content: center;
-  }
-  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:has(> details:only-of-type) {
-    gap: 8px 16px;
-    align-items: center;
-    padding: 9px var(--desk-inset);
-  }
-  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter:has(> details:only-of-type) h2 {
-    position: absolute;
-    overflow: hidden;
-    inline-size: 1px;
-    block-size: 1px;
-    clip-path: inset(50%);
-    margin: -1px;
-    padding: 0;
-    white-space: nowrap;
-  }
-  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter > details:only-of-type {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  body.nova-list-workbench #changelist.nova-filter-band #changelist-filter > details[open]:only-of-type > summary {
-    float: inline-start;
-    margin-inline-end: 12px;
-    padding-block: 10px;
-  }
-  body.nova-list-workbench #changelist #changelist-filter > details:only-of-type ul {
-    padding: 0;
-  }
-  body.nova-list-workbench #changelist #changelist-filter > details:only-of-type li > a {
-    padding: .38rem .7rem;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  body.nova-list-workbench #changelist #changelist-filter > details:only-of-type li > a:hover {
-    text-decoration: underline;
   }
 }

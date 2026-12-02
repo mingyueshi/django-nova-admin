@@ -109,7 +109,7 @@ def workspace_demo(request, owner, *, receipt=False):
         workspace_description="查询当前账号可见的商品。筛选不修改数据。",
         workspace_has_filters=True,
         workspace_filters_collapsible=True,
-        workspace_filters_open=bool(filters) or not valid,
+        workspace_filters_open=True,
         workspace_has_results=bool(page.object_list),
         workspace_results_label="商品查询结果",
         receipt_url=reverse(receipt_name, query=lookup_state),

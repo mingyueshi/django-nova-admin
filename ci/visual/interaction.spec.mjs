@@ -1364,10 +1364,19 @@ test('analysis filters align and both calendars preserve the applied range', asy
   const controls = filters.locator('[role=combobox], .nova-datetime-trigger, :scope > button[type=submit]');
   await expect(controls).toHaveCount(6);
   const boxes = await controls.evaluateAll(elements => elements.map(element => {
-    const { bottom, height } = element.getBoundingClientRect();
-    return [Math.round(bottom), Math.round(height)];
+    const { x, y, bottom, width, height } = element.getBoundingClientRect();
+    return { x: Math.round(x), y, bottom, width: Math.round(width), height: Math.round(height) };
   }));
-  expect(boxes).toEqual(Array(6).fill(boxes[0]));
+  // The list's GET controls now share a right sidebar, with one control per row.
+  expect(boxes[0].height).toBe(40);
+  expect(boxes.map(({ x, width, height }) => [x, width, height]))
+    .toEqual(Array(6).fill([boxes[0].x, boxes[0].width, boxes[0].height]));
+  for (let index = 1; index < boxes.length; index++) {
+    expect(boxes[index].y).toBeGreaterThan(boxes[index - 1].bottom);
+  }
+  const sidebar = await page.locator('.nova-workspace__filter-sidebar').boundingBox();
+  const results = await page.locator('.nova-workspace__list-main').boundingBox();
+  expect(sidebar.x).toBeGreaterThanOrEqual(results.x + results.width);
   expect(await filters.locator('.select2-selection__rendered').evaluateAll(labels =>
     labels.every(label => label.scrollWidth <= label.clientWidth))).toBe(true);
   for (const trigger of [dates.first(), dates.last()]) {
@@ -1376,7 +1385,11 @@ test('analysis filters align and both calendars preserve the applied range', asy
     const calendar = await dialog.boundingBox();
     expect(calendar.y - (field.y + field.height)).toBeGreaterThanOrEqual(0);
     expect(calendar.y - (field.y + field.height)).toBeLessThanOrEqual(8);
-    expect(Math.abs(calendar.x - field.x)).toBeLessThanOrEqual(1);
+    // A narrow right sidebar permits the existing inline flip to align right edges.
+    expect(Math.min(Math.abs(calendar.x - field.x), Math.abs(calendar.x + calendar.width - field.x - field.width)))
+      .toBeLessThanOrEqual(1);
+    expect(calendar.x).toBeGreaterThanOrEqual(0);
+    expect(calendar.x + calendar.width).toBeLessThanOrEqual(1063);
     await dialog.getByRole('textbox').fill(lastDay);
     await dialog.locator('[data-apply]').click();
     await expect(trigger).toHaveText(lastDay);
@@ -1385,7 +1398,12 @@ test('analysis filters align and both calendars preserve the applied range', asy
   await expect(page).toHaveURL(url => url.searchParams.get('chart_start') === lastDay
     && url.searchParams.get('chart_end') === lastDay);
   await page.setViewportSize({ width: 390, height: 844 });
-  expect((await dates.first().boundingBox()).y).toBeCloseTo((await dates.last().boundingBox()).y, 0);
+  const mobileStart = await dates.first().boundingBox();
+  const mobileEnd = await dates.last().boundingBox();
+  expect(mobileEnd.y).toBeGreaterThanOrEqual(mobileStart.y + mobileStart.height);
+  expect(mobileStart.x).toBeCloseTo(mobileEnd.x, 0);
+  expect(mobileStart.width).toBeCloseTo(mobileEnd.width, 0);
+  expect(mobileStart.height).toBeCloseTo(mobileEnd.height, 0);
   await dates.last().click();
   const panel = await dialog.boundingBox();
   expect(Math.abs(panel.x + panel.width / 2 - 195)).toBeLessThanOrEqual(1);

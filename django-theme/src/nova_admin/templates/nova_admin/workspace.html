@@ -20,16 +20,18 @@
   </header>
   {% block workspace_summary %}{% endblock %}
   {% if workspace_has_filters %}
+    <div{% if nova_admin_active %} class="nova-workspace__list-layout"{% endif %}>
     {% if workspace_filters_collapsible and nova_admin_active %}
-      <details class="nova-workspace__panel nova-workspace__filter-tray"{% if workspace_filters_open %} open{% endif %}>
+      <details class="nova-workspace__panel nova-workspace__filter-tray nova-workspace__filter-sidebar"{% if workspace_filters_open %} open{% endif %}>
         <summary>{% translate "Filters" context "Nova Admin" %}</summary>
         <div class="nova-workspace__filter-content">
     {% else %}
-      <div class="nova-workspace__panel">
+      <div class="nova-workspace__panel nova-workspace__filter-sidebar">
     {% endif %}
         {% block workspace_filters %}{% endblock %}
       </div>
     {% if workspace_filters_collapsible and nova_admin_active %}</details>{% endif %}
+    <div class="nova-workspace__list-main">
   {% endif %}
   {% if workspace_has_results %}
     <div class="nova-workspace__panel nova-workspace__results">
@@ -40,5 +42,6 @@
     </div>
   {% endif %}
   {% block workspace_body %}{% endblock %}
+  {% if workspace_has_filters %}</div></div>{% endif %}
 </div>
 {% endblock %}

@@ -68,7 +68,6 @@
         const title = document.querySelector('#content > .nova-list-heading');
         const tools = document.querySelector('#content > .object-tools, #content > #content-main > .object-tools');
         if (title && tools) title.append(tools);
-        changelist.classList.add('nova-filter-band');
     }
 
     const refreshScrollbars = [];
@@ -96,56 +95,29 @@
         toggle.setAttribute('aria-controls', filter.id);
         controls.prepend(toggle);
         controls.hidden = false;
-        // On an opted-in list, place the real filters under the search band,
-        // outside both GET and POST forms. Keep a native sidebar without JS.
-        // Some hosts wrap their extension filters in another form. Do not
-        // change ownership of any control in those non-native arrangements.
-        const inlineFilter = toolbar && workbench && !filter.closest('form') && !toolbar.closest('form');
+        // Keep Django's filter in its original sidebar and preserve every native
+        // query/facet link and form owner. A single filter uses the same layout.
         const activeLabel = changelist.querySelector('[data-nova-workbench-active]');
-        if (inlineFilter) {
-            toolbar.after(filter);
-            toggle.classList.toggle('nova-filter-toggle--active', Boolean(activeLabel));
-        }
-        // Offer a compact desktop picker only for a single native choice list.
-        // Navigation uses the exact links produced by Django, including preserved filters.
-        const groups = filter.querySelectorAll('details[data-filter-title]');
-        const group = groups.length === 1 ? groups[0] : null;
-        const choices = group?.querySelectorAll('li a[href]');
-        let quickFilter;
-        if (!inlineFilter && toolbar && choices?.length && window.matchMedia('(min-width: 1025px)').matches) {
-            quickFilter = document.createElement('label');
-            quickFilter.className = 'nova-quick-filter';
-            quickFilter.append(group.dataset.filterTitle);
-            const select = document.createElement('select');
-            for (const link of choices) {
-                const option = new Option(link.textContent.trim(), link.href);
-                option.selected = link.parentElement.classList.contains('selected');
-                select.add(option);
-            }
-            select.addEventListener('change', () => window.location.assign(select.value));
-            quickFilter.append(select);
-            controls.before(quickFilter);
-        }
+        toggle.classList.toggle('nova-filter-toggle--active', Boolean(activeLabel));
         const storageKey = `nova.changelist.filters:${window.location.pathname}`;
         const setCollapsed = (collapsed) => {
             if (collapsed && filter.contains(document.activeElement)) toggle.focus();
             filter.hidden = collapsed;
-            if (quickFilter) quickFilter.hidden = !collapsed;
             changelist.classList.toggle('nova-filters-collapsed', collapsed);
             toggle.setAttribute('aria-expanded', String(!collapsed));
             toggle.textContent = collapsed
                 ? label('novaShowFilters', 'Show filters')
                 : label('novaHideFilters', 'Hide filters');
-            if (inlineFilter && activeLabel) toggle.append(document.createTextNode(` · ${activeLabel.textContent.trim()}`));
+            if (activeLabel) toggle.append(document.createTextNode(` · ${activeLabel.textContent.trim()}`));
             refreshScrollbars.forEach(refresh => refresh());
         };
-        let collapsed = filter.hidden || Boolean(quickFilter) || Boolean(inlineFilter);
+        let collapsed = filter.hidden;
         try {
             const saved = window.sessionStorage.getItem(storageKey);
             if (saved === '1' || saved === '0') collapsed = saved === '1';
         } catch (_) { /* Storage is optional; the current page remains usable. */ }
         setCollapsed(collapsed);
-        if (inlineFilter) filter.addEventListener('keydown', event => {
+        if (!filter.closest('form')) filter.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !filter.hidden) {
                 event.preventDefault();
                 toggle.click();
