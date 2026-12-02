@@ -333,7 +333,7 @@ class FieldComponentTests(SimpleTestCase):
         soup = BeautifulSoup(render_to_string("nova_admin/components/assets.html", {
             "nova_admin_active": True, "csp_nonce": 'quoted"nonce',
         }), "html.parser")
-        self.assertEqual([tag["href"] for tag in soup.select("link")], ["/static/nova_admin/workspace.css?v=3"])
+        self.assertEqual([tag["href"] for tag in soup.select("link")], ["/static/nova_admin/workspace.css?v=4"])
         self.assertEqual(soup.link["nonce"], 'quoted"nonce')
         self.assertFalse(soup.select("script, style"))
 
