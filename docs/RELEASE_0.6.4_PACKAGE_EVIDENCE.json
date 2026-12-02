@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "release_version": "0.6.4",
+  "source_commit": "ef6a4b887c7ffe3cc889bf119558a3cbbd3990d4",
+  "verified_at": "2026-12-02T16:58:08.947036+00:00",
+  "passed": true,
+  "acceptance_script_sha256": "b4a7c98bfb1279d747b8823e72872212336c710ce37b0293bade9a6d580e1505",
+  "artifacts": {
+    "nova-static.tar.gz": {
+      "sha256": "053b3dfd419e7d5971d19f5af47759f1139d9b46220f49cfc07ee505e651a079",
+      "size": 3190934
+    },
+    "nova_django_admin_theme-0.6.4-py3-none-any.whl": {
+      "sha256": "ed333b6a1005902a326189d4b0c85bf381842c14925b2d51af9734863a3386ba",
+      "size": 699073
+    },
+    "nova_django_admin_theme-0.6.4.tar.gz": {
+      "sha256": "e8a8c0a6927a6fcec18000b4161639262376e62b9636a976a87414bd657061f4",
+      "size": 2167662
+    }
+  },
+  "release_files_sha256": {
+    "MANIFEST.json": "365ed13f7b957e56ae7fcfc414c52b15bb8103f24fd7b1edeb0856904f2b072e",
+    "SHA256SUMS": "822cd9ee4ee7034b7a66c469fb5e46c304ccb4bc94cf23109f715235201b36cb",
+    "nova-static.tar.gz": "053b3dfd419e7d5971d19f5af47759f1139d9b46220f49cfc07ee505e651a079",
+    "nova_django_admin_theme-0.6.4-py3-none-any.whl": "ed333b6a1005902a326189d4b0c85bf381842c14925b2d51af9734863a3386ba",
+    "nova_django_admin_theme-0.6.4.tar.gz": "e8a8c0a6927a6fcec18000b4161639262376e62b9636a976a87414bd657061f4"
+  },
+  "verification": {
+    "five_regular_release_files": true,
+    "manifest_version_and_source_sha": true,
+    "manifest_payload_inventory": true,
+    "payload_digest_nova-static.tar.gz": true,
+    "payload_digest_nova_django_admin_theme-0.6.4-py3-none-any.whl": true,
+    "payload_digest_nova_django_admin_theme-0.6.4.tar.gz": true,
+    "checksum_file_matches_manifest": true,
+    "manifest_names_match_version": true,
+    "wheel_safe_unique_members": true,
+    "wheel_single_metadata": true,
+    "wheel_metadata": true,
+    "wheel_no_demo_or_tests": true,
+    "runtime_matches_manifest": true,
+    "wheel_component_assets": true,
+    "wheel_component_button": true,
+    "wheel_component_field": true,
+    "wheel_component_form": true,
+    "wheel_component_tag_and_css": true,
+    "sdist_runtime_matches_final_wheel": true,
+    "sdist_bound_source_files": true,
+    "sdist_metadata_064": true,
+    "sdist_contains_BASIC_COMPONENTS.md": true,
+    "sdist_contains_WORKSPACES.md": true,
+    "sdist_contains_demo/catalog/component_demo.py": true,
+    "sdist_contains_demo/catalog/templates/admin/catalog/product/components.html": true,
+    "sdist_contains_tests/test_basic_components.py": true,
+    "sdist_contains_tests/test_component_demo.py": true,
+    "sdist_contains_tests/test_component_integrations.py": true,
+    "pip_check_passed": true,
+    "installed_runtime_templates_static_migrations": true,
+    "895_tests_892_passed_3_expected_skipped": true,
+    "sdist_inputs_unchanged": true,
+    "release_unchanged": true
+  },
+  "checks_passed": 33,
+  "processes": [
+    {
+      "stage": "venv-create",
+      "exit_code": 0,
+      "seconds": 4.181,
+      "log": "venv-create.log"
+    },
+    {
+      "stage": "install-final-wheel",
+      "exit_code": 0,
+      "seconds": 2.816,
+      "log": "install-final-wheel.log"
+    },
+    {
+      "stage": "pip-check",
+      "exit_code": 0,
+      "seconds": 0.511,
+      "log": "pip-check.log"
+    },
+    {
+      "stage": "installed-wheel-probe",
+      "exit_code": 0,
+      "seconds": 4.383,
+      "log": "installed-wheel-probe.log"
+    },
+    {
+      "stage": "installed-wheel-full-tests",
+      "exit_code": 0,
+      "seconds": 128.557,
+      "log": "installed-wheel-full-tests.log"
+    }
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "django": "6.1.3",
+    "nova_version": "0.6.4",
+    "dependencies": {
+      "Django": "6.1.3",
+      "asgiref": "3.13.0",
+      "sqlparse": "0.6.1",
+      "beautifulsoup4": "4.15.0",
+      "soupsieve": "2.10",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "installed_runtime_files": 135,
+  "component_templates": [
+    "nova_admin/components/assets.html",
+    "nova_admin/components/button.html",
+    "nova_admin/components/field.html",
+    "nova_admin/components/form.html"
+  ],
+  "sdist_demo_templates": [
+    "admin/catalog/product/components.html",
+    "operations/review_detail.html",
+    "operations/prices.html",
+    "admin/operations/financial_confirmation.html"
+  ],
+  "source_files_bound_by_manifest": 531,
+  "static_files_bound_by_manifest": 783,
+  "full_tests": {
+    "tests": 895,
+    "passed": 892,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "skipped_details": [
+      {
+        "test": "tests.test_captcha.CaptchaNotEnabledTests.test_optional_integration",
+        "reason": "Optional CAPTCHA integration is not enabled"
+      },
+      {
+        "test": "tests.test_security_interop.SecurityNotEnabledTests.test_optional_integration",
+        "reason": "Optional security integration is not enabled"
+      },
+      {
+        "test": "tests.test_slider.SliderNotEnabledTests.test_optional_slider",
+        "reason": "Optional slider CAPTCHA integration is not enabled"
+      }
+    ],
+    "unexpected_successes": 0,
+    "expected_failures": 0,
+    "suite_seconds": 123.156
+  },
+  "provenance": {
+    "fresh_venv": true,
+    "installed_nova_origin": "installed-wheel-venv/lib/python3.13/site-packages/nova_admin/__init__.py",
+    "demo_and_tests_from_final_sdist": true,
+    "repository_source_excluded_from_sys_path": true,
+    "sdist_src_excluded_from_sys_path": true,
+    "all_loaded_nova_modules_from_installed_wheel": true,
+    "module_origins_checked_after_full_tests": true
+  },
+  "migration_database": ":memory:",
+  "migration_drift": false,
+  "scope": "One complete Django 6.1.3 core test suite on the final local wheel; Demo/tests from final sdist. No browser or Docker run in this acceptance. No publication or deployment."
+}
