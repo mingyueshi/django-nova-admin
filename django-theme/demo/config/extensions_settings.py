@@ -10,10 +10,7 @@ NOVA_ADMIN_BRANDING = {
 }
 NOVA_ADMIN_NAV_FAVORITES = True
 NOVA_ADMIN_NAV_COMMON_MODELS = ["catalog.product", "catalog.newsitem"]
-NOVA_ADMIN_NAV_ICONS = {
-    "catalog": "folder", "catalog.product": "box", "catalog.newsitem": "file",
-    "catalog.memberprofile": "users", "auth": "settings",
-}
+# Inherit the complete offline icon map from settings, including operations.
 # Badge provider deliberately remains opt-in. See catalog.navigation for a
 # bounded sample that respects the registered ModelAdmin queryset/permissions.
 NOVA_ADMIN_NAV_BADGE_PROVIDER = "catalog.navigation.demo_product_badges"
