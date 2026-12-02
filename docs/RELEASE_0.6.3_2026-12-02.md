@@ -51,4 +51,16 @@
 - `MANIFEST.json`
 - `SHA256SUMS`
 
-最终源码 SHA 与校验摘要由总控在产物提交时附加；本说明不预写将来的提交号，也不复用准备阶段 0.6.2 包的哈希。包内版本元数据和 `nova_admin.__version__` 均为 0.6.3。
+构建源码提交为 `cb3a2696424409b9f02299f7d074ca08b26811c3`，与之后保存产物及验证报告的提交分开。五件产物已从该提交的干净 detached worktree 构建，运行 `scripts/ci_artifacts.py build/verify`，复制至上述稳定目录后再次通过 `verify` 和 `shasum -c SHA256SUMS`。
+
+构建使用 Python 3.13.14，以及 CI 锁定的 build 1.6.1、setuptools 84.0.0、wheel 0.48.0。`SOURCE_DATE_EPOCH=1796216820` 来自该源码提交的提交时间。包内版本元数据和 `nova_admin.__version__` 均为 0.6.3。
+
+| 产物 | SHA-256 |
+| --- | --- |
+| `nova_django_admin_theme-0.6.3-py3-none-any.whl` | `4cd27391bf4806d7f89a12678fa7ad57fdfb366422bcee0778a7bddb40fe3311` |
+| `nova_django_admin_theme-0.6.3.tar.gz` | `2d8ec7058ad7cb0952027a2af832b285521cccd3562c78d0d3b7a3371cb71679` |
+| `nova-static.tar.gz` | `db478bbffa37a4681fe1d551b172995a75f224b1c1f9a4fddc9a1c6f4b4fc385` |
+
+最终 wheel 已在新的隔离环境离线安装，Python 3.13.14 / Django 6.1.3 下实际运行 842 项测试：839 通过、3 跳过、0 失败、0 错误。测试前后均确认 `nova_admin` 从安装后的 wheel 导入，Demo 和测试仅来自解压后的发行 sdist，未使用工作区 `src`。`pip check`、迁移及漂移检查通过。
+
+独立发布检查共 39 项通过，17 个子进程退出码均为 0；核对了 519 个 sdist 源码文件、783 个静态归档文件和 27 个 Demo 静态资源。从最终 sdist 使用相同工具链重建的 wheel 与发行 wheel 完整字节一致。可复核的结果、环境和摘要见 [独立发行验证 JSON](RELEASE_0.6.3_EVIDENCE.json)。本地构建与校验不表示已创建 GitHub Release、上传 PyPI 或部署下游。

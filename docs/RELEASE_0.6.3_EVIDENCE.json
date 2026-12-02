@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "release_version": "0.6.3",
+  "source_commit": "cb3a2696424409b9f02299f7d074ca08b26811c3",
+  "artifacts": {
+    "nova-static.tar.gz": {
+      "sha256": "db478bbffa37a4681fe1d551b172995a75f224b1c1f9a4fddc9a1c6f4b4fc385",
+      "size": 3190921
+    },
+    "nova_django_admin_theme-0.6.3-py3-none-any.whl": {
+      "sha256": "4cd27391bf4806d7f89a12678fa7ad57fdfb366422bcee0778a7bddb40fe3311",
+      "size": 693755
+    },
+    "nova_django_admin_theme-0.6.3.tar.gz": {
+      "sha256": "2d8ec7058ad7cb0952027a2af832b285521cccd3562c78d0d3b7a3371cb71679",
+      "size": 2135674
+    }
+  },
+  "checks": {
+    "independent_checks_passed": 39,
+    "source_commit_and_versions_match": true,
+    "manifest_and_checksums_match_actual_files": true,
+    "sdist_source_files_verified": 519,
+    "static_archive_files_verified": 783,
+    "sdist_demo_static_resources_verified": 27,
+    "sdist_migrations_templates_commands_verified": true,
+    "sdist_migrations_applied_in_memory": true,
+    "migration_drift": false,
+    "wheel_excludes_demo_tests_database_cache": true,
+    "artifacts_exclude_environment_database_cache": true,
+    "official_verifier_exit_code": 0,
+    "pip_check_exit_code": 0,
+    "supplied_artifacts_unchanged_during_review": true
+  },
+  "installation": {
+    "isolated_virtualenv": true,
+    "offline_install": true,
+    "python": "3.13.14",
+    "dependencies": {
+      "Django": "6.1.3",
+      "asgiref": "3.13.0",
+      "sqlparse": "0.6.1",
+      "beautifulsoup4": "4.15.0",
+      "soupsieve": "2.10",
+      "typing_extensions": "4.16.0"
+    },
+    "nova_admin_source": "installed wheel in isolated site-packages",
+    "demo_and_test_source": "extracted release sdist"
+  },
+  "full_tests": {
+    "tests": 842,
+    "passed": 839,
+    "skipped": 3,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 63.417
+  },
+  "rebuild": {
+    "source": "supplied release sdist",
+    "python": "3.13.14",
+    "setuptools": "84.0.0",
+    "wheel": "0.48.0",
+    "sha256": "4cd27391bf4806d7f89a12678fa7ad57fdfb366422bcee0778a7bddb40fe3311",
+    "matches_supplied_archive_bytes": true
+  },
+  "process_exit_codes": {
+    "source-commit": 0,
+    "clone-source": 0,
+    "checkout-source": 0,
+    "snapshot-head": 0,
+    "snapshot-status": 0,
+    "source-epoch": 0,
+    "source-metadata": 0,
+    "official-ci-verify": 0,
+    "venv-create": 0,
+    "ensurepip": 0,
+    "install-wheel": 0,
+    "install-test-dependencies": 0,
+    "pip-check": 0,
+    "installed-wheel-demo-probe": 0,
+    "installed-wheel-full-tests": 0,
+    "rebuild-wheel": 0,
+    "snapshot-final-status": 0
+  },
+  "scope": "Local release artifact verification only. No remote publication or deployment."
+}
