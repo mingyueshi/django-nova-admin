@@ -41,6 +41,22 @@
 
 首次体验建议使用指南中的隔离工作目录和合成种子；角色账号分别通过 `changepassword` 设置密码。Demo 是本地开发示例，不作为生产项目配置。
 
+## 发版前修订：导航基线与资金脚本
+
+[原 CI run 46890192324](https://github.com/mingyueshi/django-nova-admin/actions/runs/46890192324) 的 visual 为 35 通过、8 失败。本地先使用 `ci/visual/run.sh` 锁定的 Linux ARM64 Playwright 镜像复现相同结果：新增“商品专题”导航使 default/teal × standard/compact × light/dark 的 8 张 list 基线过期，入口还缺少图标。
+
+Demo 已为该入口配置收录在图标库中的 `lucide:clipboard-list`。只更新 8 张 list 后，串行用例继续执行并暴露同组 8 张 error 的相同侧栏差异；经确认，最终定向更新 16 张 list/error 基线。逐像素比较显示正文区域保持不变，其余 296 张基线文件也未改动。`NOVA_VISUAL_SCOPE=quick ci/visual/run.sh` 最终 **43 项通过**；本次没有执行 full 配色矩阵，不将 312 张文件的哈希核对视为 312 张视觉验收通过。
+
+资金浏览器脚本的 `browserPost` 现在优先采用传入 FormData 快照中的 `csrfmiddlewaretoken`，未提供时才从当前 DOM 读取；两处都没有时明确拒绝发出请求。业务确认签名与 CSRF 校验保持不变。默认详情页可能仍有外观或退出表单的令牌，回归测试专门移除测试 DOM 中的 CSRF 输入来构造缺失条件，不声称所有只读详情天然缺少令牌。
+
+修复后的 Chromium/Firefox/WebKit 各 11 步、共 **33 步自测通过**。每个引擎的确认、退款、退货三次重放都观测到恰好 1 次真实 POST（共 9 次），CSRF 与业务签名均匹配原快照，HTTP 200 响应到达“记录已更新”的业务校验，完整资金状态保持不变；缺少快照和 DOM 两种令牌时观测到 0 次 POST。仅撤回令牌来源修复的反向探针在首次重放失败，证明新回归覆盖原缺陷。
+
+总控另行完成三引擎 33 步资金独立复验，确认上述 9 次真实重放、9 次无令牌零请求及完整状态不变，脚本前后哈希一致；可复核结果见 [资金重放独立证据](RELEASE_0.6.3_FINANCE_REPLAY_EVIDENCE.json)。
+
+总控独立复验同样通过：在只读源码挂载的锁定容器内，quick 43 项全部通过（35 项 interaction、8 项 matrix），其余 296 张基线哈希未变；三浏览器资金流程 33 步、9 次实际重放和 9 次无令牌拒发检查通过。可复核结果见 [独立视觉证据](RELEASE_0.6.3_VISUAL_EVIDENCE.json)和[独立资金重放证据](RELEASE_0.6.3_FINANCE_REPLAY_EVIDENCE.json)。
+
+本修订保持版本 0.6.3，未改业务模型或资金操作。下节仍记录初次源码 `cb3a269` 的发行绑定；总控将从修订后的固定提交重建受影响产物并重新绑定摘要，旧包结果不作为修订包已经验收的声明。
+
 ## 本地发行绑定
 
 稳定目录为 [releases/django-theme/0.6.3/](../releases/django-theme/0.6.3/)，由总控从固定源码提交构建并验证，精确包含五件产物：

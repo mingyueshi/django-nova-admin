@@ -68,6 +68,7 @@ NOVA_ADMIN_NAV_ICONS = {
     "catalog.memberprofile": "lucide:users",
     "catalog.newsitem": "lucide:file-text",
     "catalog.product": "lucide:package",
+    "catalog.productcollection": "lucide:clipboard-list",
     "catalog.tag": "tag",
     "auth": "lucide:shield-check",
     "auth.group": "lucide:users",

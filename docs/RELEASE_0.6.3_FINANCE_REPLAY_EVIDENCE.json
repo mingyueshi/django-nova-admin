@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Independent finance browser regression after saved-form CSRF fallback fix",
+  "verifiedAt": "2026-12-02T13:40:15.716745+00:00",
+  "baseCommit": "26940861474f73869189830834db3c38b3ae3e85",
+  "status": "passed",
+  "isolation": {
+    "freshInMemoryDatabase": true,
+    "bindAddress": "127.0.0.1",
+    "port": 4317,
+    "fixturePerBrowserEngine": true,
+    "persistentDemoDatabaseUsed": false
+  },
+  "environment": {
+    "python": "3.13.14",
+    "django": "6.1.1",
+    "playwright": "1.64.1"
+  },
+  "sourceHashesBefore": {
+    "django-theme/scripts/test-finance-browser.mjs": "1080e479f06035f889dbad2f954b1c09101c2a4b1eb1bcc845b032d7700ff69e",
+    "django-theme/scripts/demo_workflow_server.py": "180b7b2cb5f2f60980234589134fed5b85d3808c347d558cff7983e92c037b0d",
+    "django-theme/demo/operations/finance_admin.py": "ad31b5acef270cbd5bacd99bbff29ab336ecd90e9428c2e00db92bbd9d8a76f8",
+    "django-theme/demo/operations/payments.py": "f3e4be4a607c75987249138a18a4c16fab3d3a2f3adca7fd0bcd1b6f6a387ca9",
+    "django-theme/demo/operations/sales.py": "0aa42bafc1eb813cf85899da33d6586e1bb4176f1eefbc0199cd8807f93b6bf9"
+  },
+  "sourceHashesAfter": {
+    "django-theme/scripts/test-finance-browser.mjs": "1080e479f06035f889dbad2f954b1c09101c2a4b1eb1bcc845b032d7700ff69e",
+    "django-theme/scripts/demo_workflow_server.py": "180b7b2cb5f2f60980234589134fed5b85d3808c347d558cff7983e92c037b0d",
+    "django-theme/demo/operations/finance_admin.py": "ad31b5acef270cbd5bacd99bbff29ab336ecd90e9428c2e00db92bbd9d8a76f8",
+    "django-theme/demo/operations/payments.py": "f3e4be4a607c75987249138a18a4c16fab3d3a2f3adca7fd0bcd1b6f6a387ca9",
+    "django-theme/demo/operations/sales.py": "0aa42bafc1eb813cf85899da33d6586e1bb4176f1eefbc0199cd8807f93b6bf9"
+  },
+  "reviewedSourcesUnchangedDuringRun": true,
+  "businessSourcesUnchangedFromBaseCommit": true,
+  "summary": {
+    "engines": 3,
+    "passedSteps": 33,
+    "actualReplayPosts": 9,
+    "missingBothCsrfSourcesChecks": 9,
+    "missingBothCsrfSourcesActualPosts": 0
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "status": "passed",
+      "steps": [
+        {
+          "name": "reader sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "operator sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "approver sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "Unauthorized browser requests preserve all finance records",
+          "status": "passed"
+        },
+        {
+          "name": "Mismatched confirmation amount is rejected in the real form without changing evidence",
+          "status": "passed"
+        },
+        {
+          "name": "Confirmation adds one event, credit and topup commission while the original 0/unconfirmed evidence remains",
+          "status": "passed"
+        },
+        {
+          "name": "Replayed confirmation form cannot credit the account twice",
+          "status": "passed"
+        },
+        {
+          "name": "Cancelling the paid-order refund preview performs no write",
+          "status": "passed"
+        },
+        {
+          "name": "Paid-order refund returns exactly 20 with original debit, stock, holding and topup commission preserved",
+          "status": "passed"
+        },
+        {
+          "name": "Replayed refund form changes nothing; terminal-state URL has no submit form",
+          "status": "passed"
+        },
+        {
+          "name": "Delivered return restores one held unit and 10 balance atomically; repeated request and sales refunds leave commission unchanged",
+          "status": "passed"
+        }
+      ],
+      "replayedRequests": [
+        {
+          "operation": "confirmation",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        },
+        {
+          "operation": "refund",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        },
+        {
+          "operation": "return",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        }
+      ],
+      "balanceAfterSuccessfulOperations": [
+        "90.00",
+        "110.00",
+        "120.00"
+      ],
+      "finalState": {
+        "accountBalance": "120.00",
+        "productStock": 20,
+        "holdingQuantity": 0,
+        "confirmationEventCount": 1,
+        "refundEvidenceCount": 2,
+        "commissionCount": 1,
+        "ledgerEntryCount": 6
+      },
+      "unauthorizedAndCancelledRequestsPreserveAllFinanceRecords": true,
+      "replaysPreserveBalanceStockHoldingLedgerEvidenceAndCommission": true
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "status": "passed",
+      "steps": [
+        {
+          "name": "reader sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "operator sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "approver sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "Unauthorized browser requests preserve all finance records",
+          "status": "passed"
+        },
+        {
+          "name": "Mismatched confirmation amount is rejected in the real form without changing evidence",
+          "status": "passed"
+        },
+        {
+          "name": "Confirmation adds one event, credit and topup commission while the original 0/unconfirmed evidence remains",
+          "status": "passed"
+        },
+        {
+          "name": "Replayed confirmation form cannot credit the account twice",
+          "status": "passed"
+        },
+        {
+          "name": "Cancelling the paid-order refund preview performs no write",
+          "status": "passed"
+        },
+        {
+          "name": "Paid-order refund returns exactly 20 with original debit, stock, holding and topup commission preserved",
+          "status": "passed"
+        },
+        {
+          "name": "Replayed refund form changes nothing; terminal-state URL has no submit form",
+          "status": "passed"
+        },
+        {
+          "name": "Delivered return restores one held unit and 10 balance atomically; repeated request and sales refunds leave commission unchanged",
+          "status": "passed"
+        }
+      ],
+      "replayedRequests": [
+        {
+          "operation": "confirmation",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        },
+        {
+          "operation": "refund",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        },
+        {
+          "operation": "return",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        }
+      ],
+      "balanceAfterSuccessfulOperations": [
+        "90.00",
+        "110.00",
+        "120.00"
+      ],
+      "finalState": {
+        "accountBalance": "120.00",
+        "productStock": 20,
+        "holdingQuantity": 0,
+        "confirmationEventCount": 1,
+        "refundEvidenceCount": 2,
+        "commissionCount": 1,
+        "ledgerEntryCount": 6
+      },
+      "unauthorizedAndCancelledRequestsPreserveAllFinanceRecords": true,
+      "replaysPreserveBalanceStockHoldingLedgerEvidenceAndCommission": true
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "status": "passed",
+      "steps": [
+        {
+          "name": "reader sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "operator sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "approver sees the shared chain with role-specific navigation/actions and real POST denial",
+          "status": "passed"
+        },
+        {
+          "name": "Unauthorized browser requests preserve all finance records",
+          "status": "passed"
+        },
+        {
+          "name": "Mismatched confirmation amount is rejected in the real form without changing evidence",
+          "status": "passed"
+        },
+        {
+          "name": "Confirmation adds one event, credit and topup commission while the original 0/unconfirmed evidence remains",
+          "status": "passed"
+        },
+        {
+          "name": "Replayed confirmation form cannot credit the account twice",
+          "status": "passed"
+        },
+        {
+          "name": "Cancelling the paid-order refund preview performs no write",
+          "status": "passed"
+        },
+        {
+          "name": "Paid-order refund returns exactly 20 with original debit, stock, holding and topup commission preserved",
+          "status": "passed"
+        },
+        {
+          "name": "Replayed refund form changes nothing; terminal-state URL has no submit form",
+          "status": "passed"
+        },
+        {
+          "name": "Delivered return restores one held unit and 10 balance atomically; repeated request and sales refunds leave commission unchanged",
+          "status": "passed"
+        }
+      ],
+      "replayedRequests": [
+        {
+          "operation": "confirmation",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        },
+        {
+          "operation": "refund",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        },
+        {
+          "operation": "return",
+          "method": "POST",
+          "postCount": 1,
+          "status": 200,
+          "renderedCsrfInputsAtReplay": 0,
+          "csrfSource": "savedFormData",
+          "csrfMatchesSnapshot": true,
+          "businessSignatureMatchesSnapshot": true,
+          "staleFormRejected": true,
+          "missingBothCsrfSourcesPostCount": 0,
+          "missingBothCsrfSourcesRejectedBeforeRequest": true,
+          "completeFinanceStateUnchangedAfterReplay": true
+        }
+      ],
+      "balanceAfterSuccessfulOperations": [
+        "90.00",
+        "110.00",
+        "120.00"
+      ],
+      "finalState": {
+        "accountBalance": "120.00",
+        "productStock": 20,
+        "holdingQuantity": 0,
+        "confirmationEventCount": 1,
+        "refundEvidenceCount": 2,
+        "commissionCount": 1,
+        "ledgerEntryCount": 6
+      },
+      "unauthorizedAndCancelledRequestsPreserveAllFinanceRecords": true,
+      "replaysPreserveBalanceStockHoldingLedgerEvidenceAndCommission": true
+    }
+  ],
+  "evidenceMethod": "All three replay operations remove every rendered CSRF input, observe actual browser POST requests, compare request fields to the saved form snapshot, assert the business stale-form response, and compare the entire finance state before and after replay. Raw tokens and cookies are intentionally omitted."
+}

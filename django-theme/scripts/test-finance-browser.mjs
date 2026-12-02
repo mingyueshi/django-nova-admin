@@ -22,7 +22,7 @@ let failed = false;
 for (const engine of engines) {
   const runtime = {chromium, firefox, webkit}[engine];
   assert.ok(runtime, 'Unknown browser engine');
-  const report = {engine, steps: [], deniedRequests: []};
+  const report = {engine, steps: [], deniedRequests: [], replayedRequests: []};
   const step = (name, evidence = {}) => {report.steps.push({name, ...evidence}); console.log(engine, 'PASS', name);};
   const appData = engine === 'firefox' ? mkdtempSync('/private/tmp/nova-firefox-appdata-') : null;
   let browser, page;
@@ -49,13 +49,48 @@ for (const engine of engines) {
       return (await response.json()).finance;
     };
     const browserPost = async (browserPage, url, fields = {}) => browserPage.evaluate(async ({url, fields}) => {
-      const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value;
-      if (!token) throw Error('A rendered GET must provide the CSRF token before this real browser POST');
+      const token = fields.csrfmiddlewaretoken || document.querySelector('input[name="csrfmiddlewaretoken"]')?.value;
+      if (!token) throw Error('A saved form or the current page must provide the CSRF token before this real browser POST');
       const response = await fetch(url, {method: 'POST', credentials: 'same-origin',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
         body: new URLSearchParams({...fields, csrfmiddlewaretoken: token})});
       return {status: response.status, body: await response.text()};
     }, {url, fields});
+    const replayWithoutDomCsrf = async (browserPage, url, fields, operation) => {
+      assert.ok(fields.csrfmiddlewaretoken, 'The saved form must contain its original CSRF token');
+      assert.ok(fields.token, 'The saved form must contain its original business confirmation signature');
+      // Default details may include appearance/logout tokens. Remove only test DOM
+      // inputs to reproduce a read-only page without any rendered CSRF token.
+      const csrfInputs = browserPage.locator('input[name="csrfmiddlewaretoken"]');
+      const removedCsrfInputs = await csrfInputs.count();
+      await csrfInputs.evaluateAll(inputs => inputs.forEach(input => input.remove()));
+      await expect(csrfInputs).toHaveCount(0);
+      const requests = [];
+      const endpoint = new URL(url, manifest.base_url).href;
+      const observe = request => {
+        if (request.method() === 'POST' && request.url() === endpoint) requests.push(request);
+      };
+      browserPage.on('request', observe);
+      let response;
+      try {
+        await assert.rejects(browserPost(browserPage, url), /A saved form or the current page must provide the CSRF token/);
+        assert.equal(requests.length, 0, 'Missing both CSRF sources must fail before sending a request');
+        response = await browserPost(browserPage, url, fields);
+      } finally {
+        browserPage.off('request', observe);
+      }
+      assert.equal(requests.length, 1, 'The saved form must actually send exactly one replay POST');
+      const sent = new URLSearchParams(requests[0].postData());
+      assert.equal(sent.get('csrfmiddlewaretoken'), fields.csrfmiddlewaretoken);
+      assert.equal(sent.get('token'), fields.token);
+      assert.equal(response.status, 200);
+      assert.ok(response.body.includes('记录已更新'), 'The replay must reach business validation, not CSRF rejection');
+      report.replayedRequests.push({operation, endpoint: url, method: requests[0].method(), postCount: requests.length,
+        removedCsrfInputs, renderedCsrfInputsAtReplay: 0, csrfSource: 'savedFormData', csrfMatchesSnapshot: true,
+        businessSignatureMatchesSnapshot: true, missingCsrfBlockedBeforeRequest: true,
+        status: response.status, staleFormRejected: true});
+      return response;
+    };
     const actionNames = async browserPage => (await browserPage.locator('select[name="action"] option')
       .evaluateAll(nodes => nodes.map(node => node.value).filter(Boolean))).sort();
     const receiptDetail = `/admin/operations/paymentreceipt/${fixture.receipt}/change/`;
@@ -140,7 +175,7 @@ for (const engine of engines) {
     assert.equal(confirmed.commissions.length, 1);
     assert.equal(Number(confirmed.commissions[0].amount), 2);
     step('Confirmation adds one event, credit and topup commission while the original 0/unconfirmed evidence remains');
-    const repeatedConfirmation = await browserPost(page, receiptConfirm, confirmationData);
+    const repeatedConfirmation = await replayWithoutDomCsrf(page, receiptConfirm, confirmationData, 'confirmation');
     assert.equal(repeatedConfirmation.status, 200);
     assert.ok(repeatedConfirmation.body.includes('记录已更新'));
     assert.deepEqual(await state(), confirmed);
@@ -173,7 +208,7 @@ for (const engine of engines) {
     assert.deepEqual(refunded.promoter, confirmed.promoter);
     assert.deepEqual(refunded.ledger.slice(0, confirmed.ledger.length), confirmed.ledger);
     step('Paid-order refund returns exactly 20 with original debit, stock, holding and topup commission preserved');
-    const repeatedRefund = await browserPost(page, paidRefund, refundData);
+    const repeatedRefund = await replayWithoutDomCsrf(page, paidRefund, refundData, 'refund');
     assert.equal(repeatedRefund.status, 200);
     assert.ok(repeatedRefund.body.includes('记录已更新'));
     assert.deepEqual(await state(), refunded);
@@ -202,7 +237,7 @@ for (const engine of engines) {
     assert.deepEqual(returned.commissions, confirmed.commissions);
     assert.deepEqual(returned.promoter, confirmed.promoter);
     assert.deepEqual(returned.ledger.slice(0, refunded.ledger.length), refunded.ledger);
-    const repeatedReturn = await browserPost(page, deliveredRefund, returnData);
+    const repeatedReturn = await replayWithoutDomCsrf(page, deliveredRefund, returnData, 'return');
     assert.equal(repeatedReturn.status, 200);
     assert.ok(repeatedReturn.body.includes('记录已更新'));
     assert.deepEqual(await state(), returned);
