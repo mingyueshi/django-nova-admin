@@ -2,6 +2,52 @@
 (() => {
     const optionsLabel = document.currentScript.dataset.options;
     document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.querySelector('#nav-sidebar');
+        const container = sidebar?.closest('#container');
+        // Use the host's rendered names, including labels in the native Django menu.
+        const labels = document.querySelectorAll(
+            '#branding .nova-brand-name, #nav-sidebar :is(.nova-nav-label, .nova-nav-model-label, .nova-nav-home > span, .module caption .section, .module th[scope=row])'
+        );
+        for (const label of labels) {
+            if (!label.hasAttribute('title')) label.title = label.textContent.trim();
+        }
+        if (container) {
+            const desktop = window.matchMedia('(min-width: 768px)');
+            const brand = sidebar.classList.contains('nova-navigation') && container.querySelector('#branding .nova-brand-name');
+            const measureSidebar = () => {
+                if (!desktop.matches) return;
+                // Closed and filtered names don't contribute to normal intrinsic layout.
+                // Measure one inert copy so opening or filtering the real menu keeps the same width.
+                const probe = sidebar.cloneNode(true);
+                probe.inert = true;
+                probe.hidden = false;
+                probe.removeAttribute('data-nova-nav-rail');
+                probe.setAttribute('aria-hidden', 'true');
+                probe.setAttribute('data-nova-measure', '');
+                probe.style.cssText = 'position:fixed;inset:0 auto auto 0;display:block;visibility:hidden;inline-size:max-content;max-block-size:none;overflow:clip;margin:0';
+                for (const entry of probe.querySelectorAll('details, tbody tr')) {
+                    if (entry.tagName === 'DETAILS') entry.open = true;
+                    entry.hidden = false;
+                    entry.style.display = '';
+                }
+                sidebar.after(probe);
+                let width = probe.getBoundingClientRect().width;
+                probe.remove();
+                if (brand) {
+                    const padding = getComputedStyle(brand.closest('#branding'));
+                    const linkWidth = (brand.closest('a') || brand).getBoundingClientRect().width;
+                    width = Math.max(width, linkWidth + brand.scrollWidth - brand.clientWidth
+                        + parseFloat(padding.paddingInlineStart) + parseFloat(padding.paddingInlineEnd));
+                }
+                container.style.setProperty('--nova-nav-content-width', Math.ceil(width) + 'px');
+            };
+            measureSidebar();
+            desktop.addEventListener('change', measureSidebar);
+            window.matchMedia('(min-width: 1025px)').addEventListener('change', measureSidebar);
+            if (document.fonts?.status === 'loading') document.fonts.ready.then(measureSidebar);
+            const logo = brand && document.querySelector('#branding .nova-brand-logo');
+            if (logo && !logo.complete) logo.addEventListener('load', measureSidebar, {once: true});
+        }
         const headerTools = document.querySelector('#header .nova-user-tools');
         const trail = document.querySelector('#container > nav > .breadcrumbs')?.parentElement;
         if (headerTools && trail && document.querySelector('#nav-sidebar.nova-navigation')) {

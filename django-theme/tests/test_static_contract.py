@@ -127,7 +127,7 @@ class StaticLayoutContractTests(SimpleTestCase):
         shell = self.declarations(scope + " #container")
         self.assertIn("grid-template-columns: var(--nova-shell-nav-width) minmax(0, 1fr)", shell)
         self.assertIn("--nova-shell-nav-width: 56px", shell)
-        self.assertIn("--nova-shell-nav-width: 298px", self.declarations(scope + " #container:has(> .main.shifted)"))
+        self.assertIn("--nova-shell-nav-width: var(--nova-expanded-nav-width)", self.declarations(scope + " #container:has(> .main.shifted)"))
         self.assertIn("display: contents", self.declarations(scope + " #container > .main"))
         self.assertNotIn("display: contents", self.declarations(scope + " .main > .content"))
         self.assertIn("grid-column: 2", self.declarations(scope + " .main > .content"))

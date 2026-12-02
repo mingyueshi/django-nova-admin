@@ -1110,7 +1110,7 @@ body.nova-admin .nova-nav-group th .nova-nav-badge { display: inline-block; padd
     height: auto;
     background: var(--nova-panel);
   }
-  body.nova-admin:has(#nav-sidebar.nova-navigation) #container:has(> .main.shifted) { --nova-shell-nav-width: 298px; }
+  body.nova-admin:has(#nav-sidebar.nova-navigation) #container:has(> .main.shifted) { --nova-shell-nav-width: var(--nova-expanded-nav-width); }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #header {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -1135,6 +1135,7 @@ body.nova-admin .nova-nav-group th .nova-nav-badge { display: inline-block; padd
   body.nova-admin:has(#nav-sidebar.nova-navigation) #container:has(> .main.shifted) #branding { background: var(--nova-panel); }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #site-name { margin: 0; min-width: 0; }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #site-name a { max-width: 100%; overflow-wrap: anywhere; }
+  body.nova-admin:has(#nav-sidebar.nova-navigation) #site-name .nova-brand-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #site-name a::before { flex-shrink: 0; }
   body.nova-admin:has(#nav-sidebar.nova-navigation) .nova-user-tools {
     display: flex;
@@ -1381,6 +1382,24 @@ body.nova-admin .nova-category-chart .nova-chart-plot { position: relative; }
 
 body.nova-admin .nova-shell-toggle-icon { display: none; }
 @media (min-width: 768px) {
+  body.nova-admin #container {
+    --nova-expanded-nav-width: clamp(var(--nova-nav-min-width, 15.125rem), var(--nova-nav-content-width, 17.5rem), var(--nova-nav-max-width, min(32vw, 24rem)));
+  }
+  body.nova-admin .main.shifted > #nav-sidebar { flex-basis: var(--nova-expanded-nav-width); }
+  body.nova-admin .main.shifted > #nav-sidebar + .content { max-width: none; }
+  /* The name column takes the remaining space after the action column. */
+  body.nova-admin #nav-sidebar th[scope=row] { max-inline-size: 0; }
+  body.nova-admin #nav-sidebar :is(.nova-nav-label, .nova-nav-model-label, .nova-nav-home > span, .module th[scope=row], .module caption .section) {
+    min-inline-size: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.nova-admin #nav-sidebar .module caption .section { display: block; inline-size: 0; min-inline-size: 100%; }
+  body.nova-admin #nav-sidebar[data-nova-measure] :is(table, th[scope=row], td, .module caption .section) { inline-size: auto; max-inline-size: none; }
+  body.nova-admin .nova-nav-group th > .nova-nav-model-label { display: block; }
+  body.nova-admin .nova-nav-group > summary > span:first-of-type { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
+  body.nova-admin .nova-nav-badge { flex: none; }
   body.nova-admin .nova-nav-home-row > #toggle-nav-sidebar {
     position: static;
     display: grid;
@@ -1397,7 +1416,6 @@ body.nova-admin .nova-shell-toggle-icon { display: none; }
   body.nova-admin .nova-nav-home-row .nova-shell-toggle-icon { display: block; }
 }
 @media (min-width: 1025px) {
-  body.nova-admin .nova-nav-group > summary > span:first-of-type { display: inline-flex; align-items: center; gap: 8px; }
   body.nova-admin .nova-nav-group th a { gap: 9px; }
   body.nova-admin .nova-nav-group .current-model th {
     box-shadow: inset 2px 0 var(--accent);

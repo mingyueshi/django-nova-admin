@@ -3,11 +3,14 @@ import json
 import re
 from collections import Counter
 from datetime import date, timedelta
+from pathlib import Path
 
 from django import template
 from django.conf import settings
+from django.contrib import admin
 from django.contrib.admin.views.main import ALL_VAR, ERROR_FLAG, IS_FACETS_VAR, ORDER_VAR, PAGE_VAR, SEARCH_VAR
 from django.middleware.csrf import get_token
+from django.template.loader_tags import BLOCK_CONTEXT_KEY
 from django.utils.crypto import salted_hmac
 from django.utils.encoding import iri_to_uri
 from django.utils.html import format_html
@@ -18,6 +21,41 @@ from nova_admin.charts import validate_category_snapshot, validate_daily_snapsho
 from nova_admin.icons import icon_names
 
 register = template.Library()
+
+
+@register.simple_tag
+def nova_changelist_reset_url(cl):
+    """Return to the unfiltered first page, keeping explicit sortable columns."""
+    ordering = cl.params.get(ORDER_VAR, "")
+    if not ordering:
+        return "?"
+    sortable = {
+        str(index) for index, field in enumerate(cl.list_display)
+        if (cl.sortable_by is None or field in cl.sortable_by) and cl.get_ordering_field(field)
+    }
+    columns = [value for value in ordering.split(".") if value.removeprefix("-") in sortable]
+    return "?" + (f"{ORDER_VAR}={'.'.join(columns)}" if columns else "")
+
+
+@register.simple_tag(takes_context=True)
+def nova_show_pagination(context, cl):
+    """Omit the stock count-only footer on an empty Nova workbench."""
+    if (not context.get("nova_list_workbench") or not context.get("nova_admin_active")
+            or not context.get("has_permission") or context.get("is_popup") or cl.result_count or cl.multi_page):
+        return True
+    stock_dir = Path(admin.__file__).parent / "templates/admin"
+    # A second theme below Nova may supply the inherited pagination block.
+    blocks = context.render_context.get(BLOCK_CONTEXT_KEY)
+    parent = blocks.get_block("pagination") if blocks else None
+    if not parent or Path(parent.origin.name) != stock_dir / "change_list.html":
+        return True
+    # Use Django's model → app → global lookup. A host template may offer
+    # actions even on page one of an empty result set.
+    app, model = cl.opts.app_label, cl.opts.model_name
+    pagination = context.template.engine.select_template([
+        f"admin/{app}/{model}/pagination.html", f"admin/{app}/pagination.html", "admin/pagination.html",
+    ])
+    return Path(pagination.origin.name) != stock_dir / "pagination.html"
 
 
 @register.filter

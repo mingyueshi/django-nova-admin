@@ -17,6 +17,11 @@ NOVA_ADMIN_NAV_ICONS = {
 }  # Default: {}
 ```
 
+On desktop, the expanded sidebar measures the displayed brand and menu names.
+Projects can set `--nova-nav-min-width` and `--nova-nav-max-width` on
+`body.nova-admin` to adjust its bounds. Use these properties when migrating a
+project stylesheet that sets the sidebar width or the shell grid columns.
+
 Keys use the app label and lowercase model object name. Unknown, unregistered,
 unpermitted, duplicate, and add-only models do not become shortcuts. Common
 models retain configuration order, with at most 50 configured entries. The

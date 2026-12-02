@@ -1,14 +1,14 @@
 {% extends "admin/change_list.html" %}
 {% load i18n l10n static nova_tags %}
 
-{% block bodyclass %}{{ block.super }}{% if nova_list_workbench and nova_admin_active and has_permission and not is_popup %} nova-list-workbench{% endif %}{% endblock %}
+{% block bodyclass %}{{ block.super }}{% if nova_admin_active and has_permission and not is_popup %}{% if nova_list_workbench %} nova-list-workbench{% endif %}{% if cl.result_count == 0 %} nova-list-empty{% endif %}{% endif %}{% endblock %}
 
 {% block content_title %}
   {% if nova_list_workbench and nova_admin_active and has_permission and not is_popup %}
     <header class="nova-list-heading">
       <div class="nova-list-heading-title">
         <h1>{% block nova_list_title %}{{ title }}{% endblock %}</h1>
-        <span class="nova-list-count">{% block nova_list_count %}{% blocktranslate count counter=cl.result_count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}{% endblock %}</span>
+        {% if cl.result_count %}<span class="nova-list-count">{% block nova_list_count %}{% blocktranslate count counter=cl.result_count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}{% endblock %}</span>{% endif %}
       </div>
     </header>
   {% else %}{{ block.super }}{% endif %}
@@ -18,7 +18,7 @@
   {{ block.super }}
   {% if nova_admin_active and has_permission and not is_popup %}
     <link rel="stylesheet" href="{% static 'nova_admin/list-controls.css' %}" {% nova_nonce %}>
-    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}?v=10" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}?v=11" {% nova_nonce %}>
     {% nova_action_selection cl as selection %}
     {% if selection %}<link rel="stylesheet" href="{% static 'nova_admin/list-selection.css' %}" {% nova_nonce %}>{% endif %}
     {% if nova_list_workbench %}<link rel="stylesheet" href="{% static 'nova_admin/list-workbench-frame.css' %}?v=2" {% nova_nonce %}>{% endif %}
@@ -76,11 +76,17 @@
 {% endblock %}
 
 {% block result_list %}
-  {% if nova_list_workbench and nova_admin_active and has_permission and not is_popup and not cl.result_count %}
-    <div class="nova-workbench-empty">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-      <p><strong>{% translate 'No matching records' context 'Nova Admin' %}</strong></p>
-      {% if cl.query or cl.has_active_filters %}<a href="?">{% translate "Show all" %}</a>{% endif %}
-    </div>
+  {% if nova_admin_active and has_permission and not is_popup and cl.result_count == 0 %}
+    {# Give a host's custom result template first chance to render its empty state. #}
+    {% with action_form=None %}
+      {% with empty_results=block.super %}
+        {% if empty_results.strip %}{{ empty_results }}{% else %}{% include "nova_admin/changelist_empty.html" %}{% endif %}
+      {% endwith %}
+    {% endwith %}
   {% else %}{{ block.super }}{% endif %}
+{% endblock %}
+
+{% block pagination %}
+  {% nova_show_pagination cl as show_pagination %}
+  {% if show_pagination %}{{ block.super }}{% endif %}
 {% endblock %}

@@ -1,6 +1,6 @@
 # NOVA Admin
 
-版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.1** · 状态更新：2026-10-26
+版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.2** · 状态更新：2026-12-02
 
 现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；当前仓库与未提交候选的状态见下节。
 

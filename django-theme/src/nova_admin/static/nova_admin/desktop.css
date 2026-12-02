@@ -92,7 +92,6 @@ body.nova-admin .nova-dashboard-charts .nova-chart-card { background: var(--nova
   }
 }
 @media (min-width: 1025px) {
-  body.nova-admin:has(#nav-sidebar.nova-navigation) #container:has(> .main.shifted) { --nova-shell-nav-width: 242px; }
   body.nova-admin:has(#nav-sidebar.nova-navigation) .nova-user-tools { gap: 10px; padding: 11px 24px; }
   body.nova-admin:has(#nav-sidebar.nova-navigation) #branding { padding-block: 15px; }
   body.nova-admin #header .nova-account { max-inline-size: 13rem; }

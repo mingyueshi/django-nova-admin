@@ -301,6 +301,71 @@ for (const { profile, viewport } of [
   });
 }
 
+for (const [kind, selector] of [
+  ['site', '#branding .nova-brand-name'],
+  ['section', '[data-nova-nav-section="business"] > summary .nova-nav-label'],
+  ['model', '[data-nova-nav-model="product"] .nova-nav-model-label'],
+]) {
+  test('desktop sidebar adapts to a long ' + kind + ' name', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/case/locale-zh-hans/list/');
+    const nav = page.locator('#nav-sidebar');
+    const label = page.locator(selector);
+    const originalWidth = (await nav.boundingBox()).width;
+    const name = '各区域供应商合同变更与商品库存联合审核记录'.repeat(kind === 'model' ? 8 : 2);
+    // Render a host-sized name before the theme's deferred scripts initialize.
+    await page.addInitScript(({ selector, name }) => {
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState === 'interactive') document.querySelector(selector).textContent = name;
+      }, { once: true });
+    }, { selector, name });
+    await page.reload();
+    await expect(label).toHaveText(name);
+    await expect.poll(async () => (await nav.boundingBox()).width).toBeGreaterThan(originalWidth);
+    const lines = await label.evaluate(element => {
+      const text = document.createRange();
+      text.selectNodeContents(element);
+      return new Set([...text.getClientRects()].map(rect => rect.top)).size;
+    });
+    expect(lines).toBe(1);
+    if (await label.evaluate(element => element.scrollWidth > element.clientWidth)) {
+      await expect(label).toHaveAttribute('title', name);
+    }
+    const navBox = await nav.boundingBox();
+    expect(navBox.width).toBeLessThan((await page.locator('#content').boundingBox()).width);
+    const model = nav.locator('[data-nova-nav-model="product"]');
+    const add = model.locator('.nova-nav-add');
+    const nameBox = await model.locator('.nova-nav-model-label').boundingBox();
+    const addBox = await add.boundingBox();
+    expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(addBox.x + 1);
+    expect(addBox.x + addBox.width).toBeLessThanOrEqual(navBox.x + navBox.width);
+    await expect(add).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+  });
+}
+
+test('empty and filtered-out changelists fit their visible contents', async ({ page }) => {
+  await page.goto('/case/locale-zh-hans/list/');
+  await page.goto('/admin/auth/group/');
+  const form = page.locator('#changelist-form');
+  await expect(form.locator('.nova-workbench-empty')).toBeVisible();
+  await expect(form.locator('.nova-workbench-empty a')).toHaveCount(0);
+  for (const model of ['memberprofile', 'product']) {
+    await page.goto('/admin/catalog/' + model + '/?q=__no_such_record__');
+    const toggle = page.locator('.nova-filter-toggle');
+    if (await toggle.getAttribute('aria-expanded') === 'true') await toggle.click();
+    await expect(page.locator('#changelist-filter')).toBeHidden();
+    const empty = form.locator('.nova-workbench-empty');
+    await expect(empty.getByRole('link')).toBeVisible();
+    await expect(form.locator('#result_list, .actions')).toHaveCount(0);
+    const listBox = await page.locator('#changelist').boundingBox();
+    const formBox = await form.boundingBox();
+    expect(listBox.y + listBox.height - formBox.y - formBox.height).toBeLessThan(12);
+    await empty.getByRole('link').click();
+    await expect(form.locator('#result_list')).toBeVisible();
+  }
+});
+
 test('mobile RTL navigation, long labels, messages, and login forms fit the viewport', async ({
   page,
 }) => {

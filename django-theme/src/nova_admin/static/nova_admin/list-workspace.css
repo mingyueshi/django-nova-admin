@@ -341,13 +341,19 @@ body.nova-list-workbench .nova-list-edit-help {
   line-height: 1.45;
 }
 body.nova-list-workbench .nova-pagination-controls { padding-inline: var(--nova-list-inset); }
-body.nova-list-workbench .nova-workbench-empty {
-  padding: 2.75rem var(--nova-list-inset);
+/* Release Django's 400px filter height and empty date strip. */
+body.nova-list-empty #changelist.filtered { min-height: 0; }
+body.nova-list-empty #changelist nav.toplinks:not(:has(> :not(#date-hierarchy-label))) { display: none; }
+body.nova-admin .nova-workbench-empty {
+  display: grid;
+  place-items: center;
+  gap: .4rem;
+  padding: 2.75rem var(--nova-list-inset, 1rem);
   text-align: center;
   color: var(--body-quiet-color);
 }
-body.nova-list-workbench .nova-workbench-empty strong { color: var(--body-loud-color); }
-body.nova-list-workbench .nova-workbench-empty a {
+body.nova-admin .nova-workbench-empty strong { color: var(--body-loud-color); }
+body.nova-admin .nova-workbench-empty a {
   display: inline-flex;
   min-block-size: var(--nova-list-control);
   align-items: center;
