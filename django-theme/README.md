@@ -1,6 +1,8 @@
-# Nova Django Admin Theme 0.6.6
+# Nova Django Admin Theme 0.6.7
 
-`0.6.6` 将 `ModelAdmin.date_hierarchy` 日期导航纳入统一右侧筛选区：有普通筛选时合并，无普通筛选时建立同款容器。日期组复用 Django 的折叠标题、选项列表、选中行样式与状态记忆，字段标题取自模型元数据，原生日期链接与查询参数保留；手机共享 44px 选项高度。原生模式、关闭主题、popup、无 JavaScript 及宿主自定义内容保留回退。接入方式见[工作页与筛选](WORKSPACES.md#简洁列表工作台安装包)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.6_2026-12-03.md)（该记录不随 sdist 分发）。
+`0.6.7` 补齐源码 Demo 的运营导航图标：34 个运营模型和运营应用使用已有离线 Lucide 图标，8 个运营子分组继承应用图标；扩展与工作页设置继承完整图标表，原分类标签图标保留。功能改动仅在 Demo 的三份设置文件，不改变菜单顺序、权限或业务数据。示例由 sdist 携带，wheel 仍只包含主题运行时；安装 wheel 不会自动为其他宿主补菜单图标，宿主应按[导航扩展](NAVIGATION_EXTENSIONS.md)自行配置。版本范围及验证记录见仓库[发行说明](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.7_2026-12-03.md)（该记录不随 sdist 分发）。
+
+沿用 `0.6.6` 的实现，将 `ModelAdmin.date_hierarchy` 日期导航纳入统一右侧筛选区：有普通筛选时合并，无普通筛选时建立同款容器。日期组复用 Django 的折叠标题、选项列表、选中行样式与状态记忆，字段标题取自模型元数据，原生日期链接与查询参数保留；手机共享 44px 选项高度。原生模式、关闭主题、popup、无 JavaScript 及宿主自定义内容保留回退。接入方式见[工作页与筛选](WORKSPACES.md#简洁列表工作台安装包)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.6_2026-12-03.md)（该记录不随 sdist 分发）。
 
 继承 `0.6.5` 的模型列表与六类自定义列表右侧筛选、价格金额完整显示和局部横滚；原生查询、计数、清除、排序、分页、批量操作及表单归属保持。
 
@@ -14,7 +16,7 @@
 
 # Nova · 原生 Django Admin 可逆主题
 
-Nova 0.6.6 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
+Nova 0.6.7 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
 
 ## 覆盖范围与边界
 
