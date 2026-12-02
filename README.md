@@ -260,6 +260,10 @@ npm run check:login-css
 
 这不是把前端分页连接到生产后端。原生项目级分页示例、允许值和接入边界见主题指南。
 
+## 0.6.2 主题发布包
+
+展开侧栏会按当前用户可见的站点名和菜单文字调整宽度。列表区分空表和筛选无匹配，清除筛选时保留有效排序。安装包和校验摘要位于 [0.6.2 发行目录](releases/django-theme/576da67/)。宿主如果自行设置侧栏宽度，可使用[导航宽度设置](django-theme/NAVIGATION_EXTENSIONS.md)。
+
 ## 0.6.1 主题发布包
 
 官方主线的布局、过滤器折叠、宽表操作与配色更新现整理为主题 `0.6.1`，预览包仍为 `1.8.0`。版本规则、安装升级、无迁移与回退步骤见 [发行说明](django-theme/RELEASING.md)，实际测试和覆盖边界见 [发行验证](django-theme/RELEASE_VALIDATION.md)。交付源码绑定的 wheel/sdist 与静态归档，不代表已发布到 PyPI 或公开 Release。

@@ -21,9 +21,9 @@ for (const palette of names) {
           if (name === 'error') {
             await page.locator('#id_name').fill('');
             await page.locator('input[name="_save"]').click();
-            await page.evaluate(() => window.scrollTo(0, 0));
           }
           await expect(page.locator(selector)).toBeVisible();
+          await page.waitForLoadState('load');
           await expect(page.locator('body')).toHaveClass(
             new RegExp('nova-palette-' + palette + '\\b'),
           );
@@ -41,6 +41,14 @@ for (const palette of names) {
               }),
             );
           });
+          if (name === 'error') {
+            // Capture after error-field focus and image loading have finished scrolling.
+            await page.evaluate(async () => {
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            });
+            expect(await page.evaluate(() => window.scrollY)).toBe(0);
+          }
           await expect(page).toHaveScreenshot(profile + '-' + name + '.png');
         }
         expect(failed).toEqual([]);
