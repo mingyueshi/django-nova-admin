@@ -152,7 +152,7 @@ for (const engine of engines) {
     await page.locator('#id_evidence_reference').fill(`BROWSER-CONFIRM-${engine}`);
     await page.locator('#id_note').fill('Synthetic channel confirmation from the real browser.');
     await page.locator('#id_confirmed').check();
-    await page.locator('#content-main form input[type="submit"]').click();
+    await page.locator('#content-main form :is(button,input)[type="submit"]').click();
     await expect(page.locator('#content-main .errorlist')).toContainText('确认实收金额与充值订单应收金额不符');
     assert.deepEqual(await state(), initial);
     await page.screenshot({path: join(output, `${engine}-confirmation-mismatch.png`), fullPage: true});
@@ -161,7 +161,7 @@ for (const engine of engines) {
     await page.locator('#id_amount').fill('20.00');
     await page.locator('#id_confirmed').check();
     const confirmationData = await page.locator('#content-main form').evaluate(form => Object.fromEntries(new FormData(form)));
-    await page.locator('#content-main form input[type="submit"]').click();
+    await page.locator('#content-main form :is(button,input)[type="submit"]').click();
     await expect(page).toHaveURL(new URL(receiptDetail, manifest.base_url).href);
     const confirmed = await state();
     assert.equal(Number(confirmed.account.balance), 90);
@@ -184,7 +184,7 @@ for (const engine of engines) {
     await page.goto(paidDetail);
     await page.locator(`#content a[href="${paidRefund}"]`).click();
     await expect(page.locator('#id_confirmed')).toBeVisible();
-    await page.locator('#content-main .closelink').click();
+    await page.getByRole('link', {name: '取消并返回原单', exact: true}).click();
     await expect(page).toHaveURL(new URL(paidDetail, manifest.base_url).href);
     assert.deepEqual(await state(), confirmed);
     step('Cancelling the paid-order refund preview performs no write');
@@ -194,7 +194,7 @@ for (const engine of engines) {
     await page.locator('#id_confirmed').check();
     const refundData = await page.locator('#content-main form').evaluate(form => Object.fromEntries(new FormData(form)));
     await page.screenshot({path: join(output, `${engine}-refund-confirm.png`), fullPage: true});
-    await page.locator('#content-main form input[type="submit"]').click();
+    await page.locator('#content-main form :is(button,input)[type="submit"]').click();
     await expect(page).toHaveURL(new URL(paidDetail, manifest.base_url).href);
     const refunded = await state();
     assert.equal(Number(refunded.account.balance), 110);
@@ -223,7 +223,7 @@ for (const engine of engines) {
     await page.locator('#id_reason').fill('Synthetic full return after shipment.');
     await page.locator('#id_confirmed').check();
     const returnData = await page.locator('#content-main form').evaluate(form => Object.fromEntries(new FormData(form)));
-    await page.locator('#content-main form input[type="submit"]').click();
+    await page.locator('#content-main form :is(button,input)[type="submit"]').click();
     await expect(page).toHaveURL(new URL(deliveredDetail, manifest.base_url).href);
     const returned = await state();
     assert.equal(Number(returned.account.balance), 120);

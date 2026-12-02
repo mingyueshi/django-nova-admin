@@ -1,0 +1,16 @@
+{% with field=component.field %}
+{% if field.is_hidden %}{{ component.widget }}{{ component.errors }}{% else %}
+<div class="nova-workspace__field{% if component.errors %} nova-field-invalid{% endif %}{% if component.readonly %} nova-workspace__field--readonly{% elif component.checkbox %} nova-workspace__field--checkbox{% endif %}"{% if component.readonly and field.label %} role="group" aria-labelledby="{{ component.label_id }}"{% if component.describedby %} aria-describedby="{{ component.describedby }}"{% endif %}{% endif %}>
+  {% if component.readonly %}
+    {% if field.label %}<div class="nova-workspace__readonly-label" id="{{ component.label_id }}">{{ field.label }}</div>{% endif %}
+    <div class="nova-workspace__readonly">{{ component.readonly_value|force_escape }}</div>
+  {% else %}
+    {% if field.use_fieldset %}<fieldset{% if component.describedby %} aria-describedby="{{ component.describedby }}"{% endif %}>{% endif %}
+    {% if component.checkbox %}{{ component.widget }} {{ component.label }}{% else %}{{ component.label }} {{ component.widget }}{% endif %}
+  {% endif %}
+  {% if field.help_text %}<div class="helptext" id="{{ component.help_id }}">{{ field.help_text|safe }}</div>{% endif %}
+  {{ component.errors }}
+  {% if field.use_fieldset and not component.readonly %}</fieldset>{% endif %}
+</div>
+{% endif %}
+{% endwith %}

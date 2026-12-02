@@ -7,7 +7,8 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
   updateSnapshots: 'none',
   fullyParallel: true,
-  workers: 3,
+  // Keep the shared harness and visual rendering conditions consistent by running serially.
+  workers: 1,
   use: {
     baseURL: 'http://127.0.0.1:4189',
     viewport: { width: 1280, height: 800 },

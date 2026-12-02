@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.4 · 2026-12-03
+
+- 新增 `{% load nova_components %}` 的 `nova_button`、`nova_field` 与 `components/form.html`、`components/assets.html`。复用现有工作页样式和令牌，保留 Django widget、字段名称/值、隐藏字段、错误、帮助文字及原生提交语义；补齐必填标记、单复选框布局和字段描述关联。
+- 按钮提供 primary/secondary/danger/text、常规/紧凑尺寸与可访问图标名称。链接沿用同源根路径/查询串合同，禁用链接没有 href；`loading` 仅标记忙碌，不自动禁用或移除 submitter 的 name/value，也不替代业务幂等。
+- 只读展示要求服务端 `field.disabled=True`，避免把显示状态误作防篡改保护；密码不回显，密码和文件的只读展示不泄露原值。`help_text` 保留 Django 受信任 HTML 合同，宿主仍须清洗外部内容。
+- 商品工具增加“基础控件”真实 GET/POST 演练，包含字段/业务错误、三种提交动作、固定字段和受限文本上传。成功回执按账号、会话和 AdminSite 隔离，仅保存清洗后的演练数据与上传元数据，不创建业务记录或保存口令、文件内容、原文件名。
+- 审批详情、价格查询和资金确认页改用公共组件；现有表单工作室的草稿/预算片段同步复用。业务权限、查询参数、CSRF、签名、状态认领、幂等和模型操作保持原有合同。
+- 没有新增运行时依赖、组件 JavaScript 或模型迁移。宿主升级后执行原有 `collectstatic` 和静态缓存更新流程；wheel 仍不含 Demo。版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.4_2026-12-03.md)（该记录不随 sdist 分发）。
+
 ## 0.6.3 · 2026-12-02
 
 - 修复 Demo SQLite 会员余额的小数误差：付款、充值及兑换在数据库条件检查和原子写入时统一按两位小数处理，兼容旧算法遗留误差，保留事务、幂等和额度上限。

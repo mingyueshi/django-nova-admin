@@ -1,11 +1,24 @@
 from datetime import timedelta
 from decimal import Decimal
+from django import forms
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404
 from .common import admin_page, catalog_products, page, save_revision, saved
 from .models import Batch, DemoSite, Feed, Quote
+
+
+class PriceFilterForm(forms.Form):
+    """Render accepted query values; the view retains its existing filtering/404 contract."""
+
+    q = forms.CharField(label="商品名或 SKU", required=False, max_length=120,
+                        widget=forms.TextInput(attrs={"type": "search", "placeholder": "如 Halo 或 KEYBOARD"}))
+    site = forms.ChoiceField(label="折算站点", required=False)
+
+    def __init__(self, *, q, site, sites):
+        super().__init__(initial={"q": q, "site": site.domain if site else ""})
+        self.fields["site"].choices = [(item.domain, item.name) for item in sites]
 
 
 @admin_page("prices")
@@ -30,7 +43,9 @@ def prices(request):
             difference = local - product.price if local is not None and feed.metric == "最低在售价" else None
             offers.append({"feed": feed, "quote": quote, "local": local, "difference": difference,
                            "state": "缺报价" if amount is None else "采样滞后" if stale else "正常"})
-    return page(request, "prices", "多来源比价", "prices", q=q, products=products[:50], product=product, offers=offers, site=site, sites=sites)
+    filter_form = PriceFilterForm(q=q, site=site, sites=sites)
+    return page(request, "prices", "多来源比价", "prices", q=q, products=products[:50], product=product,
+                offers=offers, site=site, sites=sites, filter_form=filter_form)
 
 
 @admin_page("plans")

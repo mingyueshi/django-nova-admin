@@ -1,4 +1,5 @@
 {% extends "admin/catalog/product/studio/base.html" %}
+{% load nova_components %}
 {% block workspace_body %}
 <div class="nova-workspace__columns studio-layout">
   <form method="post" class="nova-workspace__panel studio-editor" data-studio-draft novalidate>
@@ -7,7 +8,7 @@
     {% if form.errors %}<div class="studio-error-summary" tabindex="-1" role="alert">请检查{% for field in form %}{% if field.errors %} <a href="#{{ field.auto_id }}">{{ field.label }}</a>{% endif %}{% endfor %}。{{ form.non_field_errors }}</div>{% endif %}
     {% include "nova_admin/workspace_form_section.html" with heading="展示内容" fields=content_fields only %}
     {% include "nova_admin/workspace_form_section.html" with heading="投放安排" fields=schedule_fields only %}
-    <div class="studio-actions"><span role="status" data-edit-status></span><button type="submit" class="button nova-workspace__button nova-workspace__button--primary">保存陈列草稿</button></div>
+    <div class="studio-actions"><span role="status" data-edit-status></span>{% nova_button "保存陈列草稿" variant="primary" type="submit" %}</div>
   </form>
   <aside class="nova-workspace__panel studio-side">
     <h2>陈列卡预览</h2>

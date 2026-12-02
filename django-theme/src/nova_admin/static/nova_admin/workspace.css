@@ -108,19 +108,88 @@ body.nova-admin .nova-workspace__field {
   flex: 1 1 12rem;
   min-inline-size: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .35rem;
 }
-body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
   box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: max(var(--nova-control-min-height, 2.5rem), var(--nova-touch-min, 0px));
+  padding: var(--nova-control-padding-block, .55rem) var(--nova-control-padding-inline, .7rem);
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-control-radius, 7px);
+  color: var(--body-fg);
+  background: var(--body-bg);
+  font: inherit;
 }
-body.nova-admin .nova-workspace .nova-workspace__button {
+/* Single-line controls share the button line box; multiline and upload widgets
+   retain their native content height. */
+body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), select:not([multiple], [size])) {
+  line-height: 1.4;
+  padding-block: max(0px, calc((var(--nova-control-min-height, 2.5rem) - 1.4em - 2px) / 2));
+}
+body.nova-admin .nova-workspace__field :is(input, select, textarea):disabled { cursor: not-allowed; opacity: .7; }
+/* Select2 records a pixel width at startup; keep explicit field components fluid
+   when a desktop page is resized or a narrow form is shown in a wider panel. */
+body.nova-admin .nova-workspace__field > .select2-container {
+  min-inline-size: 100%;
+  max-inline-size: 100%;
+}
+body.nova-admin .nova-workspace__field input:is([type="checkbox"], [type="radio"]) {
+  flex: 0 0 auto;
+  accent-color: var(--default-button-bg);
+}
+body.nova-admin .nova-workspace__field input[type="file"]::file-selector-button {
+  padding: .35rem .6rem;
+  margin-inline-end: .6rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--nova-small-radius, 6px);
+  color: var(--body-fg);
+  background: var(--darkened-bg);
+  font: inherit;
+}
+body.nova-admin .nova-workspace__field :is(.helptext, .help) { color: var(--body-quiet-color); font-size: .875em; line-height: 1.5; }
+body.nova-admin .nova-workspace__required { color: var(--error-fg); margin-inline-start: .2em; font-weight: 700; }
+body.nova-admin .nova-workspace__readonly-label { font-weight: 550; }
+body.nova-admin :is(.nova-workspace__field--checkbox, .nova-workspace__field:has(> input[type="checkbox"])) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+body.nova-admin .nova-workspace__field > input[type="checkbox"] { grid-column: 1; grid-row: 1; justify-self: start; margin: 0; }
+body.nova-admin .nova-workspace__field:has(> input[type="checkbox"]) > label { grid-column: 2; grid-row: 1; }
+body.nova-admin .nova-workspace__field:has(> input[type="checkbox"]) > :is(.helptext, .errorlist) { grid-column: 1 / -1; }
+body.nova-admin .nova-workspace__readonly {
+  margin: 0;
+  padding: .55rem .7rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--nova-control-radius, 7px);
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body.nova-admin .nova-workspace__actions--form {
+  align-items: center;
+  margin-block-start: var(--nw-gap, 1rem);
+  padding-block-start: var(--nw-gap, 1rem);
+  border-block-start: 1px solid var(--hairline-color);
+}
+body.nova-admin .nova-workspace__code {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding: .85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  background: var(--darkened-bg);
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--nova-small-radius, 6px);
+}
+body.nova-admin :is(button, a, input, span).nova-workspace__button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: .45em;
   min-block-size: max(var(--nova-control-min-height, 2.5rem), var(--nova-touch-min, 0px));
   max-inline-size: 100%;
   line-height: 1.4;
@@ -130,20 +199,57 @@ body.nova-admin .nova-workspace .nova-workspace__button {
   border-radius: var(--nova-action-radius, 8px);
   background: var(--darkened-bg);
   color: var(--body-fg);
+  font-family: inherit;
+  font-size: inherit;
   font-weight: 600;
+  text-decoration: none;
   text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-body.nova-admin .nova-workspace .nova-workspace__button--primary {
+body.nova-admin :is(button, a, input, span).nova-workspace__button--primary {
   background: var(--default-button-bg);
   border-color: var(--default-button-bg);
   color: var(--button-fg);
 }
-body.nova-admin .nova-workspace .nova-workspace__button:hover:not(:disabled) {
+body.nova-admin :is(button, a, input, span).nova-workspace__button:hover:not(:disabled, [aria-disabled="true"]) {
   box-shadow: inset 0 0 0 1px currentColor;
 }
-body.nova-admin .nova-workspace .nova-workspace__button:disabled { cursor: not-allowed; opacity: .65; }
+body.nova-admin :is(button, a, input, span).nova-workspace__button:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: .65; }
+body.nova-admin :is(button, a, input, span).nova-workspace__button--danger {
+  background: var(--delete-button-bg, var(--error-fg));
+  border-color: var(--delete-button-bg, var(--error-fg));
+  color: #fff;
+}
+body.nova-admin :is(button, a, input, span).nova-workspace__button--text {
+  background: transparent;
+  border-color: transparent;
+  color: var(--link-fg);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+body.nova-admin :is(button, a, input, span).nova-workspace__button--compact {
+  min-block-size: max(32px, calc(var(--nova-control-min-height, 40px) * .85), var(--nova-touch-min, 0px));
+  padding-inline: .65rem;
+  font-size: .9em;
+}
+body.nova-admin :is(button, a, input, span).nova-workspace__button-icon { display: inline-flex; flex: 0 0 auto; }
+body.nova-admin :is(button, a, input, span).nova-workspace__button-icon svg { inline-size: 1.15em; block-size: 1.15em; }
+body.nova-admin :is(button, a, input, span).nova-workspace__button--icon-only { aspect-ratio: 1; padding-inline: .2em; }
+body.nova-admin :is(button, a, input, span).nova-workspace__button--loading { cursor: progress; }
+body.nova-admin :is(button, a, input, span).nova-workspace__button--loading::after {
+  content: "";
+  inline-size: .7em;
+  block-size: .7em;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+body.nova-admin :is(button, a, input, span).nova-workspace__button:focus-visible {
+  outline: 2px solid var(--accent, currentColor);
+  outline-offset: 2px;
+}
 body.nova-admin .nova-workspace :focus-visible {
   outline: 2px solid var(--accent, currentColor);
   outline-offset: 2px;
@@ -255,7 +361,8 @@ body.nova-admin .nova-workspace__history time {
   body.nova-admin .nova-workspace__columns,
   body.nova-admin .nova-workspace__details > div { grid-template-columns: minmax(0, 1fr); }
   body.nova-admin .nova-workspace .nova-workspace__button,
-  body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-block-size: max(44px, var(--nova-control-min-height, 0px)); }
+  body.nova-admin .nova-workspace__field :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea),
+  body.nova-admin :is(button, a, input, span).nova-workspace__button { min-block-size: max(44px, var(--nova-control-min-height, 0px)); }
 }
 
 /* Use regular links for separately addressable workspace sections. */
@@ -289,11 +396,6 @@ body.nova-admin .nova-form-grid .nova-workspace__field label:has(input:is([type=
 }
 body.nova-admin .nova-form-grid .nova-workspace__field label:has(input:checked) { background: var(--selected-bg); border-color: var(--link-fg); }
 body.nova-admin .nova-form-grid textarea { resize: vertical; }
-body.nova-admin .nova-form-grid input:is([type=date],[type=time],[type=datetime-local]) {
-  font: inherit; color: var(--body-fg); background: var(--body-bg);
-  border: 1px solid var(--border-color); border-radius: var(--nova-control-radius, 7px);
-  padding: var(--nova-control-padding-block) var(--nova-control-padding-inline);
-}
 body.nova-admin .nova-form-grid .errorlist { margin: 0; padding-inline-start: 1rem; overflow-wrap: anywhere; }
 body.nova-admin .nova-workspace__field [aria-invalid=true] { border-color: var(--error-fg); }
 body.nova-admin .nova-field-invalid fieldset { border-inline-start: 2px solid var(--error-fg); padding-inline-start: .65rem; }

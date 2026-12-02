@@ -1,4 +1,5 @@
 {% extends "admin/catalog/product/studio/base.html" %}
+{% load nova_components %}
 {% block workspace_body %}
 <form method="post" class="nova-workspace__columns studio-layout" data-studio-budget novalidate>
   {% csrf_token %}
@@ -10,9 +11,9 @@
       <div class="studio-line studio-line-head" aria-hidden="true"><span>费用项目</span><span>数量</span><span>含税单价（元）</span><span>小计（元）</span><span></span></div>
       {% for line in lines %}
         <div class="studio-line" data-cost-line>
-          <div class="nova-workspace__field">{{ line.item.as_field_group }}</div>
-          <div class="nova-workspace__field">{{ line.quantity.as_field_group }}</div>
-          <div class="nova-workspace__field">{{ line.price.as_field_group }}</div>
+          {% nova_field line.item %}
+          {% nova_field line.quantity %}
+          {% nova_field line.price %}
           <output class="studio-subtotal" aria-label="第 {{ forloop.counter }} 行小计">—</output>
           <div class="studio-remove">
             <label>{{ line.DELETE }} 删除</label>
@@ -32,7 +33,7 @@
       <div><dt>费用项目</dt><dd data-budget-count>{% if not lines.is_bound %}{{ costs|length }} 项{% else %}—{% endif %}</dd></div>
       <div><dt>陈列方案</dt><dd>{{ card.title }}</dd></div>
     </dl>
-    <button type="submit" class="button nova-workspace__button nova-workspace__button--primary">保存费用预算</button>
+    {% nova_button "保存费用预算" variant="primary" type="submit" %}
     <span role="status" data-edit-status></span>
   </aside>
 </form>

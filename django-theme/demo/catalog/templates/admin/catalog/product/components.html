@@ -1,0 +1,83 @@
+{% extends "nova_admin/workspace.html" %}
+{% load nova_components %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">工作台</a> › <a href="{{ product_list_url }}">商品</a> › <span aria-current="page">基础控件</span></div>
+{% endblock %}
+
+{% block workspace_actions %}
+{% nova_button '返回商品列表' href=product_list_url %}
+{% if receipt %}{% nova_button '继续填写演练申请' href=component_url variant='primary' %}{% endif %}
+{% endblock %}
+
+{% block workspace_summary %}
+<section class="nova-workspace__panel" aria-labelledby="component-appearance-heading">
+  <h2 id="component-appearance-heading">外观与状态</h2>
+  <p>当前主题：<strong id="component-theme-mode">{{ nova_admin_mode }}</strong>；站点密度：{% if project_admin_compact %}紧凑{% else %}标准{% endif %}。明暗和配色沿用页面右上角的外观设置。</p>
+  <p>下面同时展示常规和紧凑按钮。忙碌状态只是提示，仍保留提交按钮的 name / value，不会自动禁用或阻止重复提交。</p>
+  <div class="nova-workspace__actions" aria-label="按钮外观示例">
+    {% nova_button '主要按钮示例' variant='primary' %}
+    {% nova_button '次要按钮示例' variant='secondary' %}
+    {% nova_button '危险按钮示例' variant='danger' %}
+    {% nova_button '文字按钮示例' variant='text' %}
+    {% nova_button '紧凑按钮' size='compact' id='component-compact' %}
+    {% nova_button '查看商品' href=product_list_url icon='lucide:package' icon_only=True id='component-icon-only' %}
+    {% nova_button '暂不可用' disabled=True id='component-disabled' %}
+    {% nova_button '禁用链接' href=product_list_url disabled=True id='component-disabled-link' %}
+  </div>
+</section>
+{% endblock %}
+
+{% block workspace_body %}
+{% if receipt %}
+  <section class="nova-workspace__panel" id="component-demo-receipt" aria-labelledby="component-receipt-heading">
+    <h2 id="component-receipt-heading">补货演练回执</h2>
+    <p role="status">表单已通过校验。没有创建业务单据，也没有发送通知。</p>
+    {% include "nova_admin/workspace_details.html" with details=receipt_details only %}
+    <p>演练口令未保存；上传内容和原文件名未保存。再次上传时请重新选择文件。</p>
+  </section>
+{% else %}
+  <form id="component-demo-form" class="nova-workspace__stack" method="post" enctype="multipart/form-data" action="{{ component_url }}" novalidate>
+    {% csrf_token %}
+    <section class="nova-workspace__panel" aria-labelledby="component-form-heading">
+      <h2 id="component-form-heading">门店补货申请</h2>
+      {% include "nova_admin/components/form.html" with form=form readonly=False %}
+    </section>
+    <section class="nova-workspace__panel" aria-labelledby="component-readonly-heading">
+      <h2 id="component-readonly-heading">只读处理范围</h2>
+      <p>以下字段由服务端禁用并使用只读方式展示，伪造提交值也不会替换它们。</p>
+      {% include "nova_admin/components/form.html" with form=protected_form readonly=True %}
+    </section>
+    <div class="nova-workspace__panel nova-workspace__actions" aria-label="提交演练申请">
+      {% nova_button '生成演练回执' variant='primary' type='submit' name='action' value='preview' id='component-submit' icon='lucide:check' %}
+      {% nova_button '核对申请' type='submit' name='action' value='validate' id='component-validate' %}
+      {% nova_button '忙碌态提交示例' type='submit' name='action' value='busy-preview' loading=True id='component-loading' %}
+      {% nova_button '恢复表单初始值' type='reset' variant='text' id='component-reset' %}
+    </div>
+  </form>
+{% endif %}
+<section class="nova-workspace__panel" aria-labelledby="component-usage-heading">
+  <h2 id="component-usage-heading">在自己的工作页中使用</h2>
+  <p>页面负责表单、权限和 CSRF。组件保留 Django 字段与提交按钮的原生行为。只读字段须同时设置 <code>field.disabled = True</code>；开发者提供的 <code>help_text</code> 依照 Django 约定视作受信任 HTML。</p>
+  <details>
+    <summary>展开可复制的模板示例</summary>
+    <pre class="nova-workspace__code"><code>{% verbatim %}{% extends "nova_admin/workspace.html" %}
+{% load nova_components %}
+{% block workspace_body %}
+  &lt;form method="post" enctype="multipart/form-data"&gt;
+    {% csrf_token %}
+    {% include "nova_admin/components/form.html" %}
+    {% nova_button '提交' type='submit' variant='primary' name='action' value='save' %}
+  &lt;/form&gt;
+{% endblock %}{% endverbatim %}</code></pre>
+    <p>逐字段布局或不同按钮状态：</p>
+    <pre class="nova-workspace__code"><code>{% verbatim %}{% load nova_components %}
+{% nova_field form.title %}
+{% nova_field protected_form.scope readonly=True %}
+{% nova_button '保存' type='submit' variant='primary' name='action' value='save' %}
+{% nova_button '返回' href=return_url variant='text' %}
+{% nova_button '处理中' type='submit' loading=True name='action' value='save' %}{% endverbatim %}</code></pre>
+    <p>完整参数、服务端只读与上传边界见发行源码内的 <code>django-theme/BASIC_COMPONENTS.md</code>（独立源码包内为 <code>BASIC_COMPONENTS.md</code>）。</p>
+  </details>
+</section>
+{% endblock %}

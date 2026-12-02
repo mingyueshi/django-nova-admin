@@ -44,13 +44,35 @@ python demo/manage.py runserver 127.0.0.1:8127
 
 `nova-workspace__panel` 可包裹内容；`nova-workspace__columns` 把主内容与右侧摘要并排，窄屏转成单列。按钮使用 Django 的 `button` 类加 `nova-workspace__button`，保证原生回退仍可阅读和操作。数值表格列可用 `nova-workspace__number`。
 
+新页面的按钮和字段优先使用安装包内的 [基础控件接口](BASIC_COMPONENTS.md)，与以上骨架共用样式，不需要复制 Demo 资源。原有 class、block 和 `workspace_form_section.html` / `workspace_filters.html` include 参数继续有效。
+
+```django
+{% extends "nova_admin/workspace.html" %}
+{% load nova_components %}
+{% block workspace_body %}
+  <section class="nova-workspace__panel">
+    <h2>处理资料</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "nova_admin/components/form.html" with form=form only %}
+      <div class="nova-workspace__actions nova-workspace__actions--form">
+        {% nova_button "保存" type="submit" variant="primary" name="action" value="save" %}
+        {% nova_button "取消" href=return_url %}
+      </div>
+    </form>
+  </section>
+{% endblock %}
+```
+
+`components/form.html` 输出隐藏字段、非字段错误和字段网格，不创建 form 或 CSRF；如需逐字段安排布局，使用 `{% nova_field form.title %}`。`workspace.html` 已加载组件样式；保留其他父模板时，可在 `extrastyle` 中保留 `block.super` 并 include `nova_admin/components/assets.html`。组件仅负责呈现，宿主仍提供 Form、校验、权限和保存。
+
 复用片段：
 
 - `nova_admin/workspace_status.html`：传 `label` 和 `tone`（`neutral/info/success/warning/danger`），必须用文字表达状态，不能只用颜色。
 - `nova_admin/workspace_details.html`：传 `details`，格式为 `[{"label": "...", "value": "..."}]`。传入已本地化、格式化且有权展示的内容。
 - `nova_admin/workspace_empty.html`：传 `heading` 与可选 `hint`，用于没有结果或没有数据的情况。
 
-组件接收文本，不接受 HTML；不要将凭据、原始请求或服务内部状态放进回执上下文。带写入的视图仍需宿主现有 CSRF、权限、确认、重放保护和回执逻辑。常规 ModelAdmin 编辑优先保留 `admin/change_form.html`，只扩展必要区块，不为使用工作页而改写原生表单。
+以上状态、详情和反馈片段接收文本，不接受 HTML；BoundField 字段组件保留 Django 将 `help_text` 视为受信任 HTML 的原合同，宿主不能直接把未清洗的用户输入用作帮助文本。不要将凭据、原始请求或服务内部状态放进回执上下文。带写入的视图仍需宿主现有 CSRF、权限、确认、重放保护和回执逻辑。常规 ModelAdmin 编辑优先保留 `admin/change_form.html`，只扩展必要区块，不为使用工作页而改写原生表单。
 
 ## 筛选、分页、反馈与差异
 

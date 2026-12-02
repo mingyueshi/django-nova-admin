@@ -152,7 +152,7 @@ class PaymentConfirmationTests(TestCase):
         self.assertContains(response, "0.00")
         replay = self.client.post(self.url, data)
         self.assertContains(replay, "记录已更新")
-        self.assertNotContains(replay, 'value="确认追加并核对入账"')
+        self.assertFalse(BeautifulSoup(replay.content, "html.parser").select('#content-main form[method="post"]'))
         self.assertEqual(PaymentReceiptEvent.objects.count(), 1)
 
     def test_viewer_cannot_confirm_and_confirmation_permission_alone_cannot_read(self):
@@ -362,7 +362,7 @@ class SaleRefundTests(TestCase):
         self.assertEqual(SaleRefund.objects.count(), 1)
         closed = self.client.get(self.url)
         self.assertContains(closed, "当前状态不能再执行此操作")
-        self.assertNotContains(closed, 'value="确认退货并全额退款"')
+        self.assertFalse(BeautifulSoup(closed.content, "html.parser").select('#content-main form[method="post"]'))
 
     def test_refund_permission_is_separate_and_history_is_readonly(self):
         viewer = staff("refund-viewer", "view_saleorder", "pay_saleorder", "deliver_saleorder")

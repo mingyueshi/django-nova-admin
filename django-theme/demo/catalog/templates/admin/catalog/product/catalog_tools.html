@@ -9,6 +9,7 @@
       {% if perms.operations.view_feed or perms.operations.change_feed %}<li><a href="{{ comparison_url }}">多来源比价</a></li>{% endif %}
     {% endif %}
     {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'studio_draft' %}">表单演示</a></li>{% endif %}
+    {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'components' %}">基础控件</a></li>{% endif %}
     {% if show_product_workspace %}<li><a href="{% url opts|admin_urlname:'checklist' %}">列表与批量操作</a></li>{% endif %}
     {% if show_stock_import %}<li><a href="{% url opts|admin_urlname:'import_upload' %}">导入库存 CSV</a></li>{% endif %}
     {% if show_product_board %}

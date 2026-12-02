@@ -1,0 +1,6 @@
+{% load nova_components %}
+{% for hidden in form.hidden_fields %}{% nova_field hidden %}{% endfor %}
+{{ form.non_field_errors }}
+<div class="nova-form-grid">
+  {% for field in form.visible_fields %}{% nova_field field readonly=readonly %}{% endfor %}
+</div>

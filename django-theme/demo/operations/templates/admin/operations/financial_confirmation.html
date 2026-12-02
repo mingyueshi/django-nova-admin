@@ -1,5 +1,5 @@
-{% extends "admin/base_site.html" %}
-{% load i18n static nova_tags %}
+{% extends "nova_admin/workspace.html" %}
+{% load i18n static nova_tags nova_components %}
 
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}" {% nova_nonce %}>{% endblock %}
 {% block extrahead %}{{ block.super }}{{ media }}{% endblock %}
@@ -8,22 +8,24 @@
     <a href="{{ original_url }}">{{ original }}</a> &rsaquo; {{ title }}</div>
 {% endblock %}
 
-{% block content %}
-  <div id="content-main">
-    <section class="module aligned">
+{% block workspace_body %}
+  <div id="content-main" class="nova-workspace__detail">
+    <section class="nova-workspace__panel">
       <h2>本次处理依据</h2>
-      {% for label, value in evidence %}<div class="form-row"><div class="flex-container"><label>{{ label }}：</label><div class="readonly">{{ value }}</div></div></div>{% endfor %}
-      <div class="form-row"><p>{{ explanation }}</p></div>
+      <dl class="nova-workspace__details">
+        {% for label, value in evidence %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+      </dl>
+      <p>{{ explanation }}</p>
     </section>
-    {% if errors %}<p class="errornote">请修正以下问题后再次确认。</p>{{ form.non_field_errors }}{% endif %}
-    {% if can_submit %}<form method="post" novalidate>
+    {% if errors %}<p class="errornote">请修正以下问题后再次确认。</p>{% endif %}
+    {% if can_submit %}<form method="post" class="nova-workspace__panel" novalidate>
       {% csrf_token %}
-      {% for fieldset in adminform %}{% include "admin/includes/fieldset.html" %}{% endfor %}
-      <div class="submit-row">
-        <input type="submit" value="{{ submit_label }}" class="default">
-        <a href="{{ original_url }}" class="closelink">取消并返回原单</a>
+      {% include "nova_admin/components/form.html" with form=form only %}
+      <div class="nova-workspace__actions nova-workspace__actions--form">
+        {% if opts.model_name == 'saleorder' %}{% nova_button submit_label variant="danger" type="submit" %}{% else %}{% nova_button submit_label variant="primary" type="submit" %}{% endif %}
+        {% nova_button "取消并返回原单" href=original_url %}
       </div>
     </form>
-    {% else %}<p>当前状态不能再执行此操作，请查看原单及已生成的回执。</p><a href="{{ original_url }}">返回原单</a>{% endif %}
+    {% else %}{{ form.non_field_errors }}<p>当前状态不能再执行此操作，请查看原单及已生成的回执。</p>{% nova_button "返回原单" href=original_url %}{% endif %}
   </div>
 {% endblock %}

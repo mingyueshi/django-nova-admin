@@ -1,3 +1,4 @@
+{% load nova_components %}
 <section class="nova-workspace__panel">
   <h2>{{ review.customer|default:review.member }} · {{ review.number }}</h2>
   <p>审核时的业务资料</p>
@@ -27,8 +28,9 @@
   <section class="nova-workspace__panel">
     <h2>登记处理意见</h2>
     <form method="post" action="{% url 'operations:review' review.pk %}">
-      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">{{ form.as_p }}
-      <button class="button nova-workspace__button nova-workspace__button--primary">记录审核结果</button>
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+      {% include "nova_admin/components/form.html" with form=form only %}
+      <div class="nova-workspace__actions nova-workspace__actions--form">{% nova_button "记录审核结果" variant="primary" type="submit" %}</div>
     </form>
   </section>
 {% endif %}

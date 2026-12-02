@@ -1,14 +1,14 @@
-{% load i18n nova_tags %}
+{% load i18n nova_tags nova_components %}
 {% translate "Apply" context "Nova Admin" as apply_label %}
 <form method="get" action="{{ action_url|nova_workspace_url|force_escape }}" class="nova-workspace__filters">
-  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  {% for hidden in form.hidden_fields %}{% nova_field hidden %}{% endfor %}
   {{ form.non_field_errors }}
   {% for field in form.visible_fields %}
-    <div class="nova-workspace__field">{{ field.as_field_group }}</div>
+    {% nova_field field %}
   {% endfor %}
-  <button type="submit" class="button nova-workspace__button nova-workspace__button--primary">{{ submit_label|default:apply_label|force_escape }}</button>
+  {% nova_button submit_label|default:apply_label variant="primary" type="submit" %}
   {% with clear=clear_url|nova_workspace_url %}
-    {% if clear %}<a class="button nova-workspace__button" href="{{ clear|force_escape }}">{% translate 'Clear filters' context 'Nova Admin' %}</a>{% endif %}
+    {% if clear %}{% translate 'Clear filters' context 'Nova Admin' as clear_label %}{% nova_button clear_label href=clear %}{% endif %}
   {% endwith %}
 </form>
 {% if applied %}

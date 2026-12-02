@@ -1,5 +1,26 @@
-import { expect, test } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 import { palettes } from '../../dist/js/palette.js';
+
+// Isolate rendering state between matrix tests to keep screenshots stable.
+const test = base.extend({
+  page: async ({ playwright, browserName, launchOptions, headless, channel, connectOptions }, use) => {
+    const browserType = playwright[browserName];
+    const browser = connectOptions
+      ? await browserType.connect(connectOptions)
+      : await browserType.launch({ ...launchOptions, headless, channel });
+    try {
+      // Playwright Test applies project.use (including contextOptions) to new contexts.
+      const context = await browser.newContext();
+      try {
+        await use(await context.newPage());
+      } finally {
+        await context.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+});
 
 const names =
   process.env.NOVA_VISUAL_SCOPE === 'full' ? palettes.map(([key]) => key) : ['default', 'teal'];

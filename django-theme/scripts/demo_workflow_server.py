@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--port", type=int, default=4197)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--with-roles", action="store_true", help="Also create the three workflow roles after their migrations.")
+    parser.add_argument("--compact", action="store_true", help="Render this isolated host using its existing compact-density setting.")
     options = parser.parse_args()
     configure_django()
     from django.conf import settings
@@ -45,6 +46,7 @@ def main():
     settings.ALLOWED_HOSTS = ["127.0.0.1", "testserver"]
     settings.NOVA_ADMIN_LIST_LAYOUT = "workspace"
     settings.NOVA_ADMIN_DASHBOARD_LAYOUT = "workspace"
+    settings.PROJECT_ADMIN_COMPACT = options.compact
     call_command("seed_demo", stdout=StringIO())
     call_command("seed_scale_demo", products=1000, categories=120, stdout=StringIO())
     user = get_user_model().objects.create_superuser("workflow-admin", password=None)

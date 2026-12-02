@@ -2,7 +2,7 @@
 {% load i18n static nova_tags %}
 {% block extrastyle %}
   {{ block.super }}
-  {% if nova_admin_active %}<link rel="stylesheet" href="{% static 'nova_admin/workspace.css' %}?v=2" {% nova_nonce %}>{% endif %}
+  {% include "nova_admin/components/assets.html" %}
 {% endblock %}
 {% block content_title %}{% endblock %}
 {% block content_subtitle %}{% endblock %}

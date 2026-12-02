@@ -1,0 +1,411 @@
+{
+  "schema": 1,
+  "check": "independent_basic_components_browser_matrix",
+  "passed": true,
+  "source_base_commit": "b05e46812b61b7211d8e62a3cd1203d3680a28a9",
+  "functional_input_sha256": "b4a2cbea944ba0fd6073d1269e15aabb0dfc6abe7195bd006750acd4ef2af79b",
+  "functional_input_files": 1165,
+  "functional_inputs_unchanged": true,
+  "workspace_css_sha256": "2e4b9aa0769034e7bcddd754784f2282c62e7f9833fd5f6f74fdf9e5c3349e07",
+  "runtime": {
+    "playwright": "1.64.1",
+    "python": "3.13.14",
+    "django": "6.1.3",
+    "node": "22.19.0",
+    "timezone": "Asia/Shanghai",
+    "locale": "zh-CN"
+  },
+  "route": "/admin/catalog/product/workspace/components/",
+  "results": {
+    "profiles_passed": 13,
+    "profiles_failed": 0,
+    "assertion_groups": 160,
+    "browser_errors": 0,
+    "http_errors": 0,
+    "process_exit_code": 0,
+    "workflow_screenshots": 71
+  },
+  "coverage": [
+    "real Django successful and invalid multipart POST",
+    "label focus and checkbox/radio keyboard interaction",
+    "select keyboard and Escape",
+    "disabled link and native disabled controls",
+    "busy submit preserves name/value",
+    "reset restores native initial values",
+    "field and non-field errors with aria targets",
+    "password masking and no echo",
+    "upload limit, clearing and safe metadata",
+    "date, choice and monetary receipt values",
+    "native and JavaScript-disabled submissions",
+    "code examples remain literal and keyboard-operable",
+    "panel spacing, control sizes and mobile overflow",
+    "desktop-to-mobile Select2 resize",
+    "computed danger text contrast"
+  ],
+  "profiles": [
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "light",
+      "density": "standard",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 13,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 34,
+        "component-icon-only": 40,
+        "component-submit": 40
+      },
+      "checkbox_label_center_delta_px": 0.0078125,
+      "danger_text_contrast": 6.2166,
+      "desktop_to_390_select2_checked": true
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "light",
+      "density": "compact",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 13,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 32,
+        "component-icon-only": 32,
+        "component-submit": 32
+      },
+      "checkbox_label_center_delta_px": 0.0078125,
+      "danger_text_contrast": 6.2166,
+      "desktop_to_390_select2_checked": true
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "dark",
+      "density": "standard",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 13,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 34,
+        "component-icon-only": 40,
+        "component-submit": 40
+      },
+      "checkbox_label_center_delta_px": 0.0078125,
+      "danger_text_contrast": 6.356,
+      "desktop_to_390_select2_checked": true
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "dark",
+      "density": "compact",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 13,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 32,
+        "component-icon-only": 32,
+        "component-submit": 32
+      },
+      "checkbox_label_center_delta_px": 0.0078125,
+      "danger_text_contrast": 6.356,
+      "desktop_to_390_select2_checked": true
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "light",
+      "density": "standard",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 12,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 390,
+      "action_heights_px": {
+        "component-compact": 44,
+        "component-icon-only": 44,
+        "component-submit": 44
+      },
+      "checkbox_label_center_delta_px": 0,
+      "danger_text_contrast": 6.2166,
+      "desktop_to_390_select2_checked": false
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "dark",
+      "density": "compact",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 12,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 390,
+      "action_heights_px": {
+        "component-compact": 44,
+        "component-icon-only": 44,
+        "component-submit": 44
+      },
+      "checkbox_label_center_delta_px": 0,
+      "danger_text_contrast": 6.356,
+      "desktop_to_390_select2_checked": false
+    },
+    {
+      "engine": "firefox",
+      "browser_version": "157.0",
+      "mode": "light",
+      "density": "standard",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 13,
+      "panel_gaps_px": [
+        15.999969482421875,
+        16
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 34,
+        "component-icon-only": 40,
+        "component-submit": 40
+      },
+      "checkbox_label_center_delta_px": 1.52587890625e-05,
+      "danger_text_contrast": 6.2166,
+      "desktop_to_390_select2_checked": true
+    },
+    {
+      "engine": "firefox",
+      "browser_version": "157.0",
+      "mode": "dark",
+      "density": "compact",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 12,
+      "panel_gaps_px": [
+        15.999923706054688,
+        16.000015258789062
+      ],
+      "document_width": 390,
+      "action_heights_px": {
+        "component-compact": 44,
+        "component-icon-only": 44,
+        "component-submit": 44
+      },
+      "checkbox_label_center_delta_px": 1.52587890625e-05,
+      "danger_text_contrast": 6.356,
+      "desktop_to_390_select2_checked": false
+    },
+    {
+      "engine": "webkit",
+      "browser_version": "27.2",
+      "mode": "light",
+      "density": "standard",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 13,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 34,
+        "component-icon-only": 40,
+        "component-submit": 40
+      },
+      "checkbox_label_center_delta_px": 0.0078125,
+      "danger_text_contrast": 6.2166,
+      "desktop_to_390_select2_checked": true
+    },
+    {
+      "engine": "webkit",
+      "browser_version": "27.2",
+      "mode": "dark",
+      "density": "compact",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript_enabled": true,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 12,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 390,
+      "action_heights_px": {
+        "component-compact": 44,
+        "component-icon-only": 44,
+        "component-submit": 44
+      },
+      "checkbox_label_center_delta_px": 0,
+      "danger_text_contrast": 6.356,
+      "desktop_to_390_select2_checked": false
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "light",
+      "density": "standard",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript_enabled": false,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 12,
+      "panel_gaps_px": [
+        16,
+        16
+      ],
+      "document_width": 390,
+      "action_heights_px": {
+        "component-compact": 44,
+        "component-icon-only": 44,
+        "component-submit": 44
+      },
+      "checkbox_label_center_delta_px": 0,
+      "danger_text_contrast": 6.2166,
+      "desktop_to_390_select2_checked": false
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "native",
+      "density": "standard",
+      "viewport": [
+        390,
+        844
+      ],
+      "javascript_enabled": false,
+      "theme_enabled": true,
+      "passed": true,
+      "assertion_groups": 11,
+      "panel_gaps_px": [
+        16,
+        0
+      ],
+      "document_width": 390,
+      "action_heights_px": {
+        "component-compact": 33,
+        "component-icon-only": 31,
+        "component-submit": 24
+      },
+      "checkbox_label_center_delta_px": 2.3125,
+      "danger_text_contrast": null,
+      "desktop_to_390_select2_checked": false
+    },
+    {
+      "engine": "chromium",
+      "browser_version": "156.0.8078.4",
+      "mode": "light",
+      "density": "standard",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "javascript_enabled": false,
+      "theme_enabled": false,
+      "passed": true,
+      "assertion_groups": 11,
+      "panel_gaps_px": [
+        16,
+        0
+      ],
+      "document_width": 1440,
+      "action_heights_px": {
+        "component-compact": 39,
+        "component-icon-only": 25,
+        "component-submit": 24
+      },
+      "checkbox_label_center_delta_px": 1.8125,
+      "danger_text_contrast": null,
+      "desktop_to_390_select2_checked": false
+    }
+  ],
+  "representative_screenshots": {
+    "desktop-light.png": "8d76ad600aafe34a62b716a20e9dae917a9d63b1cf8476568be3d972d0d067c9",
+    "mobile-light.png": "1b7c8b38dcab746f4f63129ad51733dae907860d65413ed34481fa6190cbbdf9",
+    "desktop-dark.png": "750a047f9587eabbacb2d046c0aa31acbc39e5b1ba83f623f8ad1c98de657217",
+    "mobile-dark-compact.png": "c915b9748b6ea58ca8c2a9c274d5c04301c51cebacc98f8198696b61152ef40a"
+  },
+  "isolation": {
+    "fresh_memory_database": true,
+    "source_untouched": true,
+    "private_fixture_artifacts_excluded": true,
+    "browser_temporary_directories_removed": true,
+    "baseline_files_unchanged": true
+  }
+}

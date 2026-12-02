@@ -1,8 +1,9 @@
+{% load nova_components %}
 <section class="nova-form-section">
   <h2>{{ heading|force_escape }}</h2>
   <div class="nova-form-grid">
     {% for field in fields %}
-      <div class="nova-workspace__field{% if field.errors %} nova-field-invalid{% endif %}">{{ field.as_field_group }}</div>
+      {% nova_field field %}
     {% endfor %}
   </div>
 </section>

@@ -29,6 +29,7 @@ from .publication_calendar import publication_calendar
 from .recycle_bin import can_view_recycle_bin, product_recycle_bin, restore_product
 from .workspace import workspace_demo
 from .form_studio import form_studio
+from .component_demo import component_demo
 from .product_csv import CSV_ACTIONS, MAX_EXPORT_ROWS, can_export_products, export_products, product_csv_action
 
 
@@ -146,6 +147,7 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
             *stock_urls,
             path("analysis/", admin_view(self.analysis_view), name="catalog_product_analysis"),
             path("workspace/", admin_view(self.workspace_view), name="catalog_product_workspace"),
+            path("workspace/components/", admin_view(self.components_view), name="catalog_product_components"),
             path("workspace/checklist/", admin_view(self.checklist_view), name="catalog_product_checklist"),
             path("workspace/checklist/receipts/<uuid:batch>/", admin_view(self.checklist_view), name="catalog_product_review_receipt"),
             path("workspace/forms/", admin_view(self.form_studio_view), {"page": "draft"}, name="catalog_product_studio_draft"),
@@ -176,6 +178,9 @@ class ProductAdmin(ColumnPreferencesMixin, BoundedPaginationAdminMixin, DemoMedi
 
     def workspace_view(self, request):
         return workspace_demo(request, self)
+
+    def components_view(self, request):
+        return component_demo(request, self)
 
     def checklist_view(self, request, batch=None):
         return product_checklist(request, self, batch)
