@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "release_version": "0.6.5",
+  "release_date": "2026-12-03",
+  "status": "local_release_accepted",
+  "scope": "Local artifacts and documented validation; no public release or deployment.",
+  "source_commit": "fe75ee0d4546ae547f444ed134b04afd628fb3d6",
+  "source_date_epoch": 1796247329,
+  "source_commit_role": "Immutable build input; this final artifact/documentation commit is separate.",
+  "preview_version": "1.8.0",
+  "build": {
+    "python": "3.13.14",
+    "tools": {
+      "build": "1.6.1",
+      "setuptools": "84.0.0",
+      "wheel": "0.48.0",
+      "packaging": "26.3",
+      "pyproject_hooks": "1.3.3",
+      "beautifulsoup4": "4.15.0",
+      "soupsieve": "2.10",
+      "typing_extensions": "4.16.0"
+    },
+    "tools_match_ci_requirements": true,
+    "pip_check_passed": true,
+    "workflow": "Unmodified scripts/ci_artifacts.py build: sdist then wheel from sdist, no build isolation",
+    "output_outside_source_checkout": true,
+    "build_exit_code": 0,
+    "candidate_verify_exit_code": 0,
+    "release_verify_exit_code": 0,
+    "checksum_exit_code": 0
+  },
+  "release_directory": "releases/django-theme/0.6.5",
+  "files": {
+    "MANIFEST.json": {
+      "size": 168231,
+      "sha256": "15fde3fff0ca19151b9294650ce2b7baf0e1dfba1427b9ade61223307e1ad202"
+    },
+    "SHA256SUMS": {
+      "size": 301,
+      "sha256": "fa6f42d2b57b723ee9bd5bfb5389cfffae006a7a3333435c85d866c21580f780"
+    },
+    "nova-static.tar.gz": {
+      "size": 3190923,
+      "sha256": "d5c3ef3e352e761e071de970ff1484af889dd3674c1c9bd14e5520f6be275804"
+    },
+    "nova_django_admin_theme-0.6.5-py3-none-any.whl": {
+      "size": 698472,
+      "sha256": "87dd9433ab1cd34c16a3a125ad419cfad80e2a59e266d67bc46311582b83028e"
+    },
+    "nova_django_admin_theme-0.6.5.tar.gz": {
+      "size": 2175442,
+      "sha256": "d668aad866e259b0573789085142ac43352ebf5898f8803d59d46878124fd298"
+    }
+  },
+  "inventory": {
+    "theme_files": 135,
+    "source_files": 534,
+    "static_files": 783
+  },
+  "independent_installed_wheel": {
+    "summary": "docs/RELEASE_0.6.5_PACKAGE_EVIDENCE.json",
+    "passed": true,
+    "checks_passed": 41,
+    "processes_passed": 5,
+    "environment": {
+      "python": "3.13.14",
+      "django": "6.1.3",
+      "nova_version": "0.6.5",
+      "dependencies": {
+        "Django": "6.1.3",
+        "asgiref": "3.13.0",
+        "sqlparse": "0.6.1",
+        "beautifulsoup4": "4.15.0",
+        "soupsieve": "2.10",
+        "typing_extensions": "4.16.0"
+      }
+    },
+    "full_tests": {
+      "tests": 900,
+      "passed": 897,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "skipped_details": [
+        {
+          "test": "tests.test_captcha.CaptchaNotEnabledTests.test_optional_integration",
+          "reason": "Optional CAPTCHA integration is not enabled"
+        },
+        {
+          "test": "tests.test_security_interop.SecurityNotEnabledTests.test_optional_integration",
+          "reason": "Optional security integration is not enabled"
+        },
+        {
+          "test": "tests.test_slider.SliderNotEnabledTests.test_optional_slider",
+          "reason": "Optional slider CAPTCHA integration is not enabled"
+        }
+      ],
+      "unexpected_successes": 0,
+      "expected_failures": 0,
+      "suite_seconds": 96.082
+    },
+    "full_test_process_wall_seconds": 98.632,
+    "installed_runtime_files": 135,
+    "collectstatic_files": 54,
+    "runtime_and_static_sources_verified": true,
+    "test_ids_match_fixed_source": true,
+    "database": ":memory:",
+    "migration_drift": false
+  },
+  "independent_ui": {
+    "summary": "docs/RELEASE_0.6.5_UI_EVIDENCE.json",
+    "layouts_passed": 26,
+    "pages": 13,
+    "widths": [
+      1440,
+      390
+    ],
+    "price_reverification_widths": [
+      1440,
+      1024,
+      390
+    ],
+    "money_cells_per_width": 9,
+    "verified_runtime_inputs": 349,
+    "final_source_verification": "output/independent-065/root-source-verification-fe75ee0d4546.json",
+    "no_business_write_forms_submitted": true
+  },
+  "implementation_quick_visual": {
+    "passed": 43,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "matrix_profiles": 8,
+    "screenshots": 24,
+    "interaction_tests": 35,
+    "approved_list_baselines_updated": 8,
+    "other_baselines_byte_identical": 304,
+    "prior_results_retained": true,
+    "historical_pixel_difference_root_cause": "unproven"
+  },
+  "first_candidate": {
+    "source_commit": "92d06434c6126ec90968922f2bc99e2d6a390120",
+    "status": "failed_candidate_not_final_release",
+    "public_summary": "docs/RELEASE_0.6.5_FIRST_CANDIDATE_EVIDENCE.json",
+    "tests": 900,
+    "passed": 896,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 3,
+    "failure": "Old workspace.css?v=3 assertion; accepted template used v=4.",
+    "fix": "One test expectation updated to v=4; runtime and visual code unchanged.",
+    "preserved_candidate": "output/independent-065/candidate-92d06434c612"
+  },
+  "public_evidence": [
+    {
+      "path": "docs/RELEASE_0.6.5_BUILD_EVIDENCE.json",
+      "size": 11483,
+      "sha256": "ef85a42439f4569807c239b862352d8506a48651a956768b7ab88d9fccd21fb0"
+    },
+    {
+      "path": "docs/RELEASE_0.6.5_UI_EVIDENCE.json",
+      "size": 10523,
+      "sha256": "5a9ab5265be31b206dfbbc6ed4e663f6de7f8b3d159d527ecb58bd3c15443fe1"
+    },
+    {
+      "path": "docs/RELEASE_0.6.5_FIRST_CANDIDATE_EVIDENCE.json",
+      "size": 13083,
+      "sha256": "620bb5446009e9b881f7898c362d9b68ddf71953e2108a57af10a49e2e04a75b"
+    },
+    {
+      "path": "docs/RELEASE_0.6.5_PACKAGE_EVIDENCE.json",
+      "size": 15637,
+      "sha256": "38df362c18280a95a4ac29b084eb437ac4a002d123c16a95009ee0dc8bbfe637"
+    }
+  ],
+  "retained_local_evidence": [
+    {
+      "path": "output/independent-065/build-fe75ee0d4546.log",
+      "size": 104116,
+      "sha256": "a28847c489d2d0f06fb3d295febed646f2ea5fe6f38bbf6dccf1d2fea9cc3f3c"
+    },
+    {
+      "path": "output/independent-065/verify-candidate-fe75ee0d4546.json",
+      "size": 608,
+      "sha256": "87d64cebc5c40ad82d73ff632b381758c67dd808493e56effe3816d449e2bd22"
+    },
+    {
+      "path": "output/independent-065/verify-release-fe75ee0d4546.json",
+      "size": 608,
+      "sha256": "87d64cebc5c40ad82d73ff632b381758c67dd808493e56effe3816d449e2bd22"
+    },
+    {
+      "path": "output/independent-065/root-artifact-verify-fe75ee0d4546.json",
+      "size": 608,
+      "sha256": "87d64cebc5c40ad82d73ff632b381758c67dd808493e56effe3816d449e2bd22"
+    },
+    {
+      "path": "output/independent-065/root-source-verification-fe75ee0d4546.json",
+      "size": 391,
+      "sha256": "25b471126603da0b1ee4c58d72e871ec0a5ff81f2fb022da839a2a9fe311ba6b"
+    },
+    {
+      "path": "output/independent-065/basic-components-cache-fix.log",
+      "size": 283,
+      "sha256": "6afebbc06358556505b23625008c857e451506f9c12bedca0078437ad30d8e69"
+    },
+    {
+      "path": "output/independent-065/package/runs/final-fe75ee0d4546/report.json",
+      "size": 23650,
+      "sha256": "561ff23cedfb0d85adcb7314ae872b0b8ab57325e7da5ac526303c12e5586ffd"
+    },
+    {
+      "path": "output/independent-065/package/runs/final-fe75ee0d4546/full-tests-result.json",
+      "size": 1944,
+      "sha256": "4808f3f6db621dc17af64f8eef1bf7dac67954b740b50f35b53f7756aeca26b5"
+    },
+    {
+      "path": "output/independent-065/package/runs/final-fe75ee0d4546/installed-wheel-full-tests.log",
+      "size": 242316,
+      "sha256": "ea6aec92d2d454d13152c8bc5c0c55dc67107e5cdfc03d21a83ced2622cf9fdc"
+    },
+    {
+      "path": "output/filter-sidebar/visual-final/report.json",
+      "size": 49112,
+      "sha256": "7f2e9aa53558ed3ec365071a69a8d8c158f7b5bc8bbc8f28f191bdf0abc03b80"
+    }
+  ],
+  "older_release_files_unchanged": {
+    "releases/django-theme/0.6.3/nova_django_admin_theme-0.6.3-py3-none-any.whl": "bed866e06b6d5432fc7ae720fc8d5def260ee902ee3b0ad38a02695324d1347b",
+    "releases/django-theme/0.6.3/nova-static.tar.gz": "60c80c5a2e296d8ad1d8b669c60d0b9f040d180745555bec031baa4ffe586e83",
+    "releases/django-theme/0.6.3/MANIFEST.json": "58ddd6e0b50279a5d38f126bd77f735037e1c683881d5d32afd687a7d695c3f1",
+    "releases/django-theme/0.6.3/nova_django_admin_theme-0.6.3.tar.gz": "04c12218659273f7480c096bd1001e6db889645f830cbedce4f585392a1acd8f",
+    "releases/django-theme/0.6.3/SHA256SUMS": "2da13c19b10e68262a1fb97f916dbfb3ab440e4b8a7b42550ddcfaefd24c732f",
+    "releases/django-theme/0.6.4/nova_django_admin_theme-0.6.4.tar.gz": "e8a8c0a6927a6fcec18000b4161639262376e62b9636a976a87414bd657061f4",
+    "releases/django-theme/0.6.4/nova-static.tar.gz": "053b3dfd419e7d5971d19f5af47759f1139d9b46220f49cfc07ee505e651a079",
+    "releases/django-theme/0.6.4/MANIFEST.json": "365ed13f7b957e56ae7fcfc414c52b15bb8103f24fd7b1edeb0856904f2b072e",
+    "releases/django-theme/0.6.4/SHA256SUMS": "822cd9ee4ee7034b7a66c469fb5e46c304ccb4bc94cf23109f715235201b36cb",
+    "releases/django-theme/0.6.4/nova_django_admin_theme-0.6.4-py3-none-any.whl": "ed333b6a1005902a326189d4b0c85bf381842c14925b2d51af9734863a3386ba"
+  },
+  "evidence_retention": "Public JSON summaries are tracked in docs; original current logs and candidates remain in ignored output. No absolute machine paths or credentials are included in these public summaries.",
+  "not_performed": [
+    "Full 312-image color matrix or remote CI in this release scope",
+    "New browser runs for metadata or the test assertion fix",
+    "Real Safari or assistive-technology certification",
+    "Push, tag, PyPI, GitHub Release, deployment, LAN restart, or existing database modification"
+  ]
+}

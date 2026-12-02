@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "release": "0.6.5",
+  "scope": "Source UI verification and quick visual evidence; excludes package acceptance results.",
+  "source_binding": {
+    "binding_role": "UI source-verification checkpoint; the final build source is bound separately in the final release evidence.",
+    "source_commit": "92d06434c6126ec90968922f2bc99e2d6a390120",
+    "clean_detached_source_at_verification": true,
+    "browser_verified_runtime_inputs": 349,
+    "unchanged_except_version": true,
+    "version_only_runtime_difference": [
+      "django-theme/src/nova_admin/__init__.py"
+    ],
+    "release_preparation_files_since_sidebar_commit": [
+      "README.md",
+      "django-theme/CHANGELOG.md",
+      "django-theme/README.md",
+      "django-theme/pyproject.toml",
+      "django-theme/src/nova_admin/__init__.py",
+      "django-theme/tests/test_theme_i18n.py",
+      "docs/RELEASE_0.6.5_2026-12-03.md"
+    ],
+    "evidence": "root_source_verification"
+  },
+  "root_independent_ui": {
+    "independent": true,
+    "evidence": "root_independent_ui",
+    "layouts": {
+      "total_checked": 26,
+      "total_passed": 26,
+      "by_viewport_width_px": {
+        "1440": {
+          "pages": 13,
+          "passed": 13
+        },
+        "390": {
+          "pages": 13,
+          "passed": 13
+        }
+      }
+    },
+    "price_reverification": {
+      "viewport_widths_px": [
+        1440,
+        1024,
+        390
+      ],
+      "viewport_checks": 3,
+      "passed": true,
+      "money_cells_checked_per_width": 9
+    },
+    "functional_observations": {
+      "native_filter_preserved_search_sort_facets": true,
+      "native_filter_result_count": 1,
+      "workspace_get_preserved_status_and_changed_query": true,
+      "workspace_result_count": 2,
+      "prices_get_preserved_site_and_removed_old_sku": true,
+      "native_collapse_survived_reload_and_released_width": true,
+      "custom_details_collapsed_height_px": 42.1875
+    },
+    "runtime_integrity": {
+      "inputs_before_layout_matrix": 349,
+      "unchanged_during_layout_matrix": true,
+      "later_changes_reverified_as_prices": [
+        "django-theme/demo/operations/static/operations/desk.css",
+        "django-theme/demo/operations/templates/operations/base.html",
+        "django-theme/demo/operations/templates/operations/prices.html"
+      ]
+    },
+    "no_business_write_forms_submitted": true
+  },
+  "implementation_quick_visual": {
+    "classification": "Implementation-side quick visual runs, separate from the root independent UI checks.",
+    "scope": "quick",
+    "comparison_policy": {
+      "perceptual_threshold": 0.02,
+      "max_diff_pixels": 0,
+      "update_snapshots_during_comparison": "none",
+      "retries": 0,
+      "policy_source": "ci/visual/playwright.config.mjs"
+    },
+    "runs": {
+      "quick_before": {
+        "evidence": "quick_before",
+        "started_at_utc": "2026-12-02T21:09:17.784Z",
+        "duration_ms": 59859.141,
+        "test_cases": 43,
+        "passed": 34,
+        "failed": 9,
+        "skipped": 0,
+        "flaky": 0,
+        "actual_workers": 1,
+        "update_snapshots": "none",
+        "retries": 0,
+        "failed_test_titles": [
+          "analysis filters align and both calendars preserve the applied range",
+          "default-standard-light",
+          "default-standard-dark",
+          "default-compact-light",
+          "default-compact-dark",
+          "teal-standard-light",
+          "teal-standard-dark",
+          "teal-compact-light",
+          "teal-compact-dark"
+        ],
+        "observed_failures": "Eight list screenshot comparisons and the obsolete analysis same-row geometry expectation."
+      },
+      "quick_after_initial_baseline_update": {
+        "evidence": "quick_after_initial_baseline_update",
+        "started_at_utc": "2026-12-02T21:14:29.415Z",
+        "duration_ms": 58176.913,
+        "test_cases": 43,
+        "passed": 41,
+        "failed": 2,
+        "skipped": 0,
+        "flaky": 0,
+        "actual_workers": 1,
+        "update_snapshots": "none",
+        "retries": 0,
+        "failed_test_titles": [
+          "default-compact-light",
+          "default-compact-dark"
+        ],
+        "observed_failures": "Localized CJK header pixel differences in the default compact light and dark list captures."
+      },
+      "compact_repeat": {
+        "evidence": "compact_repeat",
+        "started_at_utc": "2026-12-02T21:16:39.898Z",
+        "duration_ms": 8833.226,
+        "test_cases": 4,
+        "passed": 2,
+        "failed": 2,
+        "skipped": 0,
+        "flaky": 0,
+        "actual_workers": 1,
+        "update_snapshots": "none",
+        "retries": 0,
+        "failed_test_titles": [
+          "default-compact-dark",
+          "default-compact-dark"
+        ],
+        "profiles": {
+          "default-compact-light": {
+            "runs": 2,
+            "passed": 2,
+            "failed": 0
+          },
+          "default-compact-dark": {
+            "runs": 2,
+            "passed": 0,
+            "failed": 2
+          }
+        },
+        "observed_repeat_evidence": "Both light repeats matched. The dark actual PNG matched across the preceding quick failure and both repeat captures, and supplied the approved dark list baseline."
+      },
+      "quick_final": {
+        "evidence": "quick_final",
+        "started_at_utc": "2026-12-02T21:17:45.826Z",
+        "duration_ms": 57442.741,
+        "test_cases": 43,
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "actual_workers": 1,
+        "update_snapshots": "none",
+        "retries": 0,
+        "failed_test_titles": [],
+        "interaction_test_cases": 35,
+        "matrix_profile_test_cases": 8,
+        "matrix_screenshots_compared": 24
+      }
+    },
+    "baseline_protection": {
+      "total_baseline_pngs": 312,
+      "updated_list_pngs": 8,
+      "other_pngs_byte_identical": 304,
+      "evidence": "baseline_update",
+      "updated": [
+        {
+          "path": "ci/visual/baselines/default-standard-light-list.png",
+          "before_sha256": "792f74f7b7967d94427324f4d4356284fde72916ec4aaa15c0101263a38c069d",
+          "after_sha256": "a7de9b4da7603f6c244fc0afa33c6354d0934d08d7fda3bafb5f2644e0a71f7d"
+        },
+        {
+          "path": "ci/visual/baselines/default-standard-dark-list.png",
+          "before_sha256": "01c637d4854247b17c5a2b67f9bbea46c5528f6bd67a8eb0c14ee6c524f0771f",
+          "after_sha256": "e2b5e61407bf49152eead8a23ae2a5fc8c8e15ce8293732c263d90284c65da36"
+        },
+        {
+          "path": "ci/visual/baselines/default-compact-light-list.png",
+          "before_sha256": "faf5af21654929850fa4a670f102742db5034b1ed24ed8af3073e01c08873b99",
+          "after_sha256": "d45da6f0e772e2ed7c18ed2f2def0de1b710d9bf38972fd260e9277dd0cf93e9"
+        },
+        {
+          "path": "ci/visual/baselines/default-compact-dark-list.png",
+          "before_sha256": "d726451a769b361453b3eb87e02461b68bed7e6994e21cb5a06187fded4aacac",
+          "after_sha256": "f6141218eeaf4280279f0b202a3951fedd08b0596e268a56e666ff685ae344da",
+          "repeat_evidence": "Identical to visual-after and both compact repeat actual PNGs"
+        },
+        {
+          "path": "ci/visual/baselines/teal-standard-light-list.png",
+          "before_sha256": "74ab64cdb2b29ca3516044729cb09198ffac62f7f24eb97313e597fd7b1e7089",
+          "after_sha256": "9d2d53b4e0d4743a73aa3a746079b9aacfd79880f37212c3f400eb4af7283719"
+        },
+        {
+          "path": "ci/visual/baselines/teal-standard-dark-list.png",
+          "before_sha256": "c7134971eefd6072c5914deeabdcbdf5d8023a1cba8c7bf3cdf4e134d7f009ec",
+          "after_sha256": "440b543518bd2d18f08945b51d286ac2a97258e6648c2ec2dc12edb4b17a70ba"
+        },
+        {
+          "path": "ci/visual/baselines/teal-compact-light-list.png",
+          "before_sha256": "c9fb3c74d2e850ccdeb8f59a0d0ee19785cfe77eb88b7d93e20f45e42acf2c82",
+          "after_sha256": "8bc8925b73466a18b84fa748158d8ae6997dac7a9135e58c36cb3eabf22bd69f"
+        },
+        {
+          "path": "ci/visual/baselines/teal-compact-dark-list.png",
+          "before_sha256": "bc9b3cffb14370a4f681c42e779935a0112c7f63924f2198844e1fafac2ae03c",
+          "after_sha256": "d6bedfaaa44290eaac83c19c2f7f15354804ecb4e0b02d998f7cc43539504c2c"
+        }
+      ]
+    },
+    "historical_pixel_difference_root_cause": {
+      "status": "not_established",
+      "qualification": "The recorded differences and final pass do not establish font caching or resource pressure as their cause, or stability under every rendering condition."
+    }
+  },
+  "limits": [
+    "The full 312-image color matrix and remote CI were not run in this scope.",
+    "Static CSS cases and quick visual checks do not replace a full application or installed-package acceptance run.",
+    "The source verification comparison records only a version change in nova_admin/__init__.py among the 349 browser-verified runtime inputs; the additional release-preparation paths are listed separately.",
+    "No exhaustive human review of all screenshots is claimed."
+  ],
+  "original_evidence_sha256": {
+    "root_independent_ui": {
+      "repository_relative_path": "output/playwright/right-filters/independent-summary.json",
+      "sha256": "fef4a72a0084e121c3956c27c0ef967af0f613bd92e8892d6d92910092330a96"
+    },
+    "root_source_verification": {
+      "repository_relative_path": "output/independent-065/root-source-verification.json",
+      "sha256": "a0a891a4d7d7506c81682ee3f122d58cfe0f2b23b4dfa5366d071c25df1e7da9"
+    },
+    "quick_before": {
+      "repository_relative_path": "output/filter-sidebar/visual-before/report.json",
+      "sha256": "ee04cc1e3dbf3f66b28c643747a60961ef9c6342faf7c0fa6e1d820d601b90b7"
+    },
+    "quick_after_initial_baseline_update": {
+      "repository_relative_path": "output/filter-sidebar/visual-after/report.json",
+      "sha256": "0b22808b8534fab61c0e99474f6c12824a66022d04de33d5600dc3bc6edb06aa"
+    },
+    "compact_repeat": {
+      "repository_relative_path": "output/filter-sidebar/visual-compact-repeat/report.json",
+      "sha256": "d5230cd9a857c3dcee693c67c8d1367e26f5ee290e59c16715aef2a3efa3a480"
+    },
+    "quick_final": {
+      "repository_relative_path": "output/filter-sidebar/visual-final/report.json",
+      "sha256": "7f2e9aa53558ed3ec365071a69a8d8c158f7b5bc8bbc8f28f191bdf0abc03b80"
+    },
+    "baseline_update": {
+      "repository_relative_path": "output/filter-sidebar/baseline-update.json",
+      "sha256": "9ee922578390f139fe251c142c778adb115b0dcdfa76931032907985c6198652"
+    }
+  }
+}

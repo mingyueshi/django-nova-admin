@@ -2,7 +2,7 @@
 
 版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.5** · 状态更新：2026-12-03
 
-当前主题统一模型列表及自定义列表的桌面右侧筛选区，手机保留可折叠单列布局，并沿用可复用按钮、Django 字段与表单网格。使用方法见[工作页与右侧筛选](django-theme/WORKSPACES.md#自定义列表的右侧筛选)和[基础控件](django-theme/BASIC_COMPONENTS.md)，发行范围与验证记录见 [0.6.5 发布说明](docs/RELEASE_0.6.5_2026-12-03.md)。本地交付目录为 [releases/django-theme/0.6.5/](releases/django-theme/0.6.5/)；构建源码、包摘要与最终 wheel 验收将在发行说明中按实际结果绑定。历史 [0.6.4 五件产物](releases/django-theme/0.6.4/)及其[验收记录](docs/RELEASE_0.6.4_EVIDENCE.json)保持原样。
+当前主题统一模型列表及自定义列表的桌面右侧筛选区，手机保留可折叠单列布局，并沿用可复用按钮、Django 字段与表单网格。使用方法见[工作页与右侧筛选](django-theme/WORKSPACES.md#自定义列表的右侧筛选)和[基础控件](django-theme/BASIC_COMPONENTS.md)，发行范围与验证记录见 [0.6.5 发布说明](docs/RELEASE_0.6.5_2026-12-03.md)。[0.6.5 本地五件发行包](releases/django-theme/0.6.5/)已从固定源码构建并完成独立安装验收：900 项测试中 897 通过、3 项预期可选集成跳过，0 失败或错误；源码及产物摘要见[最终发行证据](docs/RELEASE_0.6.5_EVIDENCE.json)。未推送或公开发布。历史 [0.6.4 五件产物](releases/django-theme/0.6.4/)及其[验收记录](docs/RELEASE_0.6.4_EVIDENCE.json)保持原样。
 
 现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；2026-10-26 的仓库与未提交候选历史状态见下节。
 
