@@ -1,23 +1,23 @@
 {
   "schema": 2,
-  "commit": "cb3a2696424409b9f02299f7d074ca08b26811c3",
-  "source_date_epoch": 1796216820,
+  "commit": "a3de37edcb635fb8bb760fee4ff92ef75faf9831",
+  "source_date_epoch": 1796218963,
   "theme_version": "0.6.3",
   "preview_version": "1.8.0",
   "wheel": "nova_django_admin_theme-0.6.3-py3-none-any.whl",
   "sdist": "nova_django_admin_theme-0.6.3.tar.gz",
   "files": {
     "nova-static.tar.gz": {
-      "sha256": "db478bbffa37a4681fe1d551b172995a75f224b1c1f9a4fddc9a1c6f4b4fc385",
-      "size": 3190921
+      "sha256": "60c80c5a2e296d8ad1d8b669c60d0b9f040d180745555bec031baa4ffe586e83",
+      "size": 3190936
     },
     "nova_django_admin_theme-0.6.3-py3-none-any.whl": {
-      "sha256": "4cd27391bf4806d7f89a12678fa7ad57fdfb366422bcee0778a7bddb40fe3311",
+      "sha256": "bed866e06b6d5432fc7ae720fc8d5def260ee902ee3b0ad38a02695324d1347b",
       "size": 693755
     },
     "nova_django_admin_theme-0.6.3.tar.gz": {
-      "sha256": "2d8ec7058ad7cb0952027a2af832b285521cccd3562c78d0d3b7a3371cb71679",
-      "size": 2135674
+      "sha256": "04c12218659273f7480c096bd1001e6db889645f830cbedce4f585392a1acd8f",
+      "size": 2136372
     }
   },
   "static_files": {
@@ -1100,7 +1100,7 @@
     "demo/config/security_hooks.py": "95d47fda919692015c46b4e6b40cca0b6e8f1fa3f77cdf0dfde20aca33a0e2b1",
     "demo/config/security_settings.py": "528b98d8fb0e7b5c6e61cd47b85a4a5ab059c84ce022210a45bea5c865d8d260",
     "demo/config/security_urls.py": "ae975cc2f5a21cabc39cff80137f1110e700d811f849865ac4c27ab108020ca8",
-    "demo/config/settings.py": "9299838bc09a6a6b15baa8bf368ac3e0939021b743e991b479982c243a245bc1",
+    "demo/config/settings.py": "96ff0e04badb2c06e03e31b28e4bc49eba201bf7a5e4086516974137790ddec0",
     "demo/config/slider_settings.py": "8341f0650451bd9b23b86cdba13c455f808cb524f20662a6972d87db109a5642",
     "demo/config/slider_urls.py": "74d5e9af951735ae9a513ffae295b623822fae891213703815a6378dc2f181dc",
     "demo/config/urls.py": "6867f8b677c29045b0400b5a84bb875433048dcc0d39a2d8ab5df3fcc3fd2ba2",
@@ -1312,7 +1312,7 @@
     "scripts/test-daily-chart.mjs": "60f4919949beb94028351036e5882f221c9aab9f6d9adc650124e01f88da0cd2",
     "scripts/test-demo-browser.mjs": "1a6d5f175569ca1fc9bcd389735c0e4d73f92fa9f68797595634c1a5eb28bc7d",
     "scripts/test-enhancements.mjs": "02f1cf24fc928584156441cbe6249866f7a3a6ef166383194df1d370dfd73a92",
-    "scripts/test-finance-browser.mjs": "c750d719f333951bdf46cb6321fe8cf089a167515a9e9505f2a9e6434098239f",
+    "scripts/test-finance-browser.mjs": "1080e479f06035f889dbad2f954b1c09101c2a4b1eb1bcc845b032d7700ff69e",
     "scripts/test-form-sections.mjs": "6cc60f3c5ce2952f999b79f64049977bd3421602ac095e7af6b9335d901ef775",
     "scripts/test-list-layout.mjs": "ffc53a68cbd457d8c120f6b893e9ab63a50f6ac7c2f0344d996cf1024396176e",
     "scripts/test-markdown.mjs": "b10dad011b486c44ef4db8291beabf45a19aeee96b8a0936ddb311b6244a44e7",

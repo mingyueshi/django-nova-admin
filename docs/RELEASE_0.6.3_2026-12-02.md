@@ -55,7 +55,7 @@ Demo 已为该入口配置收录在图标库中的 `lucide:clipboard-list`。只
 
 总控独立复验同样通过：在只读源码挂载的锁定容器内，quick 43 项全部通过（35 项 interaction、8 项 matrix），其余 296 张基线哈希未变；三浏览器资金流程 33 步、9 次实际重放和 9 次无令牌拒发检查通过。可复核结果见 [独立视觉证据](RELEASE_0.6.3_VISUAL_EVIDENCE.json)和[独立资金重放证据](RELEASE_0.6.3_FINANCE_REPLAY_EVIDENCE.json)。
 
-本修订保持版本 0.6.3，未改业务模型或资金操作。下节仍记录初次源码 `cb3a269` 的发行绑定；总控将从修订后的固定提交重建受影响产物并重新绑定摘要，旧包结果不作为修订包已经验收的声明。
+本修订保持版本 0.6.3，未改业务模型或资金操作。下节已绑定修订后的固定源码提交及重新构建的五件产物；修订包重新通过独立安装、全量测试和分发核验。初次 `cb3a269` 源码及旧包记录保留在 Git 历史中。
 
 ## 本地发行绑定
 
@@ -67,15 +67,15 @@ Demo 已为该入口配置收录在图标库中的 `lucide:clipboard-list`。只
 - `MANIFEST.json`
 - `SHA256SUMS`
 
-构建源码提交为 `cb3a2696424409b9f02299f7d074ca08b26811c3`，与之后保存产物及验证报告的提交分开。五件产物已从该提交的干净 detached worktree 构建，运行 `scripts/ci_artifacts.py build/verify`，复制至上述稳定目录后再次通过 `verify` 和 `shasum -c SHA256SUMS`。
+构建源码提交为 `a3de37edcb635fb8bb760fee4ff92ef75faf9831`，与之后保存产物及验证报告的提交分开。五件产物已从该提交的干净 detached worktree 构建，运行 `scripts/ci_artifacts.py build/verify`，复制至上述稳定目录后再次通过 `verify` 和 `shasum -c SHA256SUMS`。
 
-构建使用 Python 3.13.14，以及 CI 锁定的 build 1.6.1、setuptools 84.0.0、wheel 0.48.0。`SOURCE_DATE_EPOCH=1796216820` 来自该源码提交的提交时间。包内版本元数据和 `nova_admin.__version__` 均为 0.6.3。
+构建使用 Python 3.13.14，以及 CI 锁定的 build 1.6.1、setuptools 84.0.0、wheel 0.48.0。`SOURCE_DATE_EPOCH=1796218963` 来自该源码提交的提交时间。包内版本元数据和 `nova_admin.__version__` 均为 0.6.3。
 
 | 产物 | SHA-256 |
 | --- | --- |
-| `nova_django_admin_theme-0.6.3-py3-none-any.whl` | `4cd27391bf4806d7f89a12678fa7ad57fdfb366422bcee0778a7bddb40fe3311` |
-| `nova_django_admin_theme-0.6.3.tar.gz` | `2d8ec7058ad7cb0952027a2af832b285521cccd3562c78d0d3b7a3371cb71679` |
-| `nova-static.tar.gz` | `db478bbffa37a4681fe1d551b172995a75f224b1c1f9a4fddc9a1c6f4b4fc385` |
+| `nova_django_admin_theme-0.6.3-py3-none-any.whl` | `bed866e06b6d5432fc7ae720fc8d5def260ee902ee3b0ad38a02695324d1347b` |
+| `nova_django_admin_theme-0.6.3.tar.gz` | `04c12218659273f7480c096bd1001e6db889645f830cbedce4f585392a1acd8f` |
+| `nova-static.tar.gz` | `60c80c5a2e296d8ad1d8b669c60d0b9f040d180745555bec031baa4ffe586e83` |
 
 最终 wheel 已在新的隔离环境离线安装，Python 3.13.14 / Django 6.1.3 下实际运行 842 项测试：839 通过、3 跳过、0 失败、0 错误。测试前后均确认 `nova_admin` 从安装后的 wheel 导入，Demo 和测试仅来自解压后的发行 sdist，未使用工作区 `src`。`pip check`、迁移及漂移检查通过。
 
