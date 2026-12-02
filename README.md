@@ -1,8 +1,8 @@
 # NOVA Admin
 
-版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.5** · 状态更新：2026-12-03
+版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.6** · 状态更新：2026-12-03
 
-当前主题统一模型列表及自定义列表的桌面右侧筛选区，手机保留可折叠单列布局，并沿用可复用按钮、Django 字段与表单网格。使用方法见[工作页与右侧筛选](django-theme/WORKSPACES.md#自定义列表的右侧筛选)和[基础控件](django-theme/BASIC_COMPONENTS.md)，发行范围与验证记录见 [0.6.5 发布说明](docs/RELEASE_0.6.5_2026-12-03.md)。[0.6.5 本地五件发行包](releases/django-theme/0.6.5/)已从固定源码构建并完成独立安装验收：900 项测试中 897 通过、3 项预期可选集成跳过，0 失败或错误；源码及产物摘要见[最终发行证据](docs/RELEASE_0.6.5_EVIDENCE.json)。未推送或公开发布。历史 [0.6.4 五件产物](releases/django-theme/0.6.4/)及其[验收记录](docs/RELEASE_0.6.4_EVIDENCE.json)保持原样。
+当前主题的日期层级与普通列表筛选共享右侧布局、折叠标题、选项列表和选中样式，手机使用可用的单列布局。原生日期链接、搜索排序参数及表单归属保留，详情见[工作页与筛选](django-theme/WORKSPACES.md)和 [0.6.6 发布说明](docs/RELEASE_0.6.6_2026-12-03.md)。本地交付目录为 [releases/django-theme/0.6.6/](releases/django-theme/0.6.6/)；固定源码、包摘要与最终安装结果按完成情况记入发行说明。历史 [0.6.5 五件包](releases/django-theme/0.6.5/)及[验收记录](docs/RELEASE_0.6.5_EVIDENCE.json)保持原样。
 
 现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；2026-10-26 的仓库与未提交候选历史状态见下节。
 
@@ -262,7 +262,13 @@ npm run check:login-css
 
 这不是把前端分页连接到生产后端。原生项目级分页示例、允许值和接入边界见主题指南。
 
-## 0.6.5 主题本地发行
+## 0.6.6 主题本地发行
+
+本版纳入两次日期筛选修复：日期导航归入右栏，并与普通筛选共享原生结构、折叠与选中样式。字段元数据、原生链接、宿主自定义内容和无 JavaScript 回退保持；没有新增运行时依赖或模型迁移，交互预览保持 1.8.0。固定交付目录为 `releases/django-theme/0.6.6/`，源码和安装验证见 [0.6.6 发行说明](docs/RELEASE_0.6.6_2026-12-03.md)。
+
+本轮复用已完成的日期专项及真实桌面／手机对照证据，不为版本更新重跑视觉。下节 quick 43/43 属于 0.6.5 历史验证，不作为 0.6.6 新执行结果。本地发行不包含推送、公开 Release、PyPI 上传或部署。
+
+## 0.6.5 历史主题本地发行
 
 本版统一模型列表与六类自定义列表的右侧筛选区，保留原生查询、计数、清除、排序、分页、批量操作和表单归属；窄屏使用可折叠单列，价格金额保持完整并局部横滚。沿用 0.6.4 的基础控件，没有新增运行时依赖或模型迁移。使用方式见[工作页](django-theme/WORKSPACES.md)，发行记录见 [0.6.5 发布说明](docs/RELEASE_0.6.5_2026-12-03.md)，固定交付目录为 `releases/django-theme/0.6.5/`。
 

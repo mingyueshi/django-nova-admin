@@ -1,6 +1,8 @@
-# Nova Django Admin Theme 0.6.5
+# Nova Django Admin Theme 0.6.6
 
-`0.6.5` 统一模型列表和自定义列表的桌面右侧筛选区，手机使用可折叠单列布局；保留原生筛选链接、计数、清除、排序、分页、批量操作、表单归属及原生外观回退。商品查询、核对清单、价格查询、运营商品目录、异常队列及商品分析均已接入，价格金额保持完整并在报价表内局部横滚。共享接入方式见[工作页与右侧筛选](WORKSPACES.md#自定义列表的右侧筛选)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.5_2026-12-03.md)（该记录不随 sdist 分发）。
+`0.6.6` 将 `ModelAdmin.date_hierarchy` 日期导航纳入统一右侧筛选区：有普通筛选时合并，无普通筛选时建立同款容器。日期组复用 Django 的折叠标题、选项列表、选中行样式与状态记忆，字段标题取自模型元数据，原生日期链接与查询参数保留；手机共享 44px 选项高度。原生模式、关闭主题、popup、无 JavaScript 及宿主自定义内容保留回退。接入方式见[工作页与筛选](WORKSPACES.md#简洁列表工作台安装包)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.6_2026-12-03.md)（该记录不随 sdist 分发）。
+
+继承 `0.6.5` 的模型列表与六类自定义列表右侧筛选、价格金额完整显示和局部横滚；原生查询、计数、清除、排序、分页、批量操作及表单归属保持。
 
 沿用 `0.6.4` 的可复用按钮、Django BoundField、表单网格和真实“基础控件”会话演练，接口和安全边界见[基础控件](BASIC_COMPONENTS.md)。本版没有新增运行时依赖或模型迁移。升级后请重新收集静态资源并更新缓存；wheel 仍不含 Demo。`0.6.3` 的账户精度、分发修复和关联业务演示保持，只有从更早版本升级源码 Demo 才涉及该版新增迁移。历史范围见[变更记录](CHANGELOG.md)和[关联业务演示](DEMO_WORKFLOWS.md)。
 
@@ -12,7 +14,7 @@
 
 # Nova · 原生 Django Admin 可逆主题
 
-Nova 0.6.5 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
+Nova 0.6.6 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
 
 ## 覆盖范围与边界
 
