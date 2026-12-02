@@ -1,6 +1,6 @@
 # Nova Django Admin Theme 0.6.6 本地发行说明
 
-日期：2026-12-03。主题版本为 0.6.6，交互预览保持 1.8.0。本版包含日期侧栏修复 `3762fbacd53ed96c298a0c52a07932fa7efa0b28` 及样式统一修复 `06d6169e56c3920ed2ecc0c5c3944f8e658caad0`；最终实现以后一提交为功能基准。以下为已完成的源码验证，新的固定源码构建及 wheel 独立安装验收尚待完成。
+日期：2026-12-03。主题版本为 0.6.6，交互预览保持 1.8.0。本版包含日期侧栏修复 `3762fbacd53ed96c298a0c52a07932fa7efa0b28` 及样式统一修复 `06d6169e56c3920ed2ecc0c5c3944f8e658caad0`。五件本地发行包已从干净源码 `6390ee5da686c694b55b018013db8870e8e087ea` 构建，并通过内容核验与独立安装验收：**912 项运行、909 通过、3 项预期可选集成跳过，0 失败、0 错误**。未推送、上传 PyPI、创建公开 Release 或部署。
 
 ## 本版变化
 
@@ -23,9 +23,10 @@
 | 实施增强脚本 | 120 项及串联专项通过；原链接与多值参数、当前日语义、回退和自定义内容保护保持 |
 | 实施原生折叠脚本 | 真实 Django 6.1.1 `filters.js` 下 12 项通过；新文档恢复、同名筛选及页面／字段状态隔离 |
 | 实施浏览器 | Chromium / Django 6.1.3，1440px、390px 共 8 组布局；对照普通筛选计算样式，验证当前日、键盘、刷新记忆、逐级查询与无 JS 回退 |
-| 总控独立真实页面 | 1093px 与 390px 下，日期与普通筛选标题、选项、列表及选中行计算样式逐项一致；手机选项 44px、无横向溢出；Enter 折叠后刷新保持，Space 展开；月份到日期真实下钻与非链接当前日正确 |
+| 总控独立真实页面 | 桌面为日期页 1093px 对照普通筛选页 1280px，手机双方均为 390px；标题、选项、列表及选中行计算样式逐项一致，手机选项 44px、无横向溢出；Enter 折叠后刷新保持，Space 展开；月份到日期真实下钻与非链接当前日正确 |
+| 最终 wheel 独立安装全量 | Python 3.13.14 / Django 6.1.3，新建隔离 venv 安装正式 wheel，Demo/tests 取自正式 sdist；912 项中 909 通过、3 预期跳过，0 失败或错误 |
 
-最终样式对照期间五个运行文件指纹保持不变。总控使用的最终记录为 `output/date-filter-consistency/root-browser-verification.json`；早一轮日期侧栏记录为 `output/date-hierarchy/root-browser-verification.json`，不将早一轮独立日期面板样式视作最终实现。实施记录为 `output/date-filter-style/implementation.json`。公开摘要将在最终产物记录中归档。
+最终样式对照期间五个运行文件指纹保持不变。总控使用的最终记录为 `output/date-filter-consistency/root-browser-verification.json`；早一轮日期侧栏记录为 `output/date-hierarchy/root-browser-verification.json`，不将早一轮独立日期面板样式视作最终实现。实施记录为 `output/date-filter-style/implementation.json`，两阶段范围与摘要见[公开 UI 证据](RELEASE_0.6.6_UI_EVIDENCE.json)。
 
 本次同步了 `test-demo-browser.mjs` 的日期定位；该脚本语法检查和相应日期浏览器流程通过，没有因此重跑整套业务浏览器流程。0.6.5 的 quick **43/43** 是[历史验证](RELEASE_0.6.5_2026-12-03.md)，本轮未重跑 quick、full 312 张配色矩阵或远程 CI，也没有更新任何视觉基线。不宣称真实 Safari 或读屏软件认证。
 
@@ -35,14 +36,20 @@
 
 历史 0.6.3、0.6.4、0.6.5 五件产物及记录保持原样。本次仅生成本地发行包并提交 Git，不包含 push、tag、PyPI、GitHub Release 或下游部署。
 
-## 待完成的发行绑定
+## 本地构建绑定
 
 | 项目 | 当前状态 |
 | --- | --- |
 | 已验收功能基础 | `06d6169e56c3920ed2ecc0c5c3944f8e658caad0` |
-| 0.6.6 固定源码提交与干净 detached worktree | 待实际完成后绑定 |
-| sdist → wheel 构建、静态归档、manifest 与校验和 | 待实际完成后绑定 |
-| 新 wheel 独立安装全量与 collectstatic | 待实际验收，不复用旧版包测试结论 |
+| 0.6.6 固定源码提交与干净 detached worktree | `6390ee5da686c694b55b018013db8870e8e087ea`；`output/independent-066/source-6390ee5da686` |
+| 构建工具 | Python 3.13.14；CI 锁定 build 1.6.1 / setuptools 84.0.0 / wheel 0.48.0，全部 8 项工具版本与锁定配置一致，pip check 通过 |
+| 构建时间基准 | `SOURCE_DATE_EPOCH=1796249833`，来自上述源码提交 |
+| sdist → wheel 构建、静态归档、manifest 与校验和 | 原 `scripts/ci_artifacts.py build/verify`，源码外新目录输出；候选与正式目录 verify、`shasum -a 256 -c SHA256SUMS` 均通过 |
+| 新 wheel 独立安装全量与 collectstatic | 912 项运行、909 通过、3 预期可选集成跳过；135 个运行文件、54 个 collectstatic 主题资源逐字节匹配，测试 ID 与固定源码清单一致 |
 | 正式目录 | `releases/django-theme/0.6.6/`，仅 wheel、sdist、`nova-static.tar.gz`、`MANIFEST.json`、`SHA256SUMS` 五件 |
 
-源码提交与后续产物／报告提交分开记录，不预填未来源码 SHA 或未运行的测试结果。
+源码提交与后续产物／报告提交分开记录。发行包包含 135 个主题运行文件、535 个 sdist 源文件和 783 个静态归档文件；五件摘要及构建记录见[公开构建证据](RELEASE_0.6.6_BUILD_EVIDENCE.json)，完整绑定见[最终发行证据](RELEASE_0.6.6_EVIDENCE.json)。wheel SHA-256 为 `318c346837fdc2a9dfbcda843bdb81aad5c36d7a431345bb6569a0354c2f978c`，sdist 为 `67cf2a1ab619cdf041204ab4c94a6fe7d2e61657af0fc53f351d6115fc74ec1d`。
+
+[公开验包摘要](RELEASE_0.6.6_PACKAGE_EVIDENCE.json)记录 51 项验收检查与 5 个子进程全部通过，包含模板及日期字段来源、纯内存迁移、迁移漂移、collectstatic、完整测试及输入冻结核验。套件用时 112.692 秒，测试子进程墙钟 115.188 秒。仓库源码与 sdist/src 均排除出运行时导入路径；测试后五件产物和来源清单未变。
+
+实际构建使用 `output/independent-064/build-tools/bin/python` 执行固定 worktree 内的 `scripts/ci_artifacts.py build --source <干净源码目录> --directory <源码外新目录> --commit 6390ee5da686c694b55b018013db8870e8e087ea`，随后分别对候选与正式目录执行 `verify`。本地日志保存在 `output/independent-066/`，安装验收记录保存在 `output/independent-066/package/runs/final-6390ee5da686/`；公开结果摘要随仓库归档。

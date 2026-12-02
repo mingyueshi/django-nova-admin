@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "release_target": "0.6.6",
+  "evidence_kind": "Sanitized UI functional evidence; release source binding and package acceptance are outside this document.",
+  "source_binding": {
+    "functional_baseline_commit": "06d6169e56c3920ed2ecc0c5c3944f8e658caad0",
+    "functional_baseline_role": "Final date hierarchy presentation using the native filter structure and shared styles; this is not a 0.6.6 release-source or package-acceptance claim.",
+    "initial_sidebar_commit": "3762fbacd53ed96c298a0c52a07932fa7efa0b28",
+    "initial_sidebar_role": "Earlier date sidebar implementation, superseded for presentation by the functional baseline; its checks do not establish the final shared filter appearance.",
+    "final_independent_report_recorded_source_base": "3762fbacd53ed96c298a0c52a07932fa7efa0b28",
+    "recorded_source_base_role": "Pre-change parent recorded by the final independent report, not the final implementation commit.",
+    "final_independent_runtime_inputs_match_functional_baseline": {
+      "django-theme/src/nova_admin/static/nova_admin/enhancements.js": true,
+      "django-theme/src/nova_admin/static/nova_admin/list-controls.css": true,
+      "django-theme/src/nova_admin/static/nova_admin/list-workspace.css": true,
+      "django-theme/src/nova_admin/templates/admin/base.html": true,
+      "django-theme/src/nova_admin/templates/admin/change_list.html": true
+    }
+  },
+  "stages": {
+    "initial_sidebar": {
+      "classification": "Historical first stage with its own targeted re-verification.",
+      "implementation_commit": "3762fbacd53ed96c298a0c52a07932fa7efa0b28",
+      "independent_evidence": "output/date-hierarchy/root-browser-verification.json",
+      "browser": "In-app browser",
+      "django": "6.1.3",
+      "route": "/admin/catalog/productcollection/",
+      "viewport_checks": [
+        {
+          "width": 1093,
+          "height": 766,
+          "document_width": 1093,
+          "sidebar_x": 871,
+          "sidebar_width": 190,
+          "main_x": 274,
+          "main_width": 581
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "document_width": 390,
+          "main_width": 358,
+          "sidebar_width": 358,
+          "date_link_heights": [
+            44,
+            44,
+            44
+          ],
+          "nested_forms": 0
+        }
+      ],
+      "initial_checks": {
+        "date_only_sidebar_visible": true,
+        "field_label_chinese": true,
+        "native_bottom_border_removed": true,
+        "date_nav_font_weight": "400",
+        "selected_day_labeled_and_aligned": true,
+        "october_day8_real_navigation_and_one_result": true,
+        "search_q_and_sort_o_preserved_on_month_year_all_dates": true,
+        "empty_root_hides_only_empty_dates_and_has_no_sidebar": true,
+        "escape_returns_focus_to_filter_toggle": true,
+        "collapse_main_width_equals_container_787": true,
+        "viewport_restored": true,
+        "original_url_restored": true
+      },
+      "runtime_changed_during_initial_check": [
+        "django-theme/src/nova_admin/static/nova_admin/enhancements.js"
+      ],
+      "final_targeted_reverification": {
+        "runtime_inputs_sha256": {
+          "django-theme/src/nova_admin/static/nova_admin/enhancements.js": "c33c191eb41ac140a39ba4a06185113b581e2b9728890953e4ce836df11d3e19",
+          "django-theme/src/nova_admin/static/nova_admin/list-controls.css": "a903ae05e263dc540b73afb1ee22fec32d355cf37e4000158658340e14302f20",
+          "django-theme/src/nova_admin/templates/admin/base.html": "04889aa5bba867522e205f355a9db8b722b51f902a718605c47615b76adbdba9",
+          "django-theme/src/nova_admin/templates/admin/change_list.html": "f6b506fd5d2428ad57034a2b77ad9c102b305a6ca5057a6c70a508fa0215c963",
+          "django-theme/src/nova_admin/templatetags/nova_tags.py": "d0a18aabfa2ddbe7cb15cbab7810fc45a4cf32b6e04474e611c64365a9d16620"
+        },
+        "unchanged_during_final_check": true,
+        "reason": "enhancements.js tightened native date choice guard after initial freeze",
+        "passed": [
+          "root dates on right at 1093px",
+          "month to day actual link navigation and single correct row",
+          "day label aria-current=date",
+          "empty dated results retain parent navigation",
+          "empty root hides only empty dates and no sidebar",
+          "390px no document overflow with three 44px links",
+          "original URL and viewport restored"
+        ]
+      },
+      "scope": "Date-only real page, native navigation/query preservation, empty-result behavior, collapse/focus and mobile layout. No final shared-style equivalence is inferred from this stage."
+    },
+    "final_native_filter_presentation": {
+      "classification": "Final functional UI evidence for the native shared filter presentation.",
+      "implementation_commit": "06d6169e56c3920ed2ecc0c5c3944f8e658caad0",
+      "independent_control": {
+        "evidence": "output/date-filter-consistency/root-browser-verification.json",
+        "browser": "In-app browser",
+        "comparison_routes": [
+          "/admin/catalog/productcollection/",
+          "/admin/catalog/product/"
+        ],
+        "runtime_input_count": 5,
+        "runtime_inputs_sha256": {
+          "django-theme/src/nova_admin/static/nova_admin/enhancements.js": "79ad8972498185cc8c243b7c5415c05c67e72b5b8f22bcf34448f87b159889dc",
+          "django-theme/src/nova_admin/static/nova_admin/list-controls.css": "7be3ff2dbaff2202c0aeb3cb746eca428788c06cdad5eb9a9c6294c64d2ce414",
+          "django-theme/src/nova_admin/static/nova_admin/list-workspace.css": "1eec64690e58db277c88975f0d08d6a7a19794ab1723be1f276356993de40acd",
+          "django-theme/src/nova_admin/templates/admin/base.html": "02b230afb02f59a68d1530445b9f96728f8b31abd75980a7bac2de41849e1315",
+          "django-theme/src/nova_admin/templates/admin/change_list.html": "1062bd6ee4bec6b3d2028c3eb1d7a185959d543e48a850ff46ef5ccc560e5afe"
+        },
+        "runtime_unchanged_during_verification": true,
+        "desktop": {
+          "date_viewport": 1093,
+          "ordinary_viewport": 1280,
+          "summary_styles_identical": true,
+          "option_styles_identical": true,
+          "ul_padding_identical": true,
+          "selected_li_styles_identical": true,
+          "selected_span_vs_anchor_styles_identical": true,
+          "compared_properties": [
+            "fontSize",
+            "fontWeight",
+            "lineHeight",
+            "padding",
+            "color",
+            "background",
+            "borderInlineStart",
+            "textDecoration",
+            "underlineOffset",
+            "height"
+          ],
+          "summary": {
+            "fontSize": "13.12px",
+            "fontWeight": "650",
+            "padding": "12.8px 16px 10.4px",
+            "height": 44.1796875
+          },
+          "option": {
+            "fontSize": "13px",
+            "fontWeight": "400",
+            "padding": "7.84px 9.6px",
+            "height": 35.671875
+          },
+          "selection": {
+            "border": "2px solid rgb(29, 78, 216)",
+            "background": "rgb(219, 234, 254)",
+            "contentColor": "rgb(30, 64, 175)",
+            "fontWeight": "650",
+            "textDecoration": "underline"
+          }
+        },
+        "compared_style_property_count": 10,
+        "mobile": {
+          "both_viewport_width": 390,
+          "option_styles_identical": true,
+          "selected_li_styles_identical": true,
+          "selected_content_styles_identical": true,
+          "date_option_height": 44,
+          "date_current_height": 44,
+          "date_document_width": 390
+        },
+        "behavior": {
+          "chinese_summary": "以 开始日期",
+          "stable_native_filter_key": "nova.date_hierarchy:/admin/catalog/productcollection/:starts_on",
+          "enter_closes_with_right_arrow": true,
+          "reload_restores_closed": true,
+          "space_opens_with_down_arrow": true,
+          "october_to_day8_actual_navigation": true,
+          "selected_day_remains_non_link_span": true,
+          "native_filters_script_runs_after_enhancements": true,
+          "original_url_and_viewport_restored": true,
+          "comparison_tab_closed": true
+        },
+        "scope": "Independent real-page comparison of date and ordinary filters. No business forms or preference settings submitted; disclosure state uses native session persistence."
+      },
+      "implementation_self_tests": {
+        "backend_dates": {
+          "tests": 12,
+          "passed": 12,
+          "log": "output/date-filter-style/backend-dates.log"
+        },
+        "backend_static": {
+          "tests": 26,
+          "passed": 26,
+          "log": "output/date-filter-style/backend-static.log"
+        },
+        "enhancements": {
+          "tests": 120,
+          "passed": 120,
+          "imported_suites_passed": true,
+          "log": "output/date-filter-style/node-enhancements.log"
+        },
+        "appearance_native_filter_state": {
+          "tests": 12,
+          "passed": 12,
+          "script_version": "Django 6.1.1 filters.js",
+          "log": "output/date-filter-style/node-appearance.log"
+        },
+        "css_budget_evidence": "output/date-filter-style/css-budget.json",
+        "demo_browser_script_status": "test-demo-browser.mjs updated to new locator; syntax check passed; relevant flow verified by targeted browser script, full demo workflow not rerun",
+        "attribution": "Reported implementation self-tests, separate from the independent in-app-browser checks and any later release-package validation."
+      },
+      "implementation_browser": {
+        "evidence": "output/playwright/date-filter-style/report.json",
+        "passed": true,
+        "engine": "Chromium",
+        "django": "6.1.3",
+        "layout_count": 8,
+        "layouts": [
+          {
+            "profile": "solo",
+            "viewport_width": 1440,
+            "document_width": 1440,
+            "filter_width": 220,
+            "date_link_heights": [
+              35.65625
+            ]
+          },
+          {
+            "profile": "solo",
+            "viewport_width": 390,
+            "document_width": 390,
+            "filter_width": 358,
+            "date_link_heights": [
+              44
+            ]
+          },
+          {
+            "profile": "combined",
+            "viewport_width": 1440,
+            "document_width": 1440,
+            "filter_width": 220,
+            "date_link_heights": [
+              35.65625
+            ]
+          },
+          {
+            "profile": "combined",
+            "viewport_width": 390,
+            "document_width": 390,
+            "filter_width": 358,
+            "date_link_heights": [
+              44
+            ]
+          },
+          {
+            "profile": "combined-compact-dark",
+            "viewport_width": 1440,
+            "document_width": 1440,
+            "filter_width": 220,
+            "date_link_heights": [
+              35.65625
+            ]
+          },
+          {
+            "profile": "combined-compact-dark",
+            "viewport_width": 390,
+            "document_width": 390,
+            "filter_width": 358,
+            "date_link_heights": [
+              44
+            ]
+          },
+          {
+            "profile": "combined-rtl",
+            "viewport_width": 1440,
+            "document_width": 1440,
+            "filter_width": 220,
+            "date_link_heights": [
+              35.65625
+            ]
+          },
+          {
+            "profile": "combined-rtl",
+            "viewport_width": 390,
+            "document_width": 390,
+            "filter_width": 358,
+            "date_link_heights": [
+              44
+            ]
+          }
+        ],
+        "selected_date": {
+          "aria_current": "date",
+          "element": "SPAN",
+          "noninteractive_current_date": true
+        },
+        "flows": [
+          "native group collapse persistence and keyboard",
+          "same computed styles as ordinary filters",
+          "year/month/day links with q/o/facets",
+          "noninteractive current day selected row",
+          "no-JS native links"
+        ],
+        "scope": "Eight targeted layouts in Chromium with Django 6.1.3. These are not Firefox/WebKit runs or a real-browser Django 5.2 result."
+      }
+    }
+  },
+  "historical_validation": {
+    "release": "0.6.5",
+    "quick_visual_cases": 43,
+    "quick_visual_passed": 43,
+    "classification": "Historical release result only; not re-run for this date hierarchy work and not evidence of current visual-matrix acceptance."
+  },
+  "coverage_limits": {
+    "current_quick_visual_rerun": false,
+    "full_312_visual_matrix_run": false,
+    "remote_ci_run": false,
+    "full_demo_browser_workflow_rerun": false,
+    "django_52_compatibility_scope": "Native Django 5.2/6.1 structural compatibility is covered by Node regression; the implementation browser evidence here uses Django 6.1.3 only.",
+    "release_validation": "No 0.6.6 release-source SHA, full-suite result, package hash or package-acceptance status is asserted here."
+  },
+  "original_evidence": [
+    {
+      "path": "output/date-hierarchy/root-browser-verification.json",
+      "sha256": "27625e07074ae07a2546166957fcd3fdaa1f9c8d44d70698d073f04eb81e6648",
+      "size_bytes": 3330
+    },
+    {
+      "path": "output/date-filter-consistency/root-browser-verification.json",
+      "sha256": "e6fcf2f41fdeeb0fbabc5a90002ca054896a5716671971f89b883c01e3adfe12",
+      "size_bytes": 2922
+    },
+    {
+      "path": "output/date-hierarchy/implementation.json",
+      "sha256": "dbec2497a6f6832d3131f24b2ea780289c28213778a29c99103762bb741e7f8d",
+      "size_bytes": 3336
+    },
+    {
+      "path": "output/date-filter-style/implementation.json",
+      "sha256": "5aa44cb7e89676f30da4c247580c4e5b6313640de048c5660d7462bd143cdc0d",
+      "size_bytes": 3711
+    },
+    {
+      "path": "output/playwright/date-filter-style/report.json",
+      "sha256": "e3798d3e4af966b6ecb99eb57018052daae426021eb4b459ee2af58cc5b165d5",
+      "size_bytes": 25550
+    }
+  ],
+  "publication_safety": {
+    "method": "Allowlisted summary of evidence fields; source evidence is referenced by repository-relative path, size and SHA-256.",
+    "excluded": "Private network addresses, accounts, credentials, cookies, session identifiers and absolute local paths."
+  }
+}

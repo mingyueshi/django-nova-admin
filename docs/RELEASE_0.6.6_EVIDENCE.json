@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "release_version": "0.6.6",
+  "release_date": "2026-12-03",
+  "status": "local_release_accepted",
+  "scope": "Local artifacts and Git record only; no push, tag, public release, PyPI upload or deployment.",
+  "source_commit": "6390ee5da686c694b55b018013db8870e8e087ea",
+  "source_date_epoch": 1796249833,
+  "source_commit_role": "Immutable build source. The later artifacts and final-report commit is separate; it does not change the packaged source.",
+  "feature_base_commit": "06d6169e56c3920ed2ecc0c5c3944f8e658caad0",
+  "preview_version": "1.8.0",
+  "release_directory": "releases/django-theme/0.6.6",
+  "files": {
+    "MANIFEST.json": {
+      "size": 168343,
+      "sha256": "ee451fd30d5af46148c3c6e60e727414eb2ba8df7e1c683328301f38e58499f6"
+    },
+    "SHA256SUMS": {
+      "size": 301,
+      "sha256": "37b576343564043f1b613c78cf10ab1a316e8f282669639be2358820e46f81f3"
+    },
+    "nova-static.tar.gz": {
+      "size": 3190925,
+      "sha256": "08deb5960a052d3619b110fa2e959317c08f64bada50d378cc2afa4689d3547d"
+    },
+    "nova_django_admin_theme-0.6.6-py3-none-any.whl": {
+      "size": 699843,
+      "sha256": "318c346837fdc2a9dfbcda843bdb81aad5c36d7a431345bb6569a0354c2f978c"
+    },
+    "nova_django_admin_theme-0.6.6.tar.gz": {
+      "size": 2187143,
+      "sha256": "67cf2a1ab619cdf041204ab4c94a6fe7d2e61657af0fc53f351d6115fc74ec1d"
+    }
+  },
+  "inventory": {
+    "theme_files": 135,
+    "source_files": 535,
+    "static_files": 783
+  },
+  "public_evidence": {
+    "build": {
+      "path": "docs/RELEASE_0.6.6_BUILD_EVIDENCE.json",
+      "size": 9591,
+      "sha256": "aa9e90a53e965a104be70c5cf297084d9427f6e4eeb6f083a6a299225b79748d"
+    },
+    "ui": {
+      "path": "docs/RELEASE_0.6.6_UI_EVIDENCE.json",
+      "size": 14362,
+      "sha256": "18d36efb0d60ab22b69b7107ac7e69264b15549d49606466b18c5dd901768da7"
+    },
+    "installed_wheel": {
+      "path": "docs/RELEASE_0.6.6_PACKAGE_EVIDENCE.json",
+      "size": 16682,
+      "sha256": "a569f4580110cf712c7668b7b3042dd42caf08c37e128493ca0691063365454d"
+    }
+  },
+  "acceptance_summary": {
+    "environment": {
+      "python": "3.13.14",
+      "django": "6.1.3"
+    },
+    "tests": 912,
+    "passed": 909,
+    "expected_optional_skips": 3,
+    "failures": 0,
+    "errors": 0,
+    "suite_seconds": 112.692,
+    "full_test_process_wall_seconds": 115.188,
+    "checks_passed": 51,
+    "processes_passed": 5,
+    "installed_runtime_files_matched": 135,
+    "collectstatic_files_matched": 54,
+    "source_test_inventory_matches_final_sdist": true,
+    "input_immutability": {
+      "release_files": true,
+      "sdist_inputs": true,
+      "test_inventory": true
+    }
+  },
+  "ui_summary": {
+    "date_page_desktop_width": 1093,
+    "ordinary_filter_desktop_width": 1280,
+    "both_mobile_width": 390,
+    "style_properties_compared": 10,
+    "final_ui_files_match_fixed_source": true,
+    "historical_quick": "0.6.5 quick 43/43 is historical evidence; not rerun for 0.6.6."
+  },
+  "retained_local_evidence": {
+    "build_and_source_records": "See the 10 exact relative paths and digests in BUILD_EVIDENCE.source_evidence.",
+    "package_report": {
+      "path": "output/independent-066/package/runs/final-6390ee5da686/report.json",
+      "size": 25333,
+      "sha256": "44c8bb197675caee07466587a8cc9a486d8910fe8b1f71730a9ea0e14087a901"
+    },
+    "full_test_results": {
+      "path": "output/independent-066/package/runs/final-6390ee5da686/full-tests-result.json",
+      "size": 2045,
+      "sha256": "4acfaaaa6152e42bfe26e168618ed9b5b1fcb4dae9630cfe3f961695a5f3bf89"
+    },
+    "full_test_log": {
+      "path": "output/independent-066/package/runs/final-6390ee5da686/installed-wheel-full-tests.log",
+      "size": 244798,
+      "sha256": "b2062bd23fff95961a44f455550beded447f41ce421529bdc79c38b0a8594bc6"
+    }
+  },
+  "older_release_files_unchanged": {
+    "versions": [
+      "0.6.3",
+      "0.6.4",
+      "0.6.5"
+    ],
+    "files": 15,
+    "sha256_index": "docs/RELEASE_0.6.6_BUILD_EVIDENCE.json#older_release_files_unchanged"
+  },
+  "boundaries": [
+    "Wheel excludes Demo and tests; final installed-wheel tests use Demo/tests from the final sdist.",
+    "No quick visual rerun, full color matrix, remote CI or baseline change for this release task.",
+    "No LAN restart or database change for this release task.",
+    "Build-time receipts are historical snapshots; final installed-wheel status is recorded by the package evidence."
+  ]
+}
