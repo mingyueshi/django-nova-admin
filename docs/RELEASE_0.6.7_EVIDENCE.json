@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "release_version": "0.6.7",
+  "release_date": "2026-12-03",
+  "status": "local_release_accepted",
+  "scope": "Local artifacts and Git record only; no push, tag, public release, PyPI upload, deployment or LAN update.",
+  "source_commit": "359cb1ae66d386d213c36895c655a5de3a6eb8d1",
+  "source_date_epoch": 1796252285,
+  "feature_commit": "13a5a13ca92e88f7836afd7f68111181d91bd3f2",
+  "preview_version": "1.8.0",
+  "source_commit_role": "Immutable package source. The later artifacts and final-report commit is separate and does not change packaged source.",
+  "release_directory": "releases/django-theme/0.6.7",
+  "files": {
+    "MANIFEST.json": {
+      "size": 168343,
+      "sha256": "1c532c3ea5db1168bc34285659f839bcb48df34bfc17798a9918b32a7df4564e"
+    },
+    "SHA256SUMS": {
+      "size": 301,
+      "sha256": "7adf729fadae6d674982a42bb38d32a52104f4e2fc5384d980d2f91d0dad840d"
+    },
+    "nova-static.tar.gz": {
+      "size": 3190926,
+      "sha256": "93d88c9ce3e5d326ec49d249abc4dfcabc0c12b0bbad1b28dfdbd4427a911bb8"
+    },
+    "nova_django_admin_theme-0.6.7-py3-none-any.whl": {
+      "size": 700060,
+      "sha256": "7e04c3a1ac2c0c771a35034fa66be332b612e8dea0adb5c2fce2d6d87733a32c"
+    },
+    "nova_django_admin_theme-0.6.7.tar.gz": {
+      "size": 2188710,
+      "sha256": "7f86aa173e61ff33ca5e2b46a6b6852102041866003bc016c5e173bf657ee129"
+    }
+  },
+  "inventory": {
+    "manifest_schema": 2,
+    "runtime_files": 135,
+    "sdist_source_files": 535,
+    "static_files": 783
+  },
+  "public_evidence": {
+    "build": {
+      "path": "docs/RELEASE_0.6.7_BUILD_EVIDENCE.json",
+      "size": 6551,
+      "sha256": "dd05187108f6a6fe7b8de24dcc275341a83ed9a9333c03dfe524c638aa385fb0"
+    },
+    "ui": {
+      "path": "docs/RELEASE_0.6.7_UI_EVIDENCE.json",
+      "size": 5395,
+      "sha256": "a58abf138e1e5c48da4b8d3092f7bad2c7880b2c6634b2bcb08e358209ad10d9"
+    },
+    "installed_wheel": {
+      "path": "docs/RELEASE_0.6.7_PACKAGE_EVIDENCE.json",
+      "size": 22515,
+      "sha256": "9f63c7cae91626b2aba84a29737644afeb2aafc9e1f9ae121e226d5610d3228b"
+    }
+  },
+  "acceptance_summary": {
+    "python": "3.13.14",
+    "django": "6.1.3",
+    "tests": 912,
+    "passed": 909,
+    "expected_optional_skips": 3,
+    "failures": 0,
+    "errors": 0,
+    "suite_seconds": 146.071,
+    "full_test_process_wall_seconds": 151.885,
+    "checks_passed": 55,
+    "processes_passed": 8,
+    "installed_runtime_files_matched": 135,
+    "collectstatic_files_matched": 54,
+    "navigation_profiles_passed": 3,
+    "navigation_models_per_profile": 42,
+    "navigation_summaries_per_profile": 13,
+    "operations_models_per_profile": 34,
+    "operations_subgroups_per_profile": 8,
+    "missing_icons": 0,
+    "icon_size": 16,
+    "legacy_tag_preserved": true,
+    "navigation_database_query_attempts": 0,
+    "common_and_favorite_candidates_by_profile": {
+      "settings": [
+        0,
+        0
+      ],
+      "extensions_settings": [
+        2,
+        42
+      ],
+      "workspace_settings": [
+        2,
+        0
+      ]
+    },
+    "source_test_inventory_matches_final_sdist": true,
+    "input_immutability": {
+      "release_files": true,
+      "sdist_inputs": true,
+      "test_inventory": true
+    }
+  },
+  "distribution_boundary": "Icon changes are only in three Demo settings included by sdist. The wheel contains theme runtime and does not auto-configure other hosts.",
+  "ui_scope": "Historical real-page review used installed 0.6.6 runtime plus accepted Demo settings. Final 0.6.7 navigation profiles are isolated server-side renders, not a new browser run. The 0.6.5 quick 43/43 remains historical only.",
+  "retained_local_evidence": {
+    "build_and_source_records": "Exact relative paths and digests are indexed by BUILD_EVIDENCE.retained_records.",
+    "package_report": {
+      "path": "output/independent-067/package/runs/final-359cb1ae66d3/report.json",
+      "size": 32721,
+      "sha256": "4eab3d5af6bfca597e1a92e58df4c1e8b6e8fd6fd6b32ab72ef99b161162f1d2"
+    },
+    "full_test_log": {
+      "path": "output/independent-067/package/runs/final-359cb1ae66d3/installed-wheel-full-tests.log",
+      "size": 244798,
+      "sha256": "70684c9ae62ca72c11c766b2cb359d369995db8e2156b21d12a4a283acde8f65"
+    }
+  },
+  "older_release_files_unchanged": {
+    "versions": [
+      "0.6.3",
+      "0.6.4",
+      "0.6.5",
+      "0.6.6"
+    ],
+    "files": 20,
+    "hash_index_record": "output/independent-067/old-release-hashes.json"
+  },
+  "evidence_notes": [
+    "Build-time receipts are historical snapshots; final acceptance is recorded by the package evidence.",
+    "Initial checkout sequencing failure is preserved in BUILD evidence and local logs; it did not run a build or tests."
+  ],
+  "not_performed": [
+    "New browser or visual matrix run",
+    "Visual baseline update",
+    "Remote CI",
+    "LAN restart or database modification",
+    "Push, tag, PyPI, public Release or deployment"
+  ]
+}

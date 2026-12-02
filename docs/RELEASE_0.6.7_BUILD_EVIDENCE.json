@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "release_version": "0.6.7",
+  "release_date": "2026-12-03",
+  "status": "build_and_content_verification_passed",
+  "source_commit": "359cb1ae66d386d213c36895c655a5de3a6eb8d1",
+  "source_date_epoch": 1796252285,
+  "source_checkout_clean": true,
+  "source_commit_role": "Immutable source; the later artifacts and final-report commit is separate.",
+  "feature_commit": "13a5a13ca92e88f7836afd7f68111181d91bd3f2",
+  "preview_version": "1.8.0",
+  "build": {
+    "python": "3.13.14",
+    "tools": {
+      "build": "1.6.1",
+      "setuptools": "84.0.0",
+      "wheel": "0.48.0",
+      "packaging": "26.3",
+      "pyproject_hooks": "1.3.3",
+      "beautifulsoup4": "4.15.0",
+      "soupsieve": "2.10",
+      "typing_extensions": "4.16.0"
+    },
+    "tools_match_ci_pins": true,
+    "pip_check_passed": true,
+    "workflow": "Unmodified ci_artifacts.py build: sdist then wheel from sdist; source-external output.",
+    "source_path": "output/independent-067/source-359cb1ae66d3",
+    "output_path": "output/independent-067/candidate-359cb1ae66d3",
+    "build_exit_code": 0,
+    "candidate_verify_exit_code": 0,
+    "release_verify_exit_code": 0,
+    "checksum_exit_code": 0
+  },
+  "release_directory": "releases/django-theme/0.6.7",
+  "files": {
+    "MANIFEST.json": {
+      "size": 168343,
+      "sha256": "1c532c3ea5db1168bc34285659f839bcb48df34bfc17798a9918b32a7df4564e"
+    },
+    "SHA256SUMS": {
+      "size": 301,
+      "sha256": "7adf729fadae6d674982a42bb38d32a52104f4e2fc5384d980d2f91d0dad840d"
+    },
+    "nova-static.tar.gz": {
+      "size": 3190926,
+      "sha256": "93d88c9ce3e5d326ec49d249abc4dfcabc0c12b0bbad1b28dfdbd4427a911bb8"
+    },
+    "nova_django_admin_theme-0.6.7-py3-none-any.whl": {
+      "size": 700060,
+      "sha256": "7e04c3a1ac2c0c771a35034fa66be332b612e8dea0adb5c2fce2d6d87733a32c"
+    },
+    "nova_django_admin_theme-0.6.7.tar.gz": {
+      "size": 2188710,
+      "sha256": "7f86aa173e61ff33ca5e2b46a6b6852102041866003bc016c5e173bf657ee129"
+    }
+  },
+  "inventory": {
+    "manifest_schema": 2,
+    "runtime_files": 135,
+    "sdist_source_files": 535,
+    "static_files": 783
+  },
+  "version_test": {
+    "suite": "tests.test_theme_i18n",
+    "python": "3.13.14",
+    "django": "6.1.3",
+    "tests": 22,
+    "passed": 22,
+    "database": ":memory:"
+  },
+  "installed_wheel_acceptance": {
+    "status": "passed",
+    "evidence": "docs/RELEASE_0.6.7_PACKAGE_EVIDENCE.json",
+    "tests": 912,
+    "passed": 909,
+    "expected_optional_skips": 3,
+    "failures": 0,
+    "errors": 0,
+    "checks_passed": 55,
+    "processes_passed": 8,
+    "navigation_profiles_passed": 3
+  },
+  "retained_records": {
+    "preflight.json": {
+      "path": "output/independent-067/preflight.json",
+      "size": 646,
+      "sha256": "329b268d044a6f72075d9a49c7345b06f7ad03940e02f4144a941d5360b0505f"
+    },
+    "build-tools-pip-check.log": {
+      "path": "output/independent-067/build-tools-pip-check.log",
+      "size": 137,
+      "sha256": "92e04d710683a39a15244c5868d146382b77b03fab805508f642d90814411c2b"
+    },
+    "build-tools-freeze.txt": {
+      "path": "output/independent-067/build-tools-freeze.txt",
+      "size": 162,
+      "sha256": "5aac8cc7ae3898c84ab81299d799954a4fd3c5d7b239b10b22635201df56c625"
+    },
+    "version-tests.log": {
+      "path": "output/independent-067/version-tests.log",
+      "size": 281,
+      "sha256": "a252eb8f7158a46b96feeda5e205cdb0800a87d29defe7a03b091fd1ec4a9fb7"
+    },
+    "build-359cb1ae66d3.log": {
+      "path": "output/independent-067/build-359cb1ae66d3.log",
+      "size": 104200,
+      "sha256": "f1b29c70bc4240223abb680d3387fec4787df1937488542333406d42430bf1aa"
+    },
+    "verify-candidate-359cb1ae66d3.json": {
+      "path": "output/independent-067/verify-candidate-359cb1ae66d3.json",
+      "size": 608,
+      "sha256": "d5c50533960498464f3b41a8d12d9f732347dfc298dbf910617866382fb6a52f"
+    },
+    "verify-release-359cb1ae66d3.json": {
+      "path": "output/independent-067/verify-release-359cb1ae66d3.json",
+      "size": 608,
+      "sha256": "d5c50533960498464f3b41a8d12d9f732347dfc298dbf910617866382fb6a52f"
+    },
+    "build-receipt-359cb1ae66d3.json": {
+      "path": "output/independent-067/build-receipt-359cb1ae66d3.json",
+      "size": 1859,
+      "sha256": "eec3b26458d1d083f439e339a5c0dbc734455ae53280b9ee4a60680fa041dd96"
+    },
+    "old-release-hashes.json": {
+      "path": "output/independent-067/old-release-hashes.json",
+      "size": 2535,
+      "sha256": "e7daa7d8314009a3b3b40ababe160fd0ed268c74cabd9abb93bb836a4b7c3b83"
+    },
+    "checkout-sequencing-note.json": {
+      "path": "output/independent-067/checkout-sequencing-note.json",
+      "size": 288,
+      "sha256": "dd57198697b8ed8a5e1e8acc3d384d6fe555a5c13352b74feec205f851fc0320"
+    },
+    "root-artifact-verify.json": {
+      "path": "output/independent-067/root-artifact-verify.json",
+      "size": 608,
+      "sha256": "d5c50533960498464f3b41a8d12d9f732347dfc298dbf910617866382fb6a52f"
+    },
+    "root-source-package-binding.json": {
+      "path": "output/independent-067/root-source-package-binding.json",
+      "size": 2432,
+      "sha256": "d774e407b1f386ee751ac5276465137e38d8e93b3480cfa1a56ff47bba81223a"
+    }
+  },
+  "earlier_launch_note": "The initial invocation preceded completion of worktree checkout and could not open the build script. No build ran or candidate existed. Checkout completion, SHA and clean status were then verified before the successful build.",
+  "older_release_files_unchanged": {
+    "versions": [
+      "0.6.3",
+      "0.6.4",
+      "0.6.5",
+      "0.6.6"
+    ],
+    "files": 20
+  },
+  "distribution_boundary": "The three icon settings are Demo examples carried by sdist. The wheel contains only theme runtime and does not configure other hosts.",
+  "not_performed": [
+    "Browser or visual rerun",
+    "Baseline update",
+    "Remote CI",
+    "LAN restart or data modification",
+    "Push, tag, PyPI, public Release or deployment"
+  ],
+  "independent_content_verification": {
+    "status": "passed",
+    "record": "output/independent-067/root-artifact-verify.json"
+  },
+  "independent_source_binding": {
+    "record": "output/independent-067/root-source-package-binding.json",
+    "clean_source": true,
+    "accepted_demo_configuration_matches_source": {
+      "django-theme/demo/config/settings.py": true,
+      "django-theme/demo/config/extensions_settings.py": true,
+      "django-theme/demo/config/workspace_settings.py": true
+    },
+    "wheel_runtime_changes_from_066": [
+      "nova_admin/__init__.py"
+    ],
+    "old_release_files_unchanged": 20
+  }
+}

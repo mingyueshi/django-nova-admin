@@ -1,0 +1,430 @@
+{
+  "schema": 1,
+  "release_version": "0.6.7",
+  "source_commit": "359cb1ae66d386d213c36895c655a5de3a6eb8d1",
+  "status": "final_release_passed",
+  "passed": true,
+  "verified_at": "2026-12-02T23:06:38.342701+00:00",
+  "acceptance_script_sha256": "f7c413b1b5c1047722ea2e3d9a2d417c848541b6e6d627d8d75e4734cf121ad6",
+  "navigation_probe_sha256": "a0a1f6322077888affe20387c0f38d33808eeb7cb0bfa9d644fda62ac4e4bfa0",
+  "test_inventory_sha256": "51665ee86e352a4d7ad655b762aa3a1012fe0891e59eb390b99e137bf57b3573",
+  "test_ids_sha256": "c84cfb0971b7076fe7b47cae6e7a657442d01d87c0a596ff01c65718e5bea5c7",
+  "source_test_inventory_matches_final_sdist": true,
+  "artifacts": {
+    "nova-static.tar.gz": {
+      "sha256": "93d88c9ce3e5d326ec49d249abc4dfcabc0c12b0bbad1b28dfdbd4427a911bb8",
+      "size": 3190926
+    },
+    "nova_django_admin_theme-0.6.7-py3-none-any.whl": {
+      "sha256": "7e04c3a1ac2c0c771a35034fa66be332b612e8dea0adb5c2fce2d6d87733a32c",
+      "size": 700060
+    },
+    "nova_django_admin_theme-0.6.7.tar.gz": {
+      "sha256": "7f86aa173e61ff33ca5e2b46a6b6852102041866003bc016c5e173bf657ee129",
+      "size": 2188710
+    }
+  },
+  "release_files_sha256": {
+    "MANIFEST.json": "1c532c3ea5db1168bc34285659f839bcb48df34bfc17798a9918b32a7df4564e",
+    "SHA256SUMS": "7adf729fadae6d674982a42bb38d32a52104f4e2fc5384d980d2f91d0dad840d",
+    "nova-static.tar.gz": "93d88c9ce3e5d326ec49d249abc4dfcabc0c12b0bbad1b28dfdbd4427a911bb8",
+    "nova_django_admin_theme-0.6.7-py3-none-any.whl": "7e04c3a1ac2c0c771a35034fa66be332b612e8dea0adb5c2fce2d6d87733a32c",
+    "nova_django_admin_theme-0.6.7.tar.gz": "7f86aa173e61ff33ca5e2b46a6b6852102041866003bc016c5e173bf657ee129"
+  },
+  "verification": {
+    "five_regular_release_files": true,
+    "manifest_version_and_source_sha": true,
+    "manifest_payload_inventory": true,
+    "payload_digest_nova-static.tar.gz": true,
+    "payload_digest_nova_django_admin_theme-0.6.7-py3-none-any.whl": true,
+    "payload_digest_nova_django_admin_theme-0.6.7.tar.gz": true,
+    "checksum_file_matches_manifest": true,
+    "manifest_names_match_version": true,
+    "wheel_safe_unique_members": true,
+    "wheel_single_metadata": true,
+    "wheel_metadata": true,
+    "wheel_no_demo_or_tests": true,
+    "runtime_matches_manifest": true,
+    "source_test_inventory_matches_manifest": true,
+    "frozen_demo_settings_inventory": true,
+    "frozen_demo_settings_match_manifest": true,
+    "wheel_component_assets": true,
+    "wheel_component_button": true,
+    "wheel_component_field": true,
+    "wheel_component_form": true,
+    "wheel_component_tag_and_css": true,
+    "sdist_runtime_matches_final_wheel": true,
+    "sdist_bound_source_files": true,
+    "sdist_metadata_067": true,
+    "demo_settings_match_frozen_source_bytes": true,
+    "sdist_contains_BASIC_COMPONENTS.md": true,
+    "sdist_contains_WORKSPACES.md": true,
+    "sdist_contains_demo/catalog/component_demo.py": true,
+    "sdist_contains_demo/catalog/templates/admin/catalog/product/components.html": true,
+    "sdist_contains_tests/test_basic_components.py": true,
+    "sdist_contains_tests/test_component_demo.py": true,
+    "sdist_contains_tests/test_component_integrations.py": true,
+    "sdist_contains_tests/test_analysis_sidebar.py": true,
+    "sdist_contains_demo/catalog/templates/admin/catalog/product/analysis.html": true,
+    "sdist_contains_demo/catalog/templates/admin/catalog/product/analysis_tag_filters.html": true,
+    "sdist_contains_demo/templates/project_admin/product_tag_ranking.html": true,
+    "sdist_contains_demo/catalog/static/catalog/product-analysis.css": true,
+    "sdist_contains_scripts/test-filter-sidebar-browser.mjs": true,
+    "sdist_contains_tests/test_date_hierarchy_sidebar.py": true,
+    "sdist_contains_scripts/test-enhancements.mjs": true,
+    "sdist_contains_scripts/test-appearance.mjs": true,
+    "sdist_contains_scripts/test-demo-browser.mjs": true,
+    "sdist_contains_src/nova_admin/templates/admin/base.html": true,
+    "sdist_contains_src/nova_admin/templates/admin/change_list.html": true,
+    "sdist_contains_src/nova_admin/templatetags/nova_tags.py": true,
+    "sdist_contains_src/nova_admin/static/nova_admin/enhancements.js": true,
+    "sdist_contains_src/nova_admin/static/nova_admin/list-controls.css": true,
+    "sdist_contains_src/nova_admin/static/nova_admin/list-workspace.css": true,
+    "pip_check_passed": true,
+    "installed_runtime_templates_static_migrations": true,
+    "three_demo_navigation_profiles": true,
+    "complete_source_test_inventory_passed": true,
+    "test_inventory_input_unchanged": true,
+    "sdist_inputs_unchanged": true,
+    "release_unchanged": true
+  },
+  "checks_passed": 55,
+  "processes": [
+    {
+      "stage": "venv-create",
+      "exit_code": 0,
+      "seconds": 3.485,
+      "log": "venv-create.log"
+    },
+    {
+      "stage": "install-final-wheel",
+      "exit_code": 0,
+      "seconds": 0.612,
+      "log": "install-final-wheel.log"
+    },
+    {
+      "stage": "pip-check",
+      "exit_code": 0,
+      "seconds": 0.414,
+      "log": "pip-check.log"
+    },
+    {
+      "stage": "installed-wheel-probe",
+      "exit_code": 0,
+      "seconds": 3.794,
+      "log": "installed-wheel-probe.log"
+    },
+    {
+      "stage": "navigation-settings",
+      "exit_code": 0,
+      "seconds": 1.377,
+      "log": "navigation-settings.log"
+    },
+    {
+      "stage": "navigation-extensions_settings",
+      "exit_code": 0,
+      "seconds": 1.406,
+      "log": "navigation-extensions_settings.log"
+    },
+    {
+      "stage": "navigation-workspace_settings",
+      "exit_code": 0,
+      "seconds": 1.845,
+      "log": "navigation-workspace_settings.log"
+    },
+    {
+      "stage": "installed-wheel-full-tests",
+      "exit_code": 0,
+      "seconds": 151.885,
+      "log": "installed-wheel-full-tests.log"
+    }
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "django": "6.1.3",
+    "nova_version": "0.6.7",
+    "dependencies": {
+      "Django": "6.1.3",
+      "asgiref": "3.13.0",
+      "sqlparse": "0.6.1",
+      "beautifulsoup4": "4.15.0",
+      "soupsieve": "2.10",
+      "typing_extensions": "4.16.0"
+    }
+  },
+  "installed_runtime_files": 135,
+  "runtime_templates": [
+    "nova_admin/components/assets.html",
+    "nova_admin/components/button.html",
+    "nova_admin/components/field.html",
+    "nova_admin/components/form.html",
+    "admin/base.html",
+    "admin/change_list.html",
+    "nova_admin/workspace.html",
+    "nova_admin/workspace_filters.html"
+  ],
+  "sdist_demo_templates": [
+    "admin/catalog/product/components.html",
+    "operations/review_detail.html",
+    "operations/prices.html",
+    "admin/operations/financial_confirmation.html",
+    "admin/catalog/product/analysis.html",
+    "admin/catalog/product/analysis_tag_filters.html",
+    "project_admin/product_tag_ranking.html"
+  ],
+  "runtime_static_resources": [
+    "nova_admin/workspace.css",
+    "nova_admin/enhancements.js",
+    "nova_admin/list-controls.css",
+    "nova_admin/list-workbench-frame.css",
+    "nova_admin/list-workspace.css",
+    "nova_admin/theme.css"
+  ],
+  "sdist_demo_static_resources": [
+    "catalog/product-analysis.css",
+    "catalog/checklist.css",
+    "operations/desk.css"
+  ],
+  "date_hierarchy_label_paths_verified": [
+    "starts_on",
+    "featured_product__updated_at"
+  ],
+  "date_hierarchy_tests": [
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_alternate_date_field_uses_metadata_label_and_its_own_lookups",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_empty_dated_result_retains_working_parent_navigation",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_empty_root_has_no_invented_date_choices",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_host_date_template_form_keeps_its_own_csrf_and_control_ownership",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_host_message_survives_empty_native_date_navigation",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_list_filter_and_editable_post_keep_single_filter_form_ownership_and_csrf",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_model_permission_still_controls_access_to_date_navigation",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_model_without_date_hierarchy_has_no_wrapper_or_date_navigation",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_related_date_field_uses_terminal_metadata_and_native_navigation",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_theme_off_native_and_popup_leave_original_date_navigation",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_wrapper_keeps_native_navigation_markup_in_default_and_workspace_layouts",
+    "tests.test_date_hierarchy_sidebar.DateHierarchySidebarTests.test_year_month_day_and_back_links_preserve_query_sort_and_records"
+  ],
+  "date_distribution_sha256": {
+    "tests/test_date_hierarchy_sidebar.py": "0f682cec6946df96a50f40d4fcf0ba718da66af713cce10b1dd3068a0e38f4d0",
+    "scripts/test-enhancements.mjs": "d12b60db5045a27ac3501e41b8de53a55e85684ae88832dc9328da7cb7947243",
+    "scripts/test-appearance.mjs": "a5f7839eaa550ec34c40ff0948037deccc7365c22e5f4376dc92773ba287f6d3",
+    "scripts/test-demo-browser.mjs": "6daeb493956c1d40cd92e8bcc7731c3dd85bab7817278c478f94e7a431e3cbb3",
+    "src/nova_admin/templates/admin/base.html": "02b230afb02f59a68d1530445b9f96728f8b31abd75980a7bac2de41849e1315",
+    "src/nova_admin/templates/admin/change_list.html": "1062bd6ee4bec6b3d2028c3eb1d7a185959d543e48a850ff46ef5ccc560e5afe",
+    "src/nova_admin/templatetags/nova_tags.py": "d0a18aabfa2ddbe7cb15cbab7810fc45a4cf32b6e04474e611c64365a9d16620",
+    "src/nova_admin/static/nova_admin/enhancements.js": "79ad8972498185cc8c243b7c5415c05c67e72b5b8f22bcf34448f87b159889dc",
+    "src/nova_admin/static/nova_admin/list-controls.css": "7be3ff2dbaff2202c0aeb3cb746eca428788c06cdad5eb9a9c6294c64d2ce414",
+    "src/nova_admin/static/nova_admin/list-workspace.css": "1eec64690e58db277c88975f0d08d6a7a19794ab1723be1f276356993de40acd"
+  },
+  "collectstatic": {
+    "executed": true,
+    "files_count": 54,
+    "matches_final_wheel": true,
+    "sha256": {
+      "nova_admin/action-selection.js": "0cecb8ca6a1ab2e4e17b33dceaa1a4f0d2830927544a14b7795aabb7bffa2a28",
+      "nova_admin/appearance.css": "4cd0bd1c8110463d492db370a6e93987a61a90e3bf4e043b097ac6b4af346ce9",
+      "nova_admin/appearance.js": "579cfe04b58d0d628a43ea17f34a2efe342fb9db276b0bb072b0ed09f466dc9d",
+      "nova_admin/captcha-dialog.css": "5c147f4f4c834ffdfa3a82a910342247b705ee3a65821e0daa6f9573b57dc12e",
+      "nova_admin/captcha-dialog.js": "7f21a25f6985d7e1f2376b774128a244dbbffbd39f7b447d604807aafe7aba2e",
+      "nova_admin/captcha.css": "33695968b821b0d9b515950fb320181a4b36ffa8af8a80ac24e883103fcb50d0",
+      "nova_admin/captcha.js": "238461d5bb61ceb437aeee5d9ad7679f67dcf97e3f1b41643a26aa3598990335",
+      "nova_admin/category-chart.js": "5cf50ba5e5398376c2ff40fc0aec338726a4a4912ca33707d2f2428fcbf9895e",
+      "nova_admin/choice-select.js": "82a9f8623863ac4010e33225d85ec0977d5fdcbbf53430ec8d1c0ad48df60fa8",
+      "nova_admin/columns.js": "920a9668768eb2d316fe1886db17cecc8d3ce1266e3aa53f6abc2c4aa67035d4",
+      "nova_admin/command-palette.css": "549788968f1ab41fd01089d248e82e22a2977e0df2b49b877e493deece355086",
+      "nova_admin/command-palette.js": "2a633f399e8b54ad9745fb5d863947a8f01c602c076047f750a45327deb933f2",
+      "nova_admin/contrast.css": "cd4624e83f98e3fd806890bb8e44b4df596d1672e44aa338419dca737f0580d7",
+      "nova_admin/daily-chart.js": "041668a42f3121528797dd5f04dc9ca0068af593507d609ede09774dca7f304a",
+      "nova_admin/dashboard-disclosures.css": "4510b19a7f43c7217b169903f5e90cf91ae8139538c18ef87b8c052cb2e50faa",
+      "nova_admin/dashboard-workspace.css": "8b92b25f26b6586b73ca3b726330bf0118b8c1918edb4d2695dbdec7504a7c59",
+      "nova_admin/datetime-picker.js": "48999e1d254a990e31b7e468da923590a85e95599c2e63e23b3a38dabd916ed8",
+      "nova_admin/desktop.css": "3078216399a8d2ab7428636907a9d023670a4b3e7fee50f8ab8b26d0fc7e3f8e",
+      "nova_admin/desktop.js": "0f4e5b9dfd9c06a23957128231f4732a2b9e187685c07a76c8120fa17e74b867",
+      "nova_admin/enhancements.js": "79ad8972498185cc8c243b7c5415c05c67e72b5b8f22bcf34448f87b159889dc",
+      "nova_admin/form-controls.css": "6299067194fb56067d034afedb5ac9c5058c2837d1ed0fa663d2bf93bd76265a",
+      "nova_admin/form-sections.js": "87c38654ad3a5fc337e28ceec859e8e20b2c0f5293ff44faba14f4c87fb804e5",
+      "nova_admin/list-controls.css": "7be3ff2dbaff2202c0aeb3cb746eca428788c06cdad5eb9a9c6294c64d2ce414",
+      "nova_admin/list-layout.js": "cb87c9a73b441699e5a152baa1ff0e97c5c94a5d358808049e558abb6abbdf70",
+      "nova_admin/list-selection.css": "7dda4d7020bc3158dc44e7db2dccb56a7f14c907de0156857242ea437d887409",
+      "nova_admin/list-workbench-frame.css": "5c60c5052efe245e505b4f6922b3377352b1458008aa8dc2cb535c7bd11fe333",
+      "nova_admin/list-workspace.css": "1eec64690e58db277c88975f0d08d6a7a19794ab1723be1f276356993de40acd",
+      "nova_admin/login.css": "03b76b08ab0ac6a3bf906918f0db01d7896835703f234c20d5bfdfe9fd898ec2",
+      "nova_admin/markdown.css": "7547a921db29d2467839cbdf1a345e3938532537d286605b2f9dc6d9ab90d4b7",
+      "nova_admin/markdown.js": "03a806240848db28c5dd961d79348157352305860402e030df378a32ca684454",
+      "nova_admin/messages.css": "3999499e3bbf14f4b6c1dd620cff5bd274cb94969cf0cec188b92f39359c2541",
+      "nova_admin/messages.js": "b7d9a4dd8ec8b3c223d99c3575aa2bd6abd47af7ac21bc70eab993ccc997c5b2",
+      "nova_admin/navigation.js": "b62734361b17aa9c76611cc0b7380105d24747608c65d04d0295f4b768115caa",
+      "nova_admin/presets.css": "4ecede0bd59a8ed0419438fff5c84540bf4f5a53d288af2b6b6e85099ae499aa",
+      "nova_admin/print.css": "c5789a3f2c93bcd6fead7b3e61d375d8cca05e7f843886c2b80e24fbfeb0e4d4",
+      "nova_admin/print.js": "b1cbb5cd6ce4ee9bbf6285178abd7c78720de97072287a894d7b6e7c060a7df8",
+      "nova_admin/slider.css": "9fa7336769b09c6a12c2b5453fdd90ec2302debe6c09a99c71808b99f5c24529",
+      "nova_admin/theme.css": "a6088b9a0fe4b7672e453d296dd808d3262eea9e17f4a077f3864f0820b05e48",
+      "nova_admin/tokens.css": "9222d155ff9811ec9cfe5563c683ca23a45cc80b770a2beab8ab00c25f54bda5",
+      "nova_admin/tree-workspace.css": "4561f7e5c3f6cc51935456b1425fd702efcc6b7d3f0e66221f28069a41b77442",
+      "nova_admin/workspace-grouped-table.css": "f78ea80739ef3ee54ee9bbeccdf4b551f570398fe413a144dc706032aad49d18",
+      "nova_admin/workspace-login.css": "c50d8b800adab318401776571cd9bac44d91825e51d4a7398c7ce62964e3707c",
+      "nova_admin/workspace-selection.js": "e0a2a96b95b5705ba9707abbd31b932ebecf46a13b1a0afb7620d2fa6759b573",
+      "nova_admin/workspace.css": "52a3f8d627ac18cbff9941eff101349404db71f2eea196d63cedb05e601624bd",
+      "nova_admin/vendor/chartjs/LICENSE-color.md": "2859c50313bad2ba77b081410c477beaf92b60ca13a77a248d89859a6dd6ac81",
+      "nova_admin/vendor/chartjs/LICENSE.md": "41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce",
+      "nova_admin/vendor/chartjs/chart.umd.min.js": "c17f2ce49fb9c71ef7fb39c03f868804ac5ab34730149976eebe6b7f807bef0c",
+      "nova_admin/vendor/echarts/LICENSE": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
+      "nova_admin/vendor/echarts/LICENSE-d3": "e1211892da0b0e0585b7aebe8f98c1274fba15bafe47fa1f4ee8a7a502c06304",
+      "nova_admin/vendor/echarts/LICENSE-tslib.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+      "nova_admin/vendor/echarts/LICENSE-zrender.txt": "a681e9d183c72b4af4856935893805eb48c08f0f5a3f260203db7444c20fb98a",
+      "nova_admin/vendor/echarts/NOTICE": "d491d358344f842685c1b1585970999db65fe30ecf7ef3867af8814f4016c016",
+      "nova_admin/vendor/echarts/echarts.esm.min.js": "28515f26aa57f87eb1e4ed4eb446927eaf329b5f5e02b4bfd4b0264fea40d1da",
+      "nova_admin/vendor/echarts/tslib-CopyrightNotice.txt": "dd835e67a9a297da32f9467d7677a5d02c8e50e10f15da43b810147c79c04b9b"
+    },
+    "hashes_rechecked_after_full_tests": true
+  },
+  "full_tests": {
+    "tests": 912,
+    "passed": 909,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "skipped_details": [
+      {
+        "test": "tests.test_captcha.CaptchaNotEnabledTests.test_optional_integration",
+        "reason": "Optional CAPTCHA integration is not enabled"
+      },
+      {
+        "test": "tests.test_security_interop.SecurityNotEnabledTests.test_optional_integration",
+        "reason": "Optional security integration is not enabled"
+      },
+      {
+        "test": "tests.test_slider.SliderNotEnabledTests.test_optional_slider",
+        "reason": "Optional slider CAPTCHA integration is not enabled"
+      }
+    ],
+    "unexpected_successes": 0,
+    "expected_failures": 0,
+    "suite_seconds": 146.071
+  },
+  "provenance": {
+    "fresh_venv": true,
+    "runtime_only_from_final_wheel": true,
+    "demo_and_tests_only_from_final_sdist": true,
+    "repository_source_and_sdist_src_excluded": true,
+    "module_origins_checked_after_full_suite": true,
+    "installed_runtime_hashes_checked_after_full_suite": true
+  },
+  "migration_database": ":memory:",
+  "migration_drift": false,
+  "demo_settings_match_frozen_source_bytes": true,
+  "demo_settings_source_sha256": {
+    "demo/config/settings.py": "b9c28fb4aa8c751b19f909c1affa86cbc3ea3e69afd11c67b4ef210ca28346e7",
+    "demo/config/extensions_settings.py": "bd1390c093fec6bf6c4b939a701d3a0a89c5099817ea4500672b6c40c5c5a5c4",
+    "demo/config/workspace_settings.py": "1aba01249c84a13024a41c573687604812286e1b99a22d88f82b0a9938f06e40"
+  },
+  "navigation_profiles": [
+    {
+      "settings": "config.settings",
+      "registered_models": 42,
+      "rendered_models": 42,
+      "apps": 3,
+      "configuration_keys": 45,
+      "operations_models": 34,
+      "summaries": 13,
+      "operations_subgroups": 8,
+      "common_models": 0,
+      "favorite_candidates": 0,
+      "favorite_candidates_initially_hidden": true,
+      "all_configured_names_valid": true,
+      "missing_icons": 0,
+      "icon_size": 16,
+      "legacy_tag_icon_preserved": true,
+      "rendered_svg_matches_installed_registry_or_legacy_path": true,
+      "links_and_model_order_unchanged": true,
+      "database_query_attempts": 0,
+      "database": ":memory:",
+      "synthetic_unsaved_user": true,
+      "request_has_resolver_match": false,
+      "registry_from_installed_wheel": true,
+      "templates_from_installed_wheel": true,
+      "settings_from_final_sdist": true,
+      "settings_source_sha256": {
+        "demo/config/settings.py": "b9c28fb4aa8c751b19f909c1affa86cbc3ea3e69afd11c67b4ef210ca28346e7",
+        "demo/config/extensions_settings.py": "bd1390c093fec6bf6c4b939a701d3a0a89c5099817ea4500672b6c40c5c5a5c4",
+        "demo/config/workspace_settings.py": "1aba01249c84a13024a41c573687604812286e1b99a22d88f82b0a9938f06e40"
+      },
+      "repository_source_excluded": true,
+      "sdist_src_excluded": true,
+      "scope": "Isolated navigation-only render using the registered admin and an unsaved synthetic superuser. Favorites are candidates, not saved user favorites. No business database or badge-count integration."
+    },
+    {
+      "settings": "config.extensions_settings",
+      "registered_models": 42,
+      "rendered_models": 42,
+      "apps": 3,
+      "configuration_keys": 45,
+      "operations_models": 34,
+      "summaries": 13,
+      "operations_subgroups": 8,
+      "common_models": 2,
+      "favorite_candidates": 42,
+      "favorite_candidates_initially_hidden": true,
+      "all_configured_names_valid": true,
+      "missing_icons": 0,
+      "icon_size": 16,
+      "legacy_tag_icon_preserved": true,
+      "rendered_svg_matches_installed_registry_or_legacy_path": true,
+      "links_and_model_order_unchanged": true,
+      "database_query_attempts": 0,
+      "database": ":memory:",
+      "synthetic_unsaved_user": true,
+      "request_has_resolver_match": false,
+      "registry_from_installed_wheel": true,
+      "templates_from_installed_wheel": true,
+      "settings_from_final_sdist": true,
+      "settings_source_sha256": {
+        "demo/config/settings.py": "b9c28fb4aa8c751b19f909c1affa86cbc3ea3e69afd11c67b4ef210ca28346e7",
+        "demo/config/extensions_settings.py": "bd1390c093fec6bf6c4b939a701d3a0a89c5099817ea4500672b6c40c5c5a5c4",
+        "demo/config/workspace_settings.py": "1aba01249c84a13024a41c573687604812286e1b99a22d88f82b0a9938f06e40"
+      },
+      "repository_source_excluded": true,
+      "sdist_src_excluded": true,
+      "scope": "Isolated navigation-only render using the registered admin and an unsaved synthetic superuser. Favorites are candidates, not saved user favorites. No business database or badge-count integration."
+    },
+    {
+      "settings": "config.workspace_settings",
+      "registered_models": 42,
+      "rendered_models": 42,
+      "apps": 3,
+      "configuration_keys": 45,
+      "operations_models": 34,
+      "summaries": 13,
+      "operations_subgroups": 8,
+      "common_models": 2,
+      "favorite_candidates": 0,
+      "favorite_candidates_initially_hidden": true,
+      "all_configured_names_valid": true,
+      "missing_icons": 0,
+      "icon_size": 16,
+      "legacy_tag_icon_preserved": true,
+      "rendered_svg_matches_installed_registry_or_legacy_path": true,
+      "links_and_model_order_unchanged": true,
+      "database_query_attempts": 0,
+      "database": ":memory:",
+      "synthetic_unsaved_user": true,
+      "request_has_resolver_match": false,
+      "registry_from_installed_wheel": true,
+      "templates_from_installed_wheel": true,
+      "settings_from_final_sdist": true,
+      "settings_source_sha256": {
+        "demo/config/settings.py": "b9c28fb4aa8c751b19f909c1affa86cbc3ea3e69afd11c67b4ef210ca28346e7",
+        "demo/config/extensions_settings.py": "bd1390c093fec6bf6c4b939a701d3a0a89c5099817ea4500672b6c40c5c5a5c4",
+        "demo/config/workspace_settings.py": "1aba01249c84a13024a41c573687604812286e1b99a22d88f82b0a9938f06e40"
+      },
+      "repository_source_excluded": true,
+      "sdist_src_excluded": true,
+      "scope": "Isolated navigation-only render using the registered admin and an unsaved synthetic superuser. Favorites are candidates, not saved user favorites. No business database or badge-count integration."
+    }
+  ],
+  "input_immutability": {
+    "release_files": true,
+    "sdist_inputs": true,
+    "test_inventory": true
+  },
+  "scope": "One complete Django 6.1.3 core suite for this 0.6.7 final wheel. Demo/tests from final sdist. No browser, Docker, LAN Demo database, publication, or deployment."
+}

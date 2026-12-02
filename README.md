@@ -2,7 +2,7 @@
 
 版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.7** · 状态更新：2026-12-03
 
-当前 `0.6.7` 补齐源码 Demo 的运营导航图标，并让扩展与工作页设置继承完整图标表。功能改动仅在三份 Demo 设置；示例随 sdist 分发，wheel 仍只含主题运行时，安装后不会自动补齐其他宿主菜单。详情见 [0.6.7 发行说明](docs/RELEASE_0.6.7_2026-12-03.md)，本地交付目录为 [releases/django-theme/0.6.7/](releases/django-theme/0.6.7/)，固定源码与安装验收按实际完成结果绑定。历史 [0.6.6 五件包](releases/django-theme/0.6.6/)及[验收记录](docs/RELEASE_0.6.6_EVIDENCE.json)保持原样。
+当前 `0.6.7` 补齐源码 Demo 的运营导航图标，并让扩展与工作页设置继承完整图标表。功能改动仅在三份 Demo 设置；示例随 sdist 分发，wheel 仍只含主题运行时，安装后不会自动补齐其他宿主菜单。详情见 [0.6.7 发行说明](docs/RELEASE_0.6.7_2026-12-03.md)，本地交付目录为 [releases/django-theme/0.6.7/](releases/django-theme/0.6.7/)，五件包已从固定源码构建并通过独立安装验收：912 项运行、909 通过、3 项预期可选集成跳过，0 失败或错误；见[最终发行证据](docs/RELEASE_0.6.7_EVIDENCE.json)。历史 [0.6.6 五件包](releases/django-theme/0.6.6/)及[验收记录](docs/RELEASE_0.6.6_EVIDENCE.json)保持原样。
 
 现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；2026-10-26 的仓库与未提交候选历史状态见下节。
 
@@ -267,6 +267,8 @@ npm run check:login-css
 本版功能基础为 `13a5a13`：补齐 34 个运营模型和运营应用图标，8 个子分组继承应用图标，扩展／工作页完整继承，原分类标签图标保留。三套配置已检查 42 个模型、13 个标题及适用的常用／收藏项，真实页面已由总控独立验收。发行说明见 [0.6.7](docs/RELEASE_0.6.7_2026-12-03.md)，固定目录为 `releases/django-theme/0.6.7/`。
 
 本次复用功能证据，不为发版重跑视觉或更新基线；下方 0.6.5 quick 43/43 属于历史记录。本地发行不包含 push、tag、PyPI、公开 Release 或部署，也不更新正在运行的 LAN Demo。
+
+最终 wheel 在隔离环境运行 912 项测试（909 通过、3 项预期跳过），55 项验包检查及三套包内 Demo 导航渲染均通过；135 个运行文件、54 个 collectstatic 主题资源逐字节匹配。详情见[独立安装摘要](docs/RELEASE_0.6.7_PACKAGE_EVIDENCE.json)。
 
 ## 0.6.6 历史主题本地发行
 

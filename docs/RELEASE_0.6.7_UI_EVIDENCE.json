@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "release_target": "0.6.7",
+  "evidence_kind": "Historical Demo configuration evidence reused for release preparation; not a UI test of a new 0.6.7 wheel.",
+  "feature_commit": "13a5a13ca92e88f7836afd7f68111181d91bd3f2",
+  "feature_scope": "Only the three Demo settings files add sidebar icons through the existing navigation API. No theme runtime API change.",
+  "configuration_binding": [
+    {
+      "path": "django-theme/demo/config/settings.py",
+      "size_bytes": 6390,
+      "sha256": "b9c28fb4aa8c751b19f909c1affa86cbc3ea3e69afd11c67b4ef210ca28346e7",
+      "matches_both_original_reports": true,
+      "matches_feature_commit": true
+    },
+    {
+      "path": "django-theme/demo/config/extensions_settings.py",
+      "size_bytes": 762,
+      "sha256": "bd1390c093fec6bf6c4b939a701d3a0a89c5099817ea4500672b6c40c5c5a5c4",
+      "matches_both_original_reports": true,
+      "matches_feature_commit": true
+    },
+    {
+      "path": "django-theme/demo/config/workspace_settings.py",
+      "size_bytes": 358,
+      "sha256": "1aba01249c84a13024a41c573687604812286e1b99a22d88f82b0a9938f06e40",
+      "matches_both_original_reports": true,
+      "matches_feature_commit": true
+    }
+  ],
+  "runtime_used_by_original_records": {
+    "theme_version": "0.6.6",
+    "installed_wheel": true,
+    "role": "Existing 0.6.6 runtime used for the configuration checks and independent real-page review."
+  },
+  "configuration_summary": {
+    "configured_icon_keys": 45,
+    "apps": 3,
+    "rendered_models": 42,
+    "rendered_summaries": 13,
+    "newly_covered_operations_models": 34,
+    "operations_subgroups": 8,
+    "operations_subgroup_icon_source": "Inherited from the operations app icon; no per-subgroup icon API was added.",
+    "operations_app_icon": "lucide:clipboard-list",
+    "existing_catalog_tag_icon": "tag",
+    "existing_catalog_tag_icon_preserved": true
+  },
+  "registration_and_render_verification": {
+    "source": "output/lan-demo/icons-0.6.6/navigation-verification.json",
+    "passed": true,
+    "profiles": [
+      {
+        "settings": "config.settings",
+        "registered_models": 42,
+        "rendered_models": 42,
+        "operations_models": 34,
+        "summaries": 13,
+        "operations_subgroups": 8,
+        "common_models": 0,
+        "favorite_candidates": 0,
+        "all_have_valid_inline_icons": true,
+        "size": 16,
+        "new_icon_stroke_width": 2,
+        "existing_tag_icon_preserved": true,
+        "links_and_order_unchanged": true,
+        "database_queries": 0
+      },
+      {
+        "settings": "config.extensions_settings",
+        "registered_models": 42,
+        "rendered_models": 42,
+        "operations_models": 34,
+        "summaries": 13,
+        "operations_subgroups": 8,
+        "common_models": 2,
+        "favorite_candidates": 42,
+        "all_have_valid_inline_icons": true,
+        "size": 16,
+        "new_icon_stroke_width": 2,
+        "existing_tag_icon_preserved": true,
+        "links_and_order_unchanged": true,
+        "database_queries": 0
+      },
+      {
+        "settings": "config.workspace_settings",
+        "registered_models": 42,
+        "rendered_models": 42,
+        "operations_models": 34,
+        "summaries": 13,
+        "operations_subgroups": 8,
+        "common_models": 2,
+        "favorite_candidates": 0,
+        "all_have_valid_inline_icons": true,
+        "size": 16,
+        "new_icon_stroke_width": 2,
+        "existing_tag_icon_preserved": true,
+        "links_and_order_unchanged": true,
+        "database_queries": 0
+      }
+    ]
+  },
+  "independent_real_page_review": {
+    "source": "output/lan-demo/icons-0.6.6/root-browser-verification.json",
+    "passed": true,
+    "theme_version": "0.6.6",
+    "baseline": {
+      "models": 42,
+      "missing_model_icons": 34,
+      "missing_summary_icons": 8
+    },
+    "after": {
+      "models": 42,
+      "summaries": 13,
+      "operations_models": 34,
+      "missing_model_icons": [],
+      "missing_summary_icons": [],
+      "wrong_model_icon_dimensions": []
+    },
+    "visual_checks": [
+      "operations and payment group expanded",
+      "wallet/receipt/check/file/card icons visible and aligned",
+      "icons 16 by 16",
+      "original navigation disclosure state restored"
+    ],
+    "scope": "Existing real-page review of the Demo configuration on the installed 0.6.6 runtime; separate from later 0.6.7 package acceptance."
+  },
+  "validation_boundaries": {
+    "new_tests_run_to_prepare_this_summary": false,
+    "new_browser_run_to_prepare_this_summary": false,
+    "new_067_wheel_ui_acceptance_asserted": false,
+    "quick_visual_history": "The earlier 0.6.5 quick 43/43 result is historical only and is not counted as a current release test result.",
+    "historical_quick_counted_as_current_pass": false
+  },
+  "original_evidence": [
+    {
+      "path": "output/lan-demo/icons-0.6.6/navigation-verification.json",
+      "size_bytes": 4202,
+      "sha256": "34dc759d6e71d429ef691ac630d36acedd92d64a742bc16109a56ec786eeff10"
+    },
+    {
+      "path": "output/lan-demo/icons-0.6.6/root-browser-verification.json",
+      "size_bytes": 1173,
+      "sha256": "c123582ff01d375fecbd90db4de7b45b471cfc74aea1768d546e9bf14dd30d90"
+    }
+  ],
+  "publication": "Allowlisted configuration and result fields only; deployment addresses, credentials, user identities, process identifiers and absolute local paths are omitted."
+}
