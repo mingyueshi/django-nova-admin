@@ -24,7 +24,8 @@ function changelist({structure = 'external', body = 'nova-admin', filter = true,
     evaluate = true, saved = null, storageFails = false, writeFails = false,
     resizeObserver = true, rtl = false, resultId = '', viewport = 320, width = 1000,
     filterGroups = 0, active = false, editable = false, desktop = true,
-    dateHierarchy = false, dateExtension = ''} = {}) {
+    dateHierarchy = false, dateExtension = '', dateField = 'starts_on', dateSummary = '以 专题开始日期',
+    pathname = '/admin/catalog/product/'} = {}) {
     const groups = Array.from({length: filterGroups}, (_, index) => `<details data-filter-title="${index ? 'Category' : 'Status'}" ${index ? '' : 'open'}>
         <summary>By ${index ? 'category' : 'status'}</summary><ul>
         <li><a href="?q=kept&category=2&o=-1">All</a></li>
@@ -52,15 +53,15 @@ function changelist({structure = 'external', body = 'nova-admin', filter = true,
             ${structure === 'internal' ? '<span id="date-hierarchy-label">Filter by 专题开始日期</span>' : ''}
             ${dateChoices}
         </nav>`;
-    const dateMarkup = dateHierarchy ? `<section class="nova-date-hierarchy" data-nova-date-hierarchy aria-labelledby="nova-date-hierarchy-heading">
-        <h3 id="nova-date-hierarchy-heading">专题开始日期</h3>
+    const dateMarkup = dateHierarchy ? `<section class="nova-date-hierarchy" data-nova-date-hierarchy data-nova-date-field="${dateField}" data-nova-date-summary="${dateSummary}" aria-labelledby="nova-date-hierarchy-heading">
+        <h3 id="nova-date-hierarchy-heading" hidden>专题开始日期</h3>
         <!-- Native date navigation; whitespace and comments are permitted. -->
         ${dateLinks}
     </section>` : '';
     const inner = structure === 'internal'
         ? `<div class="changelist-form-container">${filterHtml}<div>${searchMarkup}${dateMarkup}${dateExtension}${form}</div></div>`
         : `<div class="changelist-form-container">${searchMarkup}${dateMarkup}${dateExtension}${form}</div>${filterHtml}`;
-    const dom = new JSDOM(`<body class="${body}"><script data-nova-search-placeholder="Search records…" data-nova-filters="筛选" data-nova-show-filters="显示过滤器" data-nova-hide-filters="隐藏过滤器" data-nova-scroll-table="横向滚动表格" data-nova-scroll-left="向左滚动表格" data-nova-scroll-right="向右滚动表格"></script><div id="changelist" class="module${filter ? ' filtered' : ''}">${active ? '<span data-nova-workbench-active hidden>已应用</span>' : ''}${inner}</div></body>`, {runScripts:'outside-only', url:'https://admin.example.test/admin/catalog/product/?q=kept'});
+    const dom = new JSDOM(`<body class="${body}"><script data-nova-search-placeholder="Search records…" data-nova-filters="筛选" data-nova-show-filters="显示过滤器" data-nova-hide-filters="隐藏过滤器" data-nova-scroll-table="横向滚动表格" data-nova-scroll-left="向左滚动表格" data-nova-scroll-right="向右滚动表格"></script><div id="changelist" class="module${filter ? ' filtered' : ''}">${active ? '<span data-nova-workbench-active hidden>已应用</span>' : ''}${inner}</div></body>`, {runScripts:'outside-only', url:`https://admin.example.test${pathname}?q=kept`});
     const {window: w} = dom;
     const d = w.document;
     w.matchMedia = media => ({media, matches: desktop, addEventListener() {}, removeEventListener() {}});
@@ -86,7 +87,7 @@ function changelist({structure = 'external', body = 'nova-admin', filter = true,
         observe(element) {this.elements.push(element);}
     };
     else w.ResizeObserver = undefined;
-    const storageKey = 'nova.changelist.filters:/admin/catalog/product/';
+    const storageKey = `nova.changelist.filters:${w.location.pathname}`;
     if (saved !== null) w.sessionStorage.setItem(storageKey, saved);
     if (storageFails) Object.defineProperty(w, 'sessionStorage', {get() {throw Error('Storage denied');}});
     else if (writeFails) w.Storage.prototype.setItem = () => {throw Error('Quota exceeded');};
@@ -337,15 +338,25 @@ for (const structure of ['external', 'internal']) {
                 const payloads = forms.map(form => contents(f.w, form));
                 f.w.eval(script);
                 const sidebar = query(f, '#changelist-filter');
-                assert.equal(dates.parentNode, sidebar);
-                assert.equal(sidebar.lastElementChild, dates);
-                assert.equal(dates.querySelector('.toplinks'), navigation);
-                assert.equal(dates.hidden, false);
+                const group = query(f, 'details[data-nova-date-hierarchy]');
+                assert.equal(group.parentNode, sidebar);
+                assert.equal(sidebar.lastElementChild, group);
+                assert.equal(group.open, true);
+                assert.deepEqual([...group.children].map(node => node.tagName), ['SUMMARY', 'UL']);
+                assert.equal(group.firstElementChild.textContent, '以 专题开始日期');
+                assert.equal(group.dataset.filterTitle, 'nova.date_hierarchy:/admin/catalog/product/:starts_on');
+                const choices = [...group.lastElementChild.children];
+                assert.deepEqual(choices.map(node => node.tagName), ['LI', 'LI', 'LI']);
+                assert.deepEqual(choices.map(node => node.firstElementChild), links);
+                assert.ok(choices.every(node => node.childNodes.length === 1));
+                assert.equal(dates.isConnected, false);
+                assert.equal(navigation.isConnected, false);
+                assert.equal(query(f, '.toplinks, #date-hierarchy-label, #nova-date-hierarchy-heading'), null);
                 assert.deepEqual([...dateParent.childNodes], remainingSiblings);
                 if (originalFilter) {
                     assert.equal(sidebar, originalFilter);
                     assert.deepEqual([sidebar.parentNode, sidebar.previousElementSibling, sidebar.nextElementSibling], filterPosition);
-                    assert.deepEqual([...sidebar.childNodes], [...filterChildren, dates]);
+                    assert.deepEqual([...sidebar.childNodes], [...filterChildren, group]);
                 } else {
                     assert.equal(sidebar.tagName, 'ASIDE');
                     assert.equal(sidebar.parentNode, query(f, '#changelist'));
@@ -353,12 +364,7 @@ for (const structure of ['external', 'internal']) {
                     assert.equal(f.d.getElementById(sidebar.getAttribute('aria-labelledby')).textContent, '筛选');
                     assert.equal(query(f, '#changelist').classList.contains('filtered'), true);
                 }
-                assert.equal(f.d.getElementById(dates.getAttribute('aria-labelledby')).textContent, '专题开始日期');
-                if (structure === 'internal') {
-                    assert.equal(navigation.getAttribute('aria-labelledby'), 'date-hierarchy-label');
-                    assert.equal(query(f, '#date-hierarchy-label').textContent, '专题开始日期');
-                } else assert.equal(query(f, '#date-hierarchy-label'), null);
-                assert.deepEqual([...navigation.querySelectorAll('a')], links);
+                assert.deepEqual([...group.querySelectorAll('a')], links);
                 assert.deepEqual(links.map(link => link.outerHTML), linkMarkup);
                 for (const [index, link] of links.entries()) {
                     const params = new URL(link.href).searchParams;
@@ -421,7 +427,7 @@ for (const structure of ['external', 'internal']) {
                 assert.equal(f.d.querySelectorAll('#changelist-filter').length, 1);
                 assert.equal(f.d.querySelectorAll('[data-nova-date-hierarchy]').length, 1);
                 assert.equal(f.d.querySelectorAll('.nova-filter-toggle').length, 1);
-                assert.equal(sidebar.lastElementChild, dates);
+                assert.equal(sidebar.lastElementChild, group);
             });
         }
         for (const dateHierarchy of ['empty', 'current']) {
@@ -457,6 +463,17 @@ for (const structure of ['external', 'internal']) {
             });
         }
     }
+    checkList(`${structure}: date summary falls back to the field heading when no translated summary is supplied`, {
+        structure, filter: false, dateHierarchy: true, evaluate: false,
+    }, f => {
+        const dates = query(f, '[data-nova-date-hierarchy]');
+        delete dates.dataset.novaDateSummary;
+        f.w.eval(script);
+        const group = query(f, 'details[data-nova-date-hierarchy]');
+        assert.equal(group.firstElementChild.tagName, 'SUMMARY');
+        assert.equal(group.firstElementChild.textContent, '专题开始日期');
+        assert.equal(group.open, true);
+    });
     checkList(`${structure}: selected day remains the original non-interactive text node`, {
         structure, filter: false, dateHierarchy: true, evaluate: false,
     }, f => {
@@ -466,7 +483,8 @@ for (const structure of ['external', 'internal']) {
         const links = [...navigation.querySelectorAll('a')];
         const hrefs = links.map(link => link.getAttribute('href'));
         f.w.eval(script);
-        const current = navigation.querySelector('.nova-date-current');
+        const group = query(f, 'details[data-nova-date-hierarchy]');
+        const current = group.querySelector('ul > li.selected > span[aria-current="date"]');
         assert.equal(current.tagName, 'SPAN');
         assert.equal(current.getAttribute('aria-current'), 'date');
         assert.equal(current.firstChild, currentText);
@@ -475,11 +493,13 @@ for (const structure of ['external', 'internal']) {
         assert.equal(current.hasAttribute('tabindex'), false);
         assert.equal(current.closest('a, button'), null);
         assert.equal(current.querySelector('a, button'), null);
-        assert.deepEqual([...navigation.querySelectorAll('a')], links);
+        assert.deepEqual([...group.querySelectorAll('a')], links);
         assert.deepEqual(links.map(link => link.getAttribute('href')), hrefs);
-        assert.equal(navigation.closest('#changelist-filter'), query(f, '#changelist-filter'));
+        assert.equal(group.parentNode, query(f, '#changelist-filter'));
+        assert.equal(navigation.isConnected, false);
+        assert.equal(query(f, '.nova-date-current'), null);
         f.w.eval(script);
-        assert.equal(navigation.querySelectorAll('.nova-date-current').length, 1);
+        assert.equal(group.querySelectorAll('[aria-current="date"]').length, 1);
         assert.equal(current.firstChild, currentText);
     });
     checkList(`${structure}: date-only sidebar restores saved collapse, Escape focus and model-scoped preference`, {
@@ -487,7 +507,7 @@ for (const structure of ['external', 'internal']) {
     }, f => {
         const sidebar = query(f, '#changelist-filter');
         const toggle = query(f, '.nova-filter-toggle');
-        const link = query(f, '.toplinks a');
+        const link = query(f, '[data-nova-date-hierarchy] a');
         const otherKey = 'nova.changelist.filters:/admin/catalog/tag/';
         f.w.sessionStorage.setItem(otherKey, '0');
         assert.equal(sidebar.hidden, true);
@@ -514,18 +534,20 @@ for (const structure of ['external', 'internal']) {
     });
 }
 for (const filter of [false, true]) {
-    checkList(`Legacy xfull date list with ${filter ? 'existing' : 'no'} filter preserves its wrapper and links`, {
+    checkList(`Legacy xfull date list with ${filter ? 'existing' : 'no'} filter becomes native choices with the same links`, {
         filter, dateHierarchy: 'legacy', evaluate: false,
     }, f => {
         const dates = query(f, '[data-nova-date-hierarchy]');
         const box = dates.querySelector('.xfull');
-        const original = dates.innerHTML;
         const links = [...dates.querySelectorAll('a')];
+        const markup = links.map(link => link.outerHTML);
         f.w.eval(script);
-        assert.equal(dates.parentNode, query(f, '#changelist-filter'));
-        assert.equal(dates.querySelector('.xfull'), box);
-        assert.equal(dates.innerHTML, original);
-        assert.deepEqual([...dates.querySelectorAll('a')], links);
+        const group = query(f, 'details[data-nova-date-hierarchy]');
+        assert.equal(group.parentNode, query(f, '#changelist-filter'));
+        assert.equal(dates.isConnected, false);
+        assert.equal(box.isConnected, false);
+        assert.deepEqual([...group.querySelectorAll(':scope > ul > li > a')], links);
+        assert.deepEqual(links.map(link => link.outerHTML), markup);
     });
 }
 const dateHostCases = [

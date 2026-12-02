@@ -101,20 +101,37 @@
             changelist.append(filter);
             changelist.classList.add('filtered');
         }
-        const nativeLabel = dates.querySelector('#date-hierarchy-label');
-        if (nativeLabel && dateHeading) nativeLabel.textContent = dateHeading.textContent;
-        // A selected day is native plain text, not a link. Keep its text node
-        // and give it the same inset as the surrounding choices.
+        // Use the same structure and styles as Django's ordinary list filters.
+        // filters.js runs after this script and owns disclosure persistence.
+        const group = document.createElement('details');
+        group.dataset.novaDateHierarchy = '';
+        group.dataset.filterTitle = `nova.date_hierarchy:${window.location.pathname}:${dates.dataset.novaDateField || ''}`;
+        group.open = true;
+        const summary = document.createElement('summary');
+        summary.textContent = dates.dataset.novaDateSummary || dateHeading.textContent;
+        const choices = document.createElement('ul');
         [...dateLinks.childNodes].forEach(node => {
-            if (node.nodeType === 3 && node.textContent.trim()) {
+            if (node.nodeType === 1 && node.matches('a[href]')) {
+                const item = document.createElement('li');
+                item.append(node);
+                choices.append(item);
+            } else if (node.nodeType === 1 && node.tagName === 'LI') {
+                choices.append(node);
+            } else if (node.nodeType === 3 && node.textContent.trim()) {
+                // The native current day has no href. Keep it non-interactive,
+                // while sharing selected-row styling with ordinary filters.
+                const item = document.createElement('li');
+                item.className = 'selected';
                 const current = document.createElement('span');
-                current.className = 'nova-date-current';
                 current.setAttribute('aria-current', 'date');
-                node.replaceWith(current);
                 current.append(node);
+                item.append(current);
+                choices.append(item);
             }
         });
-        filter.append(dates);
+        group.append(summary, choices);
+        filter.append(group);
+        dates.remove();
     }
     let controls = changelist.querySelector('[data-nova-print-tool]');
     if (!controls && filter) {

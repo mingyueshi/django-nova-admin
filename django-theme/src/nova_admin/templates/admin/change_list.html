@@ -17,8 +17,8 @@
 {% block extrastyle %}
   {{ block.super }}
   {% if nova_admin_active and has_permission and not is_popup %}
-    <link rel="stylesheet" href="{% static 'nova_admin/list-controls.css' %}?v=4" {% nova_nonce %}>
-    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}?v=12" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/list-controls.css' %}?v=5" {% nova_nonce %}>
+    <link rel="stylesheet" href="{% static 'nova_admin/list-workspace.css' %}?v=13" {% nova_nonce %}>
     {% nova_action_selection cl as selection %}
     {% if selection %}<link rel="stylesheet" href="{% static 'nova_admin/list-selection.css' %}" {% nova_nonce %}>{% endif %}
     {% if nova_list_workbench %}<link rel="stylesheet" href="{% static 'nova_admin/list-workbench-frame.css' %}?v=3" {% nova_nonce %}>{% endif %}
@@ -77,8 +77,10 @@
 
 {% block date_hierarchy %}
   {% if nova_admin_active and has_permission and not is_popup and cl.date_hierarchy %}
-    <section class="nova-date-hierarchy" data-nova-date-hierarchy aria-labelledby="nova-date-hierarchy-heading">
-      <h3 id="nova-date-hierarchy-heading">{% nova_date_hierarchy_label cl %}</h3>
+    {% nova_date_hierarchy_label cl as nova_date_label %}
+    <section class="nova-date-hierarchy" data-nova-date-hierarchy data-nova-date-field="{{ cl.date_hierarchy }}"
+             data-nova-date-summary="{% blocktranslate with filter_title=nova_date_label %} By {{ filter_title }} {% endblocktranslate %}">
+      <h3 id="nova-date-hierarchy-heading" hidden>{{ nova_date_label }}</h3>
       {{ block.super }}
     </section>
   {% else %}{{ block.super }}{% endif %}

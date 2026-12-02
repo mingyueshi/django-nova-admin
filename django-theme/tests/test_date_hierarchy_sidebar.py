@@ -12,6 +12,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from catalog.models import Product, ProductCollection
 from nova_admin.preferences import SESSION_KEY
@@ -57,12 +58,16 @@ class DateHierarchySidebarTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return response, BeautifulSoup(response.content, "html.parser")
 
-    def date_section(self, page, label="开始日期"):
+    def date_section(self, page, label="开始日期", *, field="starts_on"):
         panels = page.select("section.nova-date-hierarchy[data-nova-date-hierarchy]")
         self.assertEqual(len(panels), 1)
         section = panels[0]
         heading = section.select_one("h3#nova-date-hierarchy-heading")
         self.assertEqual(heading.get_text(strip=True), label)
+        self.assertTrue(heading.has_attr("hidden"))
+        self.assertEqual(section["data-nova-date-field"], field)
+        summary = gettext(" By %(filter_title)s ") % {"filter_title": label}
+        self.assertEqual(section["data-nova-date-summary"].strip(), summary.strip())
         self.assertIsNone(section.find_parent("form"))
         self.assertIsNone(section.select_one("form, input, select, textarea, button"))
         return section
@@ -119,7 +124,7 @@ class DateHierarchySidebarTests(TestCase):
         with patch.object(self.owner, "date_hierarchy", "ends_on"), patch.object(field, "verbose_name", "专题截止日期"):
             query = {**self.query, "ends_on__year": "2026", "ends_on__month": "4"}
             response, page = self.page(query)
-            self.date_section(page, str(field.verbose_name))
+            self.date_section(page, str(field.verbose_name), field="ends_on")
             self.assert_records(response, [self.march_first])
             target = self.link(page, {**query, "ends_on__day": "6"})
             self.assertNotIn("starts_on__", target)
@@ -131,7 +136,7 @@ class DateHierarchySidebarTests(TestCase):
         path = "featured_product__updated_at"
         with patch.object(self.owner, "date_hierarchy", path):
             _, page = self.page()
-            self.date_section(page, str(Product._meta.get_field("updated_at").verbose_name))
+            self.date_section(page, str(Product._meta.get_field("updated_at").verbose_name), field=path)
             year = {**self.query, path + "__year": "2026"}
             response, page = self.page({}, url=self.link(page, year))
             self.assert_records(response, [self.january, self.march_first, self.march_last])

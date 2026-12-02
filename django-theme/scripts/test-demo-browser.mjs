@@ -233,8 +233,10 @@ for (const engine of engines) {
     step('New Stacked/Generic rows fail validation, reveal and focus their tabs, then save after correction');
 
     await page.goto('/admin/catalog/productcollection/');
-    await expect(page.locator('.toplinks')).toBeVisible();
-    const dateLink = page.locator('.toplinks a[href*="starts_on__month"]').first();
+    const dateFilter = page.locator('#changelist-filter > details[data-nova-date-hierarchy]');
+    await expect(dateFilter).toBeVisible();
+    await expect(dateFilter.locator(':scope > summary')).toBeVisible();
+    const dateLink = dateFilter.locator('ul > li > a[href*="starts_on__month"]').first();
     await dateLink.click();
     assert.ok(new URL(page.url()).searchParams.has('starts_on__month'));
     await page.setViewportSize({width: 390, height: 844});
