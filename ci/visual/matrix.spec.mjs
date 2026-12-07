@@ -38,6 +38,11 @@ for (const palette of names) {
           ['list', '#result_list'],
           ['error', '.errornote'],
         ]) {
+          // Loading the compact list directly at desktop width lets Chromium reuse
+          // a sticky header rasterized before its final fractional table position.
+          // Cross the toolbar breakpoint once to paint the settled desktop layout.
+          const desktopViewport = name === 'list' && density === 'compact' ? page.viewportSize() : null;
+          if (desktopViewport) await page.setViewportSize({ ...desktopViewport, width: 1024 });
           await page.goto('/case/' + profile + '/' + (name === 'error' ? 'form' : name) + '/');
           if (name === 'error') {
             await page.locator('#id_name').fill('');
@@ -62,6 +67,12 @@ for (const palette of names) {
               }),
             );
           });
+          if (desktopViewport) {
+            await page.setViewportSize(desktopViewport);
+            await page.evaluate(() => new Promise(resolve => {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            }));
+          }
           if (name === 'error') {
             // Capture after error-field focus and image loading have finished scrolling.
             await page.evaluate(async () => {

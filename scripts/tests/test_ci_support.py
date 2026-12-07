@@ -74,7 +74,7 @@ class MatrixTests(unittest.TestCase):
                     row['results'].append({'id':f'{cell}/{profile}/{mode}','status':'passed','python':item['python'],'django':item['django'],'profile':profile,'mode':mode,'steps':{name:{'status':'passed','exit_code':0,'tests_run':22 if profile=='captcha' else 270,'unittest_summary':'OK'} for name in ['venv','install','pipcheck','provenance','check','migrations','tests']}})
             directory=root/('python-'+cell.replace('/','-'));directory.mkdir();path=directory/'report.json';path.write_text(json.dumps(row));paths.append(path)
         for item in plan['node']['include']:
-            row={'kind':'node','commit':COMMIT,'node':item['node'],'npm':item['npm'],'status':'passed','frontend':support.FRONTEND_TOTAL,'frontend_suites':dict(support.FRONTEND_COUNTS),'theme_js':324,'package_lock_sha256':support.digest(ROOT/'package-lock.json')}
+            row={'kind':'node','commit':COMMIT,'node':item['node'],'npm':item['npm'],'status':'passed','frontend':support.FRONTEND_TOTAL,'frontend_suites':dict(support.FRONTEND_COUNTS),'theme_js':support.THEME_JS_TOTAL,'package_lock_sha256':support.digest(ROOT/'package-lock.json')}
             directory=root/('node-'+item['node']);directory.mkdir();path=directory/'report.json';path.write_text(json.dumps(row));paths.append(path)
         return paths
 
@@ -223,8 +223,8 @@ TOTAL 1 interactive workbench integration scenario passed
 """
     GROUP_LOGS = {
         'frontend': FRONTEND_LOG,
-        'navigation': '123 navigation DOM scenarios passed (3 Django script versions).\n25 command palette DOM scenarios passed.\n24 appearance DOM scenarios passed (3 Django script versions).\n',
-        'enhancements': 'TOTAL 44 changelist enhancement tests passed\n26 print DOM scenarios passed.\n26 message DOM scenarios passed.\n15 markdown DOM scenarios passed.\n5 daily chart DOM scenarios passed.\n4 category chart DOM scenarios passed.\n',
+        'navigation': '123 navigation DOM scenarios passed (3 Django script versions).\n25 command palette DOM scenarios passed.\n36 appearance DOM scenarios passed (3 Django script versions).\n',
+        'enhancements': 'TOTAL 120 changelist enhancement tests passed\n26 print DOM scenarios passed.\n26 message DOM scenarios passed.\n15 markdown DOM scenarios passed.\n5 daily chart DOM scenarios passed.\n4 category chart DOM scenarios passed.\n',
         'captcha': 'TOTAL 16 CAPTCHA enhancement tests passed\n',
         'captcha-dialog': 'TAP version 13\n1..16\n# tests 16\n# pass 16\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n',
     }
@@ -272,7 +272,7 @@ TOTAL 1 interactive workbench integration scenario passed
             self.logs(root)
             result = self.collect(root)
             self.assertEqual(result['frontend'], 1589)
-            self.assertEqual(result['theme_js'], 324)
+            self.assertEqual(result['theme_js'], 412)
             self.assertEqual(len(result['frontend_suites']), 22)
             self.assertEqual(result['frontend_suites']['users-data'], 62)
             self.assertEqual(result['frontend_suites']['palettes'], 248)
