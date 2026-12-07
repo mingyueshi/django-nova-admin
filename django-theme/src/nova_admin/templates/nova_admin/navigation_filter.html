@@ -1,0 +1,10 @@
+{% load i18n nova_tags %}
+<div class="nova-nav-filter-row">
+  <label class="visually-hidden" for="nav-filter">{% translate 'Filter navigation items' %}</label>
+  <input type="search" id="nav-filter" maxlength="200" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
+  {% if navigation.groups %}
+    {% translate 'Edit navigation' context 'Nova Admin' as edit_navigation %}
+    <button type="button" data-nova-editor-open aria-controls="nova-navigation-editor" aria-haspopup="dialog" aria-label="{{ edit_navigation }}" title="{{ edit_navigation }}" hidden>{% nova_icon 'lucide:pencil' size=16 %}</button>
+  {% endif %}
+</div>
+{% if navigation.groups %}<p class="nova-editor-notice" data-nova-editor-notice role="status" hidden></p>{% endif %}

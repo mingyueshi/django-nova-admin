@@ -41,6 +41,7 @@
                 }
                 container.style.setProperty('--nova-nav-content-width', Math.ceil(width) + 'px');
             };
+            sidebar.addEventListener('nova:navigation-layout', measureSidebar);
             measureSidebar();
             desktop.addEventListener('change', measureSidebar);
             window.matchMedia('(min-width: 1025px)').addEventListener('change', measureSidebar);

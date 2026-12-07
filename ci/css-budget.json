@@ -83,6 +83,15 @@
         "gzip_bytes": 717
       }
     },
+    "django-theme/src/nova_admin/static/nova_admin/navigation-editor.css": {
+      "bytes": 4896,
+      "gzip_bytes": 1397,
+      "sha256": "b5e6385299b03b23731086c1859d4a7015c99a145801af3510ff2bf144ffffe4",
+      "limits": {
+        "bytes": 5386,
+        "gzip_bytes": 1537
+      }
+    },
     "django-theme/src/nova_admin/static/nova_admin/presets.css": {
       "bytes": 26840,
       "gzip_bytes": 4365,

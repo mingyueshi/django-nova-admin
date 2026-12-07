@@ -25,6 +25,7 @@
     {% endif %}
     {% if nova_admin_navigation and has_permission and not is_popup %}
       <link rel="stylesheet" href="{% static 'nova_admin/command-palette.css' %}?v=2" {% nova_nonce %}>
+      <link rel="stylesheet" href="{% static 'nova_admin/navigation-editor.css' %}" {% nova_nonce %}>
     {% endif %}
   {% endif %}
 {% endblock %}
@@ -33,16 +34,18 @@
   {{ block.super }}
   {% if nova_admin_active %}
     {% if has_permission and not is_popup %}
-      <script src="{% static 'nova_admin/desktop.js' %}?v=2" data-options="{% translate 'Display options' context 'Nova Admin' %}" defer {% nova_nonce %}></script>
+      <script src="{% static 'nova_admin/desktop.js' %}?v=3" data-options="{% translate 'Display options' context 'Nova Admin' %}" defer {% nova_nonce %}></script>
     {% endif %}
     {% block nova_favicon %}{% if nova_admin_branding.favicon_url %}<link rel="icon" href="{{ nova_admin_branding.favicon_url|force_escape }}">{% endif %}{% endblock %}
     <script src="{% static 'nova_admin/enhancements.js' %}?v=5" defer {% nova_nonce %} data-nova-sort-ascending="{% translate 'Sort ascending' context 'Nova Admin' %}" data-nova-sort-descending="{% translate 'Sort descending' context 'Nova Admin' %}" data-nova-ascending="{% translate 'Ascending' context 'Nova Admin' %}" data-nova-descending="{% translate 'Descending' context 'Nova Admin' %}" data-nova-sort-primary="{% translate 'Make primary sort' context 'Nova Admin' %}" data-nova-sort-remove="{% translate 'Remove from sorting' context 'Nova Admin' %}" data-nova-search-placeholder="{% translate 'Search records…' context 'Nova Admin' %}" data-nova-filters="{% translate 'Filter' %}" data-nova-show-filters="{% translate 'Show filters' context 'Nova Admin' %}" data-nova-hide-filters="{% translate 'Hide filters' context 'Nova Admin' %}" data-nova-scroll-table="{% translate 'Scroll table horizontally' context 'Nova Admin' %}" data-nova-scroll-left="{% translate 'Scroll table left' context 'Nova Admin' %}" data-nova-scroll-right="{% translate 'Scroll table right' context 'Nova Admin' %}"></script>
   {% endif %}
   {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}
-    <script src="{% static 'nova_admin/navigation.js' %}?v=4" defer {% nova_nonce %}></script>
+    <script src="{% static 'nova_admin/navigation-editor.js' %}" defer {% nova_nonce %}></script>
+    <script src="{% static 'nova_admin/navigation-layout.js' %}" defer {% nova_nonce %}></script>
+    <script src="{% static 'nova_admin/navigation.js' %}?v=5" defer {% nova_nonce %}></script>
   {% endif %}
   {% if nova_admin_active and nova_admin_navigation and has_permission and not is_popup %}
-    <script src="{% static 'nova_admin/command-palette.js' %}" defer {% nova_nonce %}></script>
+    <script src="{% static 'nova_admin/command-palette.js' %}?v=2" defer {% nova_nonce %}></script>
   {% endif %}
   {% if nova_admin_active and has_permission and not is_popup %}
     <script src="{% static 'nova_admin/messages.js' %}" defer {% nova_nonce %}></script>

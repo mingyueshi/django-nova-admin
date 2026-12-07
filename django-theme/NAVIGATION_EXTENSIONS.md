@@ -28,6 +28,36 @@ models retain configuration order, with at most 50 configured entries. The
 original application/model navigation remains available. Unlinked labels stay
 unlinked. Original native add URLs and permissions are preserved.
 
+## Personal sidebar names and order
+
+Choose **Edit navigation** beside the sidebar filter to change the display
+names and order of sections, applications and models. Drag an item by its
+handle or use its **Move up** and **Move down** buttons to reorder it among
+its siblings. Choose **Save** to apply the draft. **Cancel** or Escape
+discards it. To return to the site's names and order, choose **Restore
+defaults** and then **Save**.
+
+Preferences are local to the current browser, signed-in user and AdminSite.
+Nova writes edited names and sibling order to
+`nova.admin.navigation.layout.v1.<opaque-scope>` in local storage when the
+user saves. A new item appears after its reordered siblings, in the site's
+default order among new items. Django still supplies the permitted links on
+each page, including their original URLs. Access changes are reflected when
+the page loads.
+
+Clearing site data removes these preferences. If the browser prevents saving
+to local storage, the sidebar uses the changes for the current page and shows
+a notice. Other browsers and devices keep their own preferences.
+
+Projects that supply their own `nova_admin/navigation.html` can keep their
+menu markup. With the existing `navigation` context, include
+`nova_admin/navigation_editor.html` before the sidebar when
+`navigation.groups` is nonempty, and use `nova_admin/navigation_filter.html`
+in place of its filter label and input. Keep the scoped nav element,
+section/app wrappers and model keys used by the standard navigation.
+Projects that override `nova_admin/navigation.js` also need its layout
+initialization and search refresh when adopting the editor.
+
 ## Explicit disclosure preferences
 
 Groups and applications start collapsed, including on a deep link to the current

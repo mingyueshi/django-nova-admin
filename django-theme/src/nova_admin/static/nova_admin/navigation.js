@@ -52,20 +52,24 @@
                 sectionKeyCounts.get(identity) === 1;
             keys.set(section, 's:' + fingerprint(stable ? 'key:' + identity : JSON.stringify(members)));
         });
+        function searchTitle(element, model = false) {
+            const label = model
+                ? (element.querySelector('.nova-nav-model-label') || element.querySelector('th[scope="row"]'))
+                : (element.querySelector(':scope > summary .nova-nav-label') || element.querySelector(':scope > summary > span'));
+            return normalize([label?.textContent, label?.dataset.novaOriginalLabel].filter(Boolean).join(' '));
+        }
         const records = apps.map(app => ({
             node: app,
             section: app.closest('.nova-nav-section'),
-            title: normalize(app.querySelector('summary > span')?.textContent || ''),
+            title: searchTitle(app),
             rows: Array.from(app.querySelectorAll('tbody > tr')).map(row => ({
                 node: row,
-                title: normalize((row.querySelector('.nova-nav-model-label') || row.querySelector('th[scope="row"]'))?.textContent || ''),
+                title: searchTitle(row, true),
                 key: row.dataset.novaNavModel || '',
                 modelKey: row.dataset.novaModelKey || '',
             })),
         }));
-        const sectionTitles = new Map(sections.map(section => [
-            section, normalize(section.querySelector('summary > span')?.textContent || ''),
-        ]));
+        const sectionTitles = new Map(sections.map(section => [section, searchTitle(section)]));
         const signature = fingerprint(JSON.stringify(records.map(record => [
             keys.get(record.node), keys.get(record.section), record.rows.map(row => row.key).sort(),
         ]).sort()));
@@ -411,6 +415,25 @@
         });
         window.addEventListener('storage', event => {
             if (event.key === storageKey || event.key === null) restoreStoredOpen();
+        });
+        if (scoped) window.NovaNavigationLayout?.({
+            navigation, keys, fingerprint, scope, read,
+            onChange() {
+                // Keep the original search term available alongside a personal alias.
+                for (const record of records) {
+                    record.title = searchTitle(record.node);
+                    for (const row of record.rows) row.title = searchTitle(row.node, true);
+                }
+                for (const section of sections) sectionTitles.set(section, searchTitle(section));
+                for (const entry of rail.values()) {
+                    entry.text = entry.trigger.querySelector('.nova-nav-label').textContent.trim();
+                    entry.panel.dataset.novaRailTitle = entry.text;
+                    if (inRail) entry.trigger.title = entry.text;
+                }
+                previousQuery = null;
+                applyFilter();
+                navigation.dispatchEvent(new Event('nova:navigation-layout'));
+            },
         });
         if (focused) {
             filter.focus({preventScroll: true});

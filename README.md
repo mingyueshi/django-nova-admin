@@ -1,8 +1,8 @@
 # NOVA Admin
 
-版本：交互预览 **1.8.0** / 原生 Django 主题 **0.6.7** · 状态更新：2026-12-03
+版本：交互预览 **1.8.0** / 原生 Django 主题 **0.7.0** · 状态更新：2026-12-07
 
-当前 `0.6.7` 补齐源码 Demo 的运营导航图标，并让扩展与工作页设置继承完整图标表。功能改动仅在三份 Demo 设置；示例随 sdist 分发，wheel 仍只含主题运行时，安装后不会自动补齐其他宿主菜单。详情见 [0.6.7 发行说明](docs/RELEASE_0.6.7_2026-12-03.md)，本地交付目录为 [releases/django-theme/0.6.7/](releases/django-theme/0.6.7/)，五件包已从固定源码构建并通过独立安装验收：912 项运行、909 通过、3 项预期可选集成跳过，0 失败或错误；见[最终发行证据](docs/RELEASE_0.6.7_EVIDENCE.json)。历史 [0.6.6 五件包](releases/django-theme/0.6.6/)及[验收记录](docs/RELEASE_0.6.6_EVIDENCE.json)保持原样。
+当前版本支持在侧栏搜索框旁编辑个人导航。用户可以改名、拖动同级菜单，或恢复项目默认导航。设置按当前浏览器、登录账号和后台站点隔离。[导航接入](django-theme/NAVIGATION_EXTENSIONS.md#personal-sidebar-names-and-order) · [发行产物与校验清单](releases/django-theme/0.7.0/)
 
 现有能力包括设计令牌与品牌配置、权限内的收藏/常用模型/图标/计数、自检警告、上游漂移预警、隔离 Compose 示例和可选 Axes 接入。入口见 [品牌指南](django-theme/BRANDING.md)、[导航扩展](django-theme/NAVIGATION_EXTENSIONS.md)、[模板漂移](django-theme/UPSTREAM_DRIFT.md)、[Compose](examples/compose/README.md)、[验证码与安全工具](django-theme/CAPTCHA_INTEGRATION.md)。公开演示只承载合成预览与只读样本。官方源码见 [GitHub 仓库](https://github.com/mingyueshi/django-nova-admin)。历史源码包交付记录见 [DELIVERY.md](docs/DELIVERY.md)，主题发行验证记录与工作流说明见 [发行验证](django-theme/RELEASE_VALIDATION.md) 和 [CI 说明](docs/CI_CD.md)；2026-10-26 的仓库与未提交候选历史状态见下节。
 

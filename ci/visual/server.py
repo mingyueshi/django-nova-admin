@@ -15,6 +15,7 @@ def main():
     from django import forms
     from django.conf import settings
     from django.contrib import auth, messages
+    from django.contrib.auth.models import Permission
     from django.contrib.staticfiles.handlers import StaticFilesHandler
     from django.core.servers.basehttp import ThreadedWSGIServer, WSGIRequestHandler
     from django.core.wsgi import get_wsgi_application
@@ -34,6 +35,7 @@ def main():
     user, product = create_synthetic_data()
     profile_user = auth.get_user_model().objects.create_user(username="sample-profile", password="visual-fixture-only")
     inbox_user = auth.get_user_model().objects.create_superuser(username="sample-inbox", password=None)
+    nav_user = auth.get_user_model().objects.create_user(username="sample-navigation", is_staff=True)
     now = timezone.now()
     for index in range(26):
         result = ProductPublicationRequest.Result.REJECTED if index == 0 else ProductPublicationRequest.Result.APPROVED
@@ -46,7 +48,16 @@ def main():
     for mode in ("light", "dark", "auto"):
         profiles[f"high-{mode}"] = ("teal", "standard", mode, "en", "high")
     profiles.update({"standard-auto": ("teal", "standard", "auto", "en", "standard"),
-                     "rtl": ("teal", "standard", "light", "ar", "standard")})
+                     "rtl": ("teal", "standard", "light", "ar", "standard"),
+                     "navigation": ("teal", "standard", "light", "en", "standard")})
+
+    # A real staff account with a small menu makes every sibling available for
+    # pointer tests. Change its grants, keeping the same user and AdminSite.
+    navigation_grants = {
+        "nav-original": ["category", "product"],
+        "nav-expanded": ["category", "product", "tag"],
+        "nav-revoked": ["category", "tag"],
+    }
 
     for case in json.loads((ROOT / "django-theme/tests/locales.json").read_text(encoding="utf-8")):
         profiles["locale-" + case["code"]] = ("teal", "standard", "light", case["code"], "standard")
@@ -58,10 +69,21 @@ def main():
                   "notifications": "/admin/catalog/product/notifications/",
                   "category-tree": "/admin/catalog/category/tree/",
                   "messages": "/admin/catalog/product/", "delete": f"/admin/catalog/product/{product.pk}/delete/"}
+        if profile == "navigation" and page in navigation_grants:
+            routes[page] = "/admin/catalog/category/"
         if profile not in profiles or page not in routes:
             raise Http404
         request.session.flush()
-        if page != "login":
+        if page in navigation_grants:
+            nav_user.user_permissions.set([
+                *Permission.objects.filter(content_type__app_label="catalog", codename__in=[
+                    "view_" + name for name in navigation_grants[page]
+                ]),
+                Permission.objects.get(content_type__app_label="auth", codename="view_group"),
+                Permission.objects.get(content_type__app_label="operations", codename="view_saleorder"),
+            ])
+            auth.login(request, nav_user, backend="django.contrib.auth.backends.ModelBackend")
+        elif page != "login":
             auth.login(request, inbox_user if page == "notifications" else user, backend="django.contrib.auth.backends.ModelBackend")
         if page == "category-tree":
             root, _ = Category.objects.get_or_create(pk=5001, defaults={"name": "排序演示", "slug": "sample-tree"})
@@ -105,8 +127,19 @@ def main():
         cookies = SimpleCookie(environ.get("HTTP_COOKIE", ""))
         name = cookies["visual_profile"].value if "visual_profile" in cookies else ""
         palette, density, mode, lang, contrast = profiles.get(name, profiles["default-standard-light"])
+        navigation_settings = {}
+        if name == "navigation":
+            navigation_settings = {
+                "NOVA_ADMIN_NAV_FAVORITES": True,
+                "NOVA_ADMIN_NAV_COMMON_MODELS": ["catalog.product"],
+                "NOVA_ADMIN_NAV_GROUPS": [
+                    {"key": "work", "label": "Workspace", "apps": ["catalog", "auth"]},
+                    {"key": "orders", "label": "Orders", "apps": ["operations"]},
+                ],
+            }
         with settings_lock, override_settings(NOVA_ADMIN_MARKDOWN=lang == "ar", NOVA_ADMIN_DEFAULT_PALETTE=palette, PROJECT_ADMIN_COMPACT=density == "compact",
-                               NOVA_ADMIN_DEFAULT_MODE=mode, NOVA_ADMIN_DEFAULT_CONTRAST=contrast), override(lang):
+                               NOVA_ADMIN_DEFAULT_MODE=mode, NOVA_ADMIN_DEFAULT_CONTRAST=contrast,
+                               **navigation_settings), override(lang):
             return app(environ, respond)
 
     # Browser preconnects can idle before sending an HTTP request. Accept those

@@ -1,6 +1,7 @@
 """Command palette markup is gated by the current real AdminSite response."""
 from copy import deepcopy
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 from django.conf import settings
@@ -129,12 +130,15 @@ class CommandPaletteTests(TestCase):
         templates[0]['OPTIONS']['context_processors'].append('tests.test_command_palette.nonce_context')
         with override_settings(TEMPLATES=templates):
             soup = self.soup()
-        scripts = soup.select('script[src]')
-        nav = next(i for i, item in enumerate(scripts) if item['src'].split('?', 1)[0].endswith('nova_admin/navigation.js'))
-        command = next(i for i, item in enumerate(scripts) if item['src'].endswith('nova_admin/command-palette.js'))
-        self.assertGreater(command, nav)
-        self.assertIn('defer', scripts[command].attrs)
-        self.assertEqual(scripts[command]['nonce'], 'command-test-nonce')
+        assets = ['navigation-editor.js', 'navigation-layout.js', 'navigation.js', 'command-palette.js']
+        ordered = []
+        for script in soup.select('script[src]'):
+            path = Path(urlsplit(script['src']).path)
+            if path.parent.name == 'nova_admin' and path.name in assets:
+                ordered.append(path.name)
+                self.assertIn('defer', script.attrs)
+                self.assertEqual(script['nonce'], 'command-test-nonce')
+        self.assertEqual(ordered, assets)
         self.assertEqual(soup.select_one('link[href*="nova_admin/command-palette.css"]')['nonce'], 'command-test-nonce')
 
     def test_shipped_resources_are_discoverable_and_use_no_remote_data_or_storage(self):

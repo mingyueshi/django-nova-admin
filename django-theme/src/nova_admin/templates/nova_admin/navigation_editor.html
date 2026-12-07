@@ -1,0 +1,21 @@
+{% load i18n %}
+<dialog id="nova-navigation-editor" class="nova-editor" aria-labelledby="nova-editor-title" aria-describedby="nova-editor-help"
+        data-drag="{% translate 'Drag to reorder {label}' context 'Nova Admin' %}"
+        data-move-up="{% translate 'Move {label} up' context 'Nova Admin' %}"
+        data-move-down="{% translate 'Move {label} down' context 'Nova Admin' %}"
+        data-rename="{% translate 'Display name for {label}' context 'Nova Admin' %}"
+        data-moved="{% translate '{label} moved to position {position} of {count}.' context 'Nova Admin' %}"
+        data-empty-label="{% translate 'Enter a display name.' context 'Nova Admin' %}"
+        data-memory-only="{% translate 'Your browser could not save these changes. They apply only to this page.' context 'Nova Admin' %}">
+  <header class="nova-editor-heading">
+    <h2 id="nova-editor-title" tabindex="-1" autofocus>{% translate 'Edit navigation' context 'Nova Admin' %}</h2>
+    <p id="nova-editor-help">{% translate 'Edit a name, drag an item, or use the arrow buttons to move it within its level.' context 'Nova Admin' %}</p>
+  </header>
+  <div class="nova-editor-tree" data-nova-editor-tree></div>
+  <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-nova-editor-status></p>
+  <footer class="nova-editor-actions">
+    <button type="button" data-nova-editor-reset>{% translate 'Restore defaults' context 'Nova Admin' %}</button>
+    <button type="button" data-nova-editor-cancel>{% translate 'Cancel' context 'Nova Admin' %}</button>
+    <button type="button" data-nova-editor-save>{% translate 'Save' %}</button>
+  </footer>
+</dialog>

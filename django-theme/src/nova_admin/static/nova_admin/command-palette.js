@@ -33,7 +33,9 @@
         const items = [{href: base.href, title: home.textContent.replace(/↗/g, '').trim(), app: ''}];
         const seen = new Set([base.href]);
         nav.querySelectorAll('.nova-nav-group').forEach(app => {
-            const appName = app.querySelector('summary > span')?.textContent.trim() || '';
+            const appLabel = app.querySelector('summary .nova-nav-label') || app.querySelector('summary > span');
+            const appName = appLabel?.textContent.trim() || '';
+            const section = app.closest('.nova-nav-section')?.querySelector(':scope > summary .nova-nav-label');
             // Add-only rows have no anchor in their row heading. Add links and
             // favorite/common duplicates are never used as list destinations.
             app.querySelectorAll('tbody > tr').forEach(row => {
@@ -42,7 +44,9 @@
                 const url = anchor && localURL(anchor.getAttribute('href'));
                 if (!url || !label || !url.pathname.startsWith(base.pathname) || seen.has(url.href)) return;
                 seen.add(url.href);
-                items.push({href: url.href, title: label.textContent.trim(), app: appName});
+                const searchNames = [section?.textContent, section?.dataset.novaOriginalLabel,
+                    appLabel?.dataset.novaOriginalLabel, label.dataset.novaOriginalLabel].filter(Boolean).join(' ');
+                items.push({href: url.href, title: label.textContent.trim(), app: appName, searchNames});
             });
         });
         return items;
@@ -73,7 +77,10 @@
     }
     function render() {
         const terms = normalize(query.value.slice(0, 200)).split(/\s+/).filter(Boolean);
-        const matches = entries.filter(item => terms.every(term => normalize(item.app + ' ' + item.title).includes(term)));
+        const matches = entries.filter(item => {
+            const names = normalize([item.app, item.title, item.searchNames].filter(Boolean).join(' '));
+            return terms.every(term => names.includes(term));
+        });
         list.replaceChildren();
         matches.forEach(item => {
             const row = document.createElement('li');
@@ -141,6 +148,12 @@
         if (!dialog.open) finishClose();
     });
     trigger.addEventListener('click', open);
+    nav.addEventListener('nova:navigation-layout', () => {
+        if (dialog.open) {
+            entries = collect();
+            render();
+        }
+    });
     closeButton.addEventListener('click', close);
     dialog.addEventListener('cancel', event => { event.preventDefault(); if (!composing) close(); });
     dialog.addEventListener('click', event => {
@@ -178,7 +191,7 @@
         if (failed || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
             event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
         // Leave editing/browser shortcuts alone, including rich-text/shadow inputs.
-        if (document.designMode === 'on' || event.composedPath().some(node => node.matches?.(
+        if (document.querySelector('#nova-navigation-editor[open]') || document.designMode === 'on' || event.composedPath().some(node => node.matches?.(
             'input,textarea,select,[contenteditable],[role="textbox"],[role="combobox"]'))) return;
         event.preventDefault();
         open();

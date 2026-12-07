@@ -1,6 +1,6 @@
-# Nova Django Admin Theme 0.6.7
+# Nova Django Admin Theme 0.7.0
 
-`0.6.7` 补齐源码 Demo 的运营导航图标：34 个运营模型和运营应用使用已有离线 Lucide 图标，8 个运营子分组继承应用图标；扩展与工作页设置继承完整图标表，原分类标签图标保留。功能改动仅在 Demo 的三份设置文件，不改变菜单顺序、权限或业务数据。示例由 sdist 携带，wheel 仍只包含主题运行时；安装 wheel 不会自动为其他宿主补菜单图标，宿主应按[导航扩展](NAVIGATION_EXTENSIONS.md)自行配置。版本范围及验证记录见仓库[发行说明](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.7_2026-12-03.md)（该记录不随 sdist 分发）。
+`0.7.0` 增加个人导航编辑器，支持鼠标、触屏和键盘在同级排序，并可修改显示名。保存后同步更新侧栏、收藏、常用入口和搜索。首次访问沿用宿主默认设置。自定义侧栏可复用[公共编辑器和搜索框模板](NAVIGATION_EXTENSIONS.md#personal-sidebar-names-and-order)。
 
 沿用 `0.6.6` 的实现，将 `ModelAdmin.date_hierarchy` 日期导航纳入统一右侧筛选区：有普通筛选时合并，无普通筛选时建立同款容器。日期组复用 Django 的折叠标题、选项列表、选中行样式与状态记忆，字段标题取自模型元数据，原生日期链接与查询参数保留；手机共享 44px 选项高度。原生模式、关闭主题、popup、无 JavaScript 及宿主自定义内容保留回退。接入方式见[工作页与筛选](WORKSPACES.md#简洁列表工作台安装包)，版本范围及验证依据见仓库的[发行说明与验证记录](https://github.com/mingyueshi/django-nova-admin/blob/main/docs/RELEASE_0.6.6_2026-12-03.md)（该记录不随 sdist 分发）。
 
@@ -16,7 +16,7 @@
 
 # Nova · 原生 Django Admin 可逆主题
 
-Nova 0.6.7 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
+Nova 0.7.0 是可复用的 Django Admin 主题包，直接作用于项目现有的 `AdminSite` / `ModelAdmin`。支持深色、浅色、跟随系统和 Django 原生外观，包含可选的分组 → 应用 → 模型三级导航。**这是实际运行 Django 模板、权限、表单和数据库流程的主题，不是用 React 重做的管理后台。**
 
 ## 覆盖范围与边界
 
@@ -142,6 +142,8 @@ NOVA_ADMIN_NAV_GROUPS = [
 - 当前菜单存在时，页面初始化清空上一页的导航搜索，避免残留词隐藏当前位置；本页可以重新搜索。无 JavaScript 时模板也展开当前路径，手机抽屉仍由原来的按钮控制。
 - 搜索模型时自动展开匹配分组与应用；清空后恢复各层原展开状态
 - native、全局关闭、popup 和站点侧栏关闭均不会渲染该分组导航
+
+侧栏搜索框末端的铅笔按钮打开「编辑导航」。可以改名、拖动同一级菜单，或用上下箭头移动。点击「保存」后，偏好只对当前浏览器里的这个账号和后台站点生效。「恢复默认」后再保存，即可回到项目配置的名称和顺序。详见[个人导航设置](NAVIGATION_EXTENSIONS.md#personal-sidebar-names-and-order)。
 
 启用 Nova 导航后，支持原生 `<dialog>` 的浏览器还会显示「搜索导航」按钮。可用 Cmd/Ctrl+K 打开命令面板，按当前页面已授权的模型名称和应用名称筛选，跳转到模型列表或本站首页；只有新增权限的模型不会生成列表入口。方向键选择、Enter 打开、Escape 关闭，Tab 约束在面板内，关闭后回到触发点。输入框和富文本编辑区域保留原有快捷键，中文输入组合期间不抢 Enter。面板不搜索业务数据、不存储菜单或最近动作，也不改变侧栏的筛选、收藏和展开状态。无 JavaScript 或原生 dialog 不可用时入口保持隐藏，继续使用原导航。只读静态导出不提供此交互。
 

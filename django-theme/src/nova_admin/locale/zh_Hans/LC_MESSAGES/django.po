@@ -799,3 +799,43 @@ msgstr "没有匹配的记录"
 msgctxt "Nova Admin"
 msgid "Filters"
 msgstr "筛选条件"
+
+msgctxt "Nova Admin"
+msgid "Edit navigation"
+msgstr "编辑导航"
+
+msgctxt "Nova Admin"
+msgid "Edit a name, drag an item, or use the arrow buttons to move it within its level."
+msgstr "可修改显示名称。拖动条目或使用上下箭头按钮，可调整同级条目的顺序。"
+
+msgctxt "Nova Admin"
+msgid "Restore defaults"
+msgstr "恢复默认"
+
+msgctxt "Nova Admin"
+msgid "Drag to reorder {label}"
+msgstr "拖动以调整“{label}”的顺序"
+
+msgctxt "Nova Admin"
+msgid "Move {label} up"
+msgstr "上移“{label}”"
+
+msgctxt "Nova Admin"
+msgid "Move {label} down"
+msgstr "下移“{label}”"
+
+msgctxt "Nova Admin"
+msgid "Display name for {label}"
+msgstr "“{label}”的显示名称"
+
+msgctxt "Nova Admin"
+msgid "{label} moved to position {position} of {count}."
+msgstr "“{label}”已移至第 {position} 位，共 {count} 项。"
+
+msgctxt "Nova Admin"
+msgid "Enter a display name."
+msgstr "请输入显示名称。"
+
+msgctxt "Nova Admin"
+msgid "Your browser could not save these changes. They apply only to this page."
+msgstr "浏览器无法保存，设置仅在本页生效。"

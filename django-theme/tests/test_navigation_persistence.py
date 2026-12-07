@@ -42,6 +42,32 @@ class NavigationPersistenceMarkupTests(TestCase):
         self.assertNotIn("disabled", filters[0]["attrs"])
         self.assertEqual(len([item for item in elements if item["tag"] == "label" and item["attrs"].get("for") == "nav-filter"]), 1)
 
+    def test_editor_belongs_to_the_authorized_navigation(self):
+        url = reverse("admin:index")
+        elements = self.elements(self.client.get(url))
+        nav = self.nav(elements)
+        buttons = [item for item in elements if "data-nova-editor-open" in item["attrs"]]
+        self.assertEqual(len(buttons), 1)
+        self.assertIn(nav, buttons[0]["ancestors"])
+        dialog = next(item for item in elements if item["attrs"].get("id") == "nova-navigation-editor")
+        self.assertEqual(dialog["tag"], "dialog")
+        label_id = dialog["attrs"]["aria-labelledby"]
+        self.assertTrue(any(item["attrs"].get("id") == label_id for item in elements))
+        self.assertEqual([item["attrs"]["data-nova-model-key"] for item in elements
+                          if "data-nova-model-key" in item["attrs"]], ["catalog.product"])
+        self.viewer.user_permissions.clear()
+        self.assertNotContains(self.client.get(url), 'data-nova-model-key="catalog.product"')
+
+    def test_editor_is_absent_in_popup_native_and_disabled_navigation(self):
+        url = reverse("admin:catalog_product_changelist")
+        self.assertNotContains(self.client.get(url, {"_popup": "1"}), "data-nova-editor-open")
+        with self.settings(NOVA_ADMIN_NAVIGATION=False):
+            self.assertNotContains(self.client.get(url), "data-nova-editor-open")
+        session = self.client.session
+        session[SESSION_KEY] = "native"
+        session.save()
+        self.assertNotContains(self.client.get(url), "data-nova-editor-open")
+
     def test_only_permission_filtered_nodes_receive_state_identifiers(self):
         elements = self.elements(self.client.get(reverse("admin:catalog_product_changelist")))
         nav = self.nav(elements)
